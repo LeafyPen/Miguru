@@ -7,3 +7,6 @@ Windows desktop pet, browser-first through v0.5. Smooth anime-inspired original 
 - v0.4: expanded dialogue, invitations, Ask Miguru
 - v0.5: custom artwork and polish
 - v1.0: Windows desktop
+
+## v0.5.1 refinement
+Separate fixed-layout practice card from reaction bubbles; automatic timed bubble dismissal, independent Japanese/romaji/English display, owner name and optional phonetic override. Queue every pet click using browser TTS; true simultaneous voice requires independent audio clips.
