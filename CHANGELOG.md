@@ -1,4 +1,10 @@
 # Changelog
+## 0.5.0 — Feedback and interaction refinements
+- Small replay and dismiss icons; speech bubbles reveal on speech start with fallback.
+- Keep answer choices visible with green correct and red selected incorrect indicators.
+- Adjustable voice pitch and speed restored; standalone kana pronunciation uses natural defaults.
+- Notebook clicks play audio and custom quiz pool supports individual kana or whole alphabets.
+- Existing mastery intervals, daily introduction limits and saved progress preserved. Browser testing pending.
 ## 0.4.0 — Living companion
 - Expanded Japanese dialogue, contextual greetings, configurable tab-return threshold and translation display.
 - Quiet mode, dismissible bubbles and pet/quiz reaction animations.
