@@ -1,4 +1,10 @@
 # Changelog
+## 0.3.0 — Notebook and settings
+- Interactive kana notebook with mastery, counts, review history and pronunciation.
+- Manual single-character practice feeds Miguru without changing scheduled mastery.
+- Configurable quiz length, daily new kana limit, invitation interval and pronunciation.
+- Versioned JSON export/import with validation and replacement confirmation.
+- Live browser testing pending.
 ## 0.2.0 — Japanese learning
 - Basic hiragana and katakana, five-question quizzes, daily introduction limit and scheduled mastery reviews.
 - Quiz feeding independent of mastery; early correct practice does not advance mastery.
