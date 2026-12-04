@@ -10,3 +10,6 @@ Windows desktop pet, browser-first through v0.5. Smooth anime-inspired original 
 
 ## v0.5.1 refinement
 Separate fixed-layout practice card from reaction bubbles; automatic timed bubble dismissal, independent Japanese/romaji/English display, owner name and optional phonetic override. Queue every pet click using browser TTS; true simultaneous voice requires independent audio clips.
+
+## v0.6 rewards and commitments
+Separate reward points from pet care and mastery. Fixed global build rules: 10 points per correct answer in a completed standard quiz, maximum 100 earned per local day; manual notebook practice earns no points. Balance carries forward. Placeholder cosmetic shop, 60-point mystery chest with random unowned item, inventory and equipped cosmetic. Optional recurring local-time commitments and 10-minute grace after a displayed invitation. Separate configurable wrong-answer, abandonment and missed-commitment tally triggers, enabled by default; 5 tallies reset and record a cycle; consequence TBD. No tally for undelivered prompts. Existing progress retained and backup format extended. No server-side enforcement in browser prototype.
