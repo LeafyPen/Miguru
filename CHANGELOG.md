@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.2 — Daily achievement and test mode
+- Small daily completion circle below care bars, green tick and temporary completion toast; achievement tab in shop. One completed standard quiz per local day, independent of points earned.
+- Point totals moved into shop; Japanese translations beside care labels.
+- Existing tally rules disabled once on migration; optional controls retained.
+- Explicit ?test=1 URL grants one-time local 1,000-point test credit and enables 10-second chatter; disable test chatter in settings. Remove this testing entry point before release.
+- Syntax and reward logic checked; live browser testing pending.
 ## 0.6.1 — Immediate petting bubbles
 - Each pet click independently displays a reaction immediately, with staggered positions and independent dismissal timers. Up to 12 recent reactions can coexist.
 - Petting audio still uses the browser's sequential speech queue; overlapping audio requires separately playable clips.
