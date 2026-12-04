@@ -1,4 +1,10 @@
 # Changelog
+## 0.4.0 — Living companion
+- Expanded Japanese dialogue, contextual greetings, configurable tab-return threshold and translation display.
+- Quiet mode, dismissible bubbles and pet/quiz reaction animations.
+- Ask Miguru opens ChatGPT; copy fallback. No API or personal progress transfer.
+- Spoken quiz feedback and pronunciation; interrupted speech no longer reports a failure.
+- Browser verification pending.
 ## 0.3.0 — Notebook and settings
 - Interactive kana notebook with mastery, counts, review history and pronunciation.
 - Manual single-character practice feeds Miguru without changing scheduled mastery.
