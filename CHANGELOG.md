@@ -1,4 +1,11 @@
 # Changelog
+## 0.6.0 — Rewards and practice commitments
+- Fixed economy: 10 points per correct answer in a completed standard quiz, up to 100 earned per local calendar day. Balance carries forward. No points for manual single-character practice.
+- Five placeholder cosmetics, a 60-point chest containing a random unowned item, collection and equip/remove controls.
+- Independently configurable tallies for wrong answers, abandoning started quizzes and missing delivered committed quiz prompts. Five tallies reset counter and increment cycle history; no further punishment.
+- Optional daily commitment times; 10-minute grace period; no missed tally for prompts never displayed (e.g. closed/quiet browser). Reloading unfinished practice counts as abandonment if enabled.
+- Reward/commitment state included in backups. Client-side constants are common to all installs, not server-enforced.
+- Automated in-isolate checks passed for economy, tally rollover, commitments and mocked quiz lifecycle. Live browser/audio testing still required.
 ## 0.5.1 — Stable practice and speech preferences
 - Separate stable quiz card and conversational bubble; End practice stays enabled after answers.
 - Pet clicks request queued speech, not cancellation. Browser TTS cannot guarantee instant overlapping speech.
