@@ -1,4 +1,8 @@
 # Changelog
+## 0.6.1 — Immediate petting bubbles
+- Each pet click independently displays a reaction immediately, with staggered positions and independent dismissal timers. Up to 12 recent reactions can coexist.
+- Petting audio still uses the browser's sequential speech queue; overlapping audio requires separately playable clips.
+- Dialogue visibility and auto-dismiss preferences apply to pet reactions too.
 ## 0.6.0 — Rewards and practice commitments
 - Fixed economy: 10 points per correct answer in a completed standard quiz, up to 100 earned per local calendar day. Balance carries forward. No points for manual single-character practice.
 - Five placeholder cosmetics, a 60-point chest containing a random unowned item, collection and equip/remove controls.
