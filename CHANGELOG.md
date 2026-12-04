@@ -1,4 +1,9 @@
 # Changelog
+## 0.5.1 — Stable practice and speech preferences
+- Separate stable quiz card and conversational bubble; End practice stays enabled after answers.
+- Pet clicks request queued speech, not cancellation. Browser TTS cannot guarantee instant overlapping speech.
+- Automatic bubble hiding after speech (default 3s), individual language visibility controls and grouped chatter settings.
+- Owner name and optional pronunciation override; saved locally and in backups.
 ## 0.5.0 — Feedback and interaction refinements
 - Small replay and dismiss icons; speech bubbles reveal on speech start with fallback.
 - Keep answer choices visible with green correct and red selected incorrect indicators.
