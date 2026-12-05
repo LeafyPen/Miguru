@@ -1,40 +1,90 @@
-const {app,BrowserWindow,Menu,protocol,net,session,shell}=require('electron');
-const path=require('node:path');
-const fs=require('node:fs');
-const os=require('node:os');
+const {app,BrowserWindow,Menu,protocol,net,session,shell,ipcMain,Tray,nativeImage,screen}=require('electron');
+const path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
 const {APP_URL,resolveAsset,isAppPage,isExternalAsk}=require('./policy.cjs');
-const smoke=process.argv.includes('--smoke-test');
-const testMode=smoke||process.argv.includes('--test-mode');
-app.setName('Miguru');
-if(smoke){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miguru-alpha-test-'));app.setPath('userData',dir);app.setPath('sessionData',dir)}
+const {normalizePrefs,clampBounds,preferenceStore}=require('./preferences.cjs');
+const smoke=process.argv.includes('--smoke-test'),testMode=smoke||process.argv.includes('--test-mode');
+app.setName('Miguru');app.setAppUserModelId('com.miguru.desktop');
+if(smoke){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miguru-beta-test-'));app.setPath('userData',dir);app.setPath('sessionData',dir)}
 protocol.registerSchemesAsPrivileged([{scheme:'miguru',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
-let win=null;
+let win=null,tray=null,prefs,store,quitting=false,changing=false,positionTimer,ready=false;
 const locked=app.requestSingleInstanceLock();
+function startupEnabled(){return process.platform==='win32'&&app.isPackaged&&!smoke&&app.getLoginItemSettings({path:process.execPath}).openAtLogin}
+function snapshot(){return {mode:prefs.mode,pinned:prefs.pinned,closeToTray:prefs.closeToTray,trayAvailable:!!tray,startupAvailable:process.platform==='win32'&&app.isPackaged&&!smoke,startup:startupEnabled(),saved:true}}
+function publish(){if(win&&!win.isDestroyed()&&ready)win.webContents.send('miguru:state',snapshot())}
+function persist(){return store.write(prefs)}
+function remember(){if(win&&!win.isDestroyed()&&!win.isMinimized()&&!changing){prefs[prefs.mode]=win.getBounds();persist()}}
+function areaFor(saved){return saved?screen.getDisplayMatching(saved).workArea:screen.getPrimaryDisplay().workArea}
+function applyMode(mode){
+ if(!win||!['full','compact'].includes(mode))return;
+ clearTimeout(positionTimer);remember();changing=true;prefs.mode=mode;
+ const saved=prefs[mode],b=clampBounds(saved,areaFor(saved),mode);
+ win.setMinimumSize(1,1);win.setResizable(true);win.setBounds(b);
+ win.setMinimumSize(Math.min(b.width,mode==='compact'?320:340),Math.min(b.height,mode==='compact'?370:480));
+ win.setResizable(mode==='full');win.setAlwaysOnTop(mode==='compact'&&prefs.pinned);
+ changing=false;prefs[mode]=b;persist();refreshTray();publish();
+}
+function show(){if(win){if(win.isMinimized())win.restore();win.show();win.focus()}}
+function requestMode(mode){show();if(ready)win.webContents.send('miguru:request',mode)}
+function quit(){quitting=true;remember();app.quit()}
+function refreshTray(){
+ if(!tray)return;
+ tray.setContextMenu(Menu.buildFromTemplate([
+ {label:'Open Miguru',click:()=>requestMode('full')},
+ {label:'Floating companion',click:()=>requestMode('compact')},
+ {label:'Always on top (floating)',type:'checkbox',checked:prefs.pinned,click:item=>{prefs.pinned=item.checked;win?.setAlwaysOnTop(prefs.mode==='compact'&&prefs.pinned);persist();publish();refreshTray()}},
+ {type:'separator'},{label:'Hide Miguru',click:()=>win?.hide()},{label:'Quit Miguru',click:quit}
+ ]));
+}
 if(!locked)app.quit();
 else{
- app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus()}});
+ app.on('second-instance',show);
+ app.on('before-quit',()=>{quitting=true;remember()});
  app.whenReady().then(async()=>{
+   store=preferenceStore(path.join(app.getPath('userData'),'desktop-preferences.json'));prefs=store.read();
    protocol.handle('miguru',async req=>{
      const file=resolveAsset(req.url,app.getAppPath());if(!file||req.method!=='GET')return new Response('Not found',{status:404});
-     const response=await net.fetch(pathToFileURL(file).href);
-     const headers=new Headers(response.headers);
+     const response=await net.fetch(pathToFileURL(file).href);const headers=new Headers(response.headers);
      headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'self'");
      return new Response(response.body,{status:response.status,headers});
    });
    session.defaultSession.setPermissionRequestHandler((contents,permission,cb)=>cb(isAppPage(contents.getURL())&&permission==='clipboard-sanitized-write'));
    session.defaultSession.setPermissionCheckHandler((contents,permission,origin)=>permission==='clipboard-sanitized-write'&&origin==='miguru://app');
-   win=new BrowserWindow({title:'Miguru — Desktop Alpha 1',width:520,height:840,minWidth:340,minHeight:480,show:false,backgroundColor:'#eef5fc',webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,spellcheck:false}});
+   win=new BrowserWindow({title:'Miguru — Desktop Beta 1',width:520,height:840,frame:false,transparent:true,backgroundColor:'#00000000',show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,spellcheck:false}});
+   try{
+     const png='iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/0lEQVR4nO2WvQ3CQAyFDWINGjoKxqHOABkAZYKIATJAasahoKNhEKgsHRf/XhwFpHsNBT6/zy+nxABVVStrU3Locnu8uf+u56Orp7lYMp0DoxZQxqfDnq2/P18uEBEgNZdMLTAcxHYp8/wc9whJgAhzKwSbQIS5pc8EACmjzHOIPAUxgVzj0IfWTQCk6bGp1lyqo1JwJbCE/gegabuv37l1bgBPU2udGwDAfgmLAPB9TX1QIoR90++CO4Gm7dgpx6F3xU8CWFPIIbToqekBAHbaIeqlhFOmptLk0jDsPhD1RdR2AvYOpMWll9KykPz2SqaBaApZSr0w3rW8anV9AD4thpb79FIHAAAAAElFTkSuQmCC';
+     tray=new Tray(nativeImage.createFromBuffer(Buffer.from(png,'base64')));tray.setToolTip('Miguru');tray.on('double-click',()=>requestMode('full'));refreshTray();
+   }catch(e){console.warn('Tray unavailable',e.message);tray=null;prefs.closeToTray=false}
+   ipcMain.handle('miguru:desktop',(event,action,value)=>{
+     if(event.sender!==win?.webContents||!event.senderFrame||event.senderFrame!==win.webContents.mainFrame||!isAppPage(event.senderFrame.url))throw Error('Unauthorized desktop request');
+     if(action==='get')return snapshot();
+     if(action==='mode'&&['full','compact'].includes(value))applyMode(value);
+     else if(action==='pin'&&typeof value==='boolean'){prefs.pinned=value;win.setAlwaysOnTop(prefs.mode==='compact'&&value);persist();refreshTray()}
+     else if(action==='closeToTray'&&typeof value==='boolean'){prefs.closeToTray=!!tray&&value;persist()}
+     else if(action==='startup'&&typeof value==='boolean'&&process.platform==='win32'&&app.isPackaged&&!smoke){app.setLoginItemSettings({openAtLogin:value,path:process.execPath,args:[],name:'Miguru'})}
+     else if(action==='minimize')win.minimize();
+     else if(action==='hide'){if(tray)win.hide();else win.minimize()}
+     else if(action==='quit'){quit();return null}
+     else throw Error('Invalid desktop action');
+     publish();return snapshot();
+   });
    win.webContents.setWindowOpenHandler(({url})=>{if(isExternalAsk(url))shell.openExternal(url).catch(()=>{});return {action:'deny'}});
    win.webContents.on('will-navigate',(event,url)=>{if(!isAppPage(url))event.preventDefault()});
    win.webContents.on('will-redirect',(event,url)=>{if(!isAppPage(url))event.preventDefault()});
    win.webContents.on('will-attach-webview',event=>event.preventDefault());
-   win.on('close',()=>session.defaultSession.flushStorageData());
+   win.webContents.on('did-start-loading',()=>{ready=false});
+   win.webContents.on('did-finish-load',()=>{ready=true;publish()});
+   win.on('close',event=>{remember();session.defaultSession.flushStorageData();if(!quitting&&prefs.closeToTray&&tray){event.preventDefault();win.hide()}});
    win.on('closed',()=>{win=null});
-   Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Miguru',submenu:[{label:'Reload',role:'reload'},{label:'Exit',role:'quit'}]},{label:'View',submenu:[{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'}]}]));
+   const schedulePosition=()=>{if(!changing){clearTimeout(positionTimer);positionTimer=setTimeout(remember,250)}};
+   win.on('move',schedulePosition);win.on('resize',schedulePosition);
+   screen.on('display-removed',()=>applyMode(prefs.mode));screen.on('display-metrics-changed',()=>applyMode(prefs.mode));
+   Menu.setApplicationMenu(null);
+   // Start with saved mode and positions, without overwriting remembered full bounds.
+   changing=true;const initial=clampBounds(prefs[prefs.mode],areaFor(prefs[prefs.mode]),prefs.mode);win.setBounds(initial);changing=false;applyMode(prefs.mode);
    win.once('ready-to-show',()=>{if(!smoke)win?.show()});
    await win.loadURL(APP_URL+(testMode?'?test=1':''));
-   if(smoke){try{await require('./smoke.cjs').runDesktopSmoke(win);console.log('Desktop smoke checks passed');app.exit(0)}catch(e){console.error(e);app.exit(1)}}
+   if(smoke){try{await require('./smoke.cjs').runDesktopSmoke(win);console.log('Desktop beta smoke checks passed');app.exit(0)}catch(e){console.error(e);app.exit(1)}}
  }).catch(e=>{console.error(e);app.exit(1)});
- app.on('window-all-closed',()=>app.quit());
+ app.on('window-all-closed',()=>{tray?.destroy();app.quit()});
 }
