@@ -41,7 +41,7 @@ function dragIcon(action){
  if(prefs.mode!=='icon'){iconDrag=null;return {dragged:false}}
  const cursor=screen.getCursorScreenPoint();
  if(action==='iconDragStart'){iconDrag={start:cursor,origin:win.getBounds(),dragged:false};return {dragged:false}}
- if(!iconDrag)return {dragged:false};
+ if(!iconDrag)return {dragged:false,cancelled:true};
  const d=iconDrag;
  if(action!=='iconDragCancel'){
   const area=screen.getDisplayNearestPoint(cursor).workArea,target=iconDragTarget(d.origin,d.start,cursor,area,d.dragged?0:5);
@@ -83,7 +83,7 @@ else{
    win=new BrowserWindow({title:'Miguru — Desktop Beta 4 candidate',width:900,height:650,frame:false,transparent:true,backgroundColor:'#00000000',show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,spellcheck:false}});
    try{
      const png='iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/0lEQVR4nO2WvQ3CQAyFDWINGjoKxqHOABkAZYKIATJAasahoKNhEKgsHRf/XhwFpHsNBT6/zy+nxABVVStrU3Locnu8uf+u56Orp7lYMp0DoxZQxqfDnq2/P18uEBEgNZdMLTAcxHYp8/wc9whJgAhzKwSbQIS5pc8EACmjzHOIPAUxgVzj0IfWTQCk6bGp1lyqo1JwJbCE/gegabuv37l1bgBPU2udGwDAfgmLAPB9TX1QIoR90++CO4Gm7dgpx6F3xU8CWFPIIbToqekBAHbaIeqlhFOmptLk0jDsPhD1RdR2AvYOpMWll9KykPz2SqaBaApZSr0w3rW8anV9AD4thpb79FIHAAAAAElFTkSuQmCC';
-     tray=new Tray(nativeImage.createFromBuffer(Buffer.from(png,'base64')));tray.setToolTip('Miguru');tray.on('double-click',()=>requestMode('full'));refreshTray();
+     const appIcon=nativeImage.createFromBuffer(Buffer.from(png,'base64'));win.setIcon(appIcon);tray=new Tray(appIcon);tray.setToolTip('Miguru');tray.on('double-click',()=>requestMode('full'));refreshTray();
    }catch(e){console.warn('Tray unavailable',e.message);tray=null;prefs.closeToTray=false}
    ipcMain.handle('miguru:desktop',(event,action,value)=>{
      if(event.sender!==win?.webContents||!event.senderFrame||event.senderFrame!==win.webContents.mainFrame||!isAppPage(event.senderFrame.url))throw Error('Unauthorized desktop request');
