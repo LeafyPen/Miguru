@@ -1,7 +1,7 @@
 name: Browser QA
 on:
   push:
-    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, phase-7d-personality-mods, phase-7e-media-mods, phase-7f-learning-room-mods, phase-7g-workshop-packaging, phase-8c-edition-preview, phase-9a-word-of-day, phase-9b-personal-vocabulary, phase-9c-kanji-foundation, phase-9d-grammar, phase-9e-listening, phase-9f-conversation, phase-9g-learning-paths, main]
+    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, phase-7d-personality-mods, phase-7e-media-mods, phase-7f-learning-room-mods, phase-7g-workshop-packaging, phase-8c-edition-preview, phase-9a-word-of-day, phase-9b-personal-vocabulary, phase-9c-kanji-foundation, phase-9d-grammar, phase-9e-listening, phase-9f-conversation, phase-9g-learning-paths, phase-9h-weekly-recap, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +28,7 @@ jobs:
       - run: node tests/listening.cjs
       - run: node tests/conversation.cjs
       - run: node tests/learning-path.cjs
+      - run: node tests/weekly-recap.cjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser.cjs
