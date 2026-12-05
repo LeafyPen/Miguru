@@ -1,4 +1,5 @@
-import {statisticsSnapshot} from './statistics.js?v=093';
+import {statisticsSnapshot} from './statistics.js?v=097';
+import {ORIGINAL_ITEMS,ITEMS} from './rewards.js?v=097';
 import {friendshipLevel} from './friendship.js?v=070';
 // Stable IDs for saved achievements. Unlocks are permanent, not recurring rewards.
 export const MILESTONES=[
@@ -20,12 +21,13 @@ export const MILESTONES=[
  {id:'friend-3',name:'Growing together',description:'Reach friendship level 3',group:'Friendship',icon:'♡',goal:3,metric:'friend'},
  {id:'friend-5',name:'Best friends',description:'Reach friendship level 5',group:'Friendship',icon:'♡',goal:5,metric:'friend'},
  {id:'first-treasure',name:'A little treasure',description:'Collect your first accessory',group:'Collection',icon:'✧',goal:1,metric:'collection'},
- {id:'all-treasures',name:'Treasure hunter',description:'Complete the original five-item collection',group:'Collection',icon:'✧',goal:5,metric:'collection'}
+ {id:'all-treasures',name:'Treasure hunter',description:'Complete the original five-item collection',group:'Collection',icon:'✧',goal:5,metric:'originalCollection'},
+ {id:'expanded-collection',name:'Treasure collector',description:'Collect all 20 accessories',group:'Collection',icon:'✧',goal:ITEMS.length,metric:'collection'}
 ];
 export function milestoneMetrics(s,now=Date.now()){
  const st=statisticsSnapshot(s,now);
  // Keep pending prizes out of achievements until the reveal has been acknowledged.
- return {quizzes:st.quizzes,perfect:st.perfect,kana:st.hiragana.mastered+st.katakana.mastered,hiragana:st.hiragana.mastered,katakana:st.katakana.mastered,words:st.words.introduced,masterWords:st.words.mastered,streak:st.best,friend:friendshipLevel(s.friendship),collection:Math.max(0,st.collected-(s.rewards.pendingReveal?1:0))};
+ return {quizzes:st.quizzes,perfect:st.perfect,kana:st.hiragana.mastered+st.katakana.mastered,hiragana:st.hiragana.mastered,katakana:st.katakana.mastered,words:st.words.introduced,masterWords:st.words.mastered,streak:st.best,friend:friendshipLevel(s.friendship),collection:st.collected,originalCollection:ORIGINAL_ITEMS.filter(id=>s.rewards.owned.includes(id)&&s.rewards.pendingReveal?.id!==id).length};
 }
 export function unlockMilestones(s,now=Date.now(),historical=false){
  const metrics=milestoneMetrics(s,now),newly=[];
