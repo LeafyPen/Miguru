@@ -20,7 +20,7 @@ export function mountNotebook(state,play,practice,save){
    draft=new Set((state().activeKana||[]).filter(ch=>kana.some(k=>k.char===ch)));
    // When switching from automatic, preserve the current curriculum's eligible alphabet.
    if(draftMode==='auto'&&!draft.size){const unlocked=automaticScript(state())===1;for(const k of kana)if(k.script===0||unlocked)draft.add(k.char)}
-   draftExcluded=new Set(state().excludedWords||[]);draftMode='custom';render();
+   draftExcluded=new Set(state().excludedWords||[]);if(!vocab)draftMode='custom';render();
  }
  function cancel(){draft=null;draftExcluded=null;render()}
  function commit(){
@@ -96,7 +96,7 @@ export function mountNotebook(state,play,practice,save){
    el('wordsAll').hidden=!canEdit;el('wordsNone').hidden=!canEdit;
    el('wordsAll').disabled=!shown.length;el('wordsNone').disabled=!shown.length;
    el('wordNotebookSummary').textContent=available.length+' quiz-ready · '+introduced.length+' introduced · '+introduced.filter(w=>records[w.char].level===MASTERY_MAX).length+' mastered';
-   el('wordHelp').textContent=canEdit?'Toggle words or whole categories, then save. Future words can be selected now; they unlock as you learn their kana.':'Browse by category. Words unlock when their kana and progression requirements are met. Edit quiz selection to choose which words appear.';
+   el('wordHelp').textContent=canEdit?'Toggle words or whole categories in the current filter, then save. Future words unlock as you learn their kana.':'Browse by category. Words unlock when their kana and progression requirements are met. Edit quiz selection to choose quiz targets.';
    const list=el('wordNotebookList');list.replaceChildren();
    if(!shown.length){list.textContent='No words match this filter yet. Try All vocabulary or expand your kana selection.';return}
    for(const category of WORD_CATEGORIES){
