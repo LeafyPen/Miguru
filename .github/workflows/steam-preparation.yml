@@ -20,3 +20,17 @@ jobs:
       - run: node tests/edition-policy.cjs
       - run: node tests/workshop-packaging.cjs
       - run: node tests/steam-preparation.cjs
+      - if: runner.os == 'Windows'
+        run: npm install --no-audit --no-fund
+      - if: runner.os == 'Windows'
+        run: npm run build:win
+      - if: runner.os == 'Windows'
+        name: Generate preview from actual portable package (fixture IDs only)
+        shell: pwsh
+        run: |
+          '{"appId":"99999991","depotId":"99999992","fullDlcId":"99999993","officialAddOnIds":[]}' | Set-Content -Encoding ascii "$env:RUNNER_TEMP\miguru-fixture-ids.json"
+          node tools/prepare-steam-build.cjs dist/Miguru-win-x64 "$env:RUNNER_TEMP\miguru-fixture-ids.json" "$env:RUNNER_TEMP\miguru-preview"
+          if ($LASTEXITCODE -ne 0) { throw "Preview staging failed" }
+          $inventory = Get-Content "$env:RUNNER_TEMP\miguru-preview\inventory.json" | ConvertFrom-Json
+          if (!$inventory.preview -or $inventory.files.Count -lt 30) { throw "Invalid preview inventory" }
+          Write-Output "Actual Windows package preview: $($inventory.files.Count) files"
