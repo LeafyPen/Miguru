@@ -1,4 +1,9 @@
 # Changelog
+## 0.8 — Responsive companion behaviour
+- Mood-sensitive ambient movement and chatter, temporary hearts and sparkles for petting and study reactions; expressive behaviour can be disabled. Keep original placeholder SVG unchanged pending user-supplied artwork.
+- Dialogue bubbles display immediately without waiting for browser speech, with watchdog for stalled callbacks. Responsive pet speech interrupts previous synthesized speech by default; optional Queue mode retains all reactions. Browser speech cannot overlap.
+- Optional local recorded reaction clips, mapped to existing Japanese pet phrases, preloaded and played independently with up to 16 concurrent instances. No bundled recordings; overlapping voice requires user-provided clips. Recorded clips retain their own pitch and use volume/speed controls. Quiet mode stops clips. Clip settings included in backup. File limit 100 KB each.
+- 590 simulated checks passed across three scenarios, including 67 new behaviour and audio-path checks. Real audio playback and browser rendering remain unverified.
 ## 0.7 — Permanent friendship progression
 - Five friendship milestones at 0/50/150/350/700 bond XP. Permanent; no decay, punishment or daily requirement. Existing saves get a one-time starting credit up to 50 XP based on affection and historical answers.
 - Petting +1 per 30 seconds (10/day), manual Talk +2 per 5 minutes (10/day), completed standard quizzes +2 per question regardless of score (40/day). No XP from automatic chatter, test credit, abandoned quizzes or manual single-kana practice. Total daily maximum 60 XP. Economy and mastery unchanged.
