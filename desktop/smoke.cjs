@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 async function runDesktopSmoke(win){
  const wc=win.webContents;const {screen}=require('electron');const fs=require('node:fs'),path=require('node:path');
- const run=source=>wc.executeJavaScript(source,true);
+ const run=async source=>{try{return await wc.executeJavaScript(source,true)}catch(e){throw new Error('Renderer test failed: '+source.slice(0,240),{cause:e})}};
  async function ready(){
   for(let i=0;i<60;i++){if(await run("document.querySelectorAll('#appearanceChoices button').length>=3&&!!document.body.dataset.desktopMode&&document.querySelectorAll('#themeChoices button').length>=9"))return;await new Promise(r=>setTimeout(r,100))}
   throw Error('Renderer startup did not complete');
@@ -178,18 +178,18 @@ async function runDesktopSmoke(win){
  assert.match(await run("document.querySelector('#modManager .edition-status').textContent"),/Development access/);
  const savedBefore=await run("JSON.parse(localStorage.getItem('miguru-v1'))");
  async function install(name,id){
-  const body=await run("fetch('examples/"+name+".json').then(r=>r.text())");
+  const result=await run("fetch('examples/"+name+".json').then(async r=>({status:r.status,body:await r.text()})).catch(e=>({error:String(e)}))");assert.equal(result.status,200,JSON.stringify(result));const body=result.body;
   JSON.parse(body);
-  await run("(()=>{const input=document.querySelector('#modFile'),dt=new DataTransfer();dt.items.add(new File(["+JSON.stringify(body)+"],"+JSON.stringify(name+'.json')+",{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
+  const injected=await run("(()=>{try{const input=document.querySelector('#modFile'),dt=new DataTransfer();dt.items.add(new File(["+JSON.stringify(body)+"],"+JSON.stringify(name+'.json')+",{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change'));return 'ok'}catch(e){return String(e)}})()");assert.equal(injected,'ok');
   for(let i=0;i<80;i++){if(await run("Array.from(document.querySelectorAll('#modList .mod-entry')).some(e=>e.dataset.pack==="+JSON.stringify(id)+")"))return;await new Promise(r=>setTimeout(r,50))}
   throw Error('Native pack install failed '+id+': '+await run("document.querySelector('#modStatus').textContent"));
  }
- await install('workshop-garden','miguru.workshop-garden');
+ console.log('Starting native mod example installation');await install('workshop-garden','miguru.workshop-garden');
  assert.equal(await run("document.querySelector('[data-pack=\"miguru.workshop-garden\"]').dataset.active"),'false');
- await install('moon-garden','miguru.example');
+ console.log('Workshop dependency inactive as expected');await install('moon-garden','miguru.example');
  assert.equal(await run("document.querySelector('[data-pack=\"miguru.workshop-garden\"]').dataset.active"),'true');
  await install('star-sprout','miguru.sprout');await install('starlight-friend','miguru.starlight');await install('soft-sparkle','miguru.sparkle');await install('garden-study','miguru.garden');
- assert.equal(await run("document.querySelectorAll('#modList .mod-entry[data-active=true]').length"),6);
+ assert.equal(await run("document.querySelectorAll('#modList .mod-entry[data-active=true]').length"),6);console.log('Six bundled examples active');
  await run("document.querySelector('#themeChoices [data-palette=\"miguru.example:moon-garden\"]').click();document.querySelector('#appearanceChoices [data-form=\"miguru.sprout:sprout\"]').click();const x=document.querySelector('#cosmeticChoices select[data-slot=head]');x.value='miguru.sprout:star-pin';x.dispatchEvent(new Event('change'));document.querySelector('#settingsClose').click()");
  for(let i=0;i<50;i++){if(await run("document.querySelector('#petArt').naturalWidth===44"))break;await new Promise(r=>setTimeout(r,50))}
  assert.equal(await run("document.querySelector('#petArt').naturalWidth"),44);
