@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.3 — Study statistics and journal
+- New Stats navigation opens a dedicated journey overview: current and best recorded streak, recorded quiz completions, perfect quizzes, study days, accuracy, 14-day activity, Hiragana/Katakana/vocabulary mastery and introduced counts, friendship and collection summaries.
+- Standard quiz completion records once on the final answer, regardless of score. Abandoned and manual practice rounds do not count. Multiple rounds on a local calendar day count as one streak day. Streak remains active through the following day; a missed day resets current but not best. Civil-date arithmetic is DST-safe.
+- Earlier answer counts and mastery are read from saved learning records. Older quiz totals and streaks cannot be reconstructed; a saved daily completion may establish a lower bound of one completed round on that date, clearly marked. New ledger included in backups. No changes to mastery, economy, care, friendship, or punishment rules.
+- 808 simulated checks passed (63 added). Actual browser rendering and audio remain unverified.
 ## 0.9.2 — Personal opening greetings
 - Every opening displays a time-appropriate arrival greeting, after preferences and test setup have loaded; late-night arrivals use a welcome rather than a farewell. Opening text stays visible until first interaction or newer dialogue. Respect quiet mode and greeting preference. Browser audio starts on first eligible user interaction, or via replay; no autoplay guarantee.
 - Test link (?test=1) fills blank owner name with Riku and pronunciation リク, preserving existing custom names and progress. Normal link does not inject a test name.
