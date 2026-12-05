@@ -137,7 +137,7 @@ function openShop(){
  if(!$('shopDialog').open)$('shopDialog').showModal();
  if(state.rewards.pendingReveal)showShopReveal(false);else shopView(false);
 }
-$('shopOpen').onclick=openShop;$('shopClose').onclick=()=>{$('shopDialog').close();stopRevealFeedback()};$('shopDialog').onclose=stopRevealFeedback;
+$('shopOpen').onclick=openShop;$('shopClose').onclick=()=>{$('shopDialog').close();stopRevealFeedback()};$('shopDialog').onclose=()=>{if(!$('shopDialog').open)stopRevealFeedback()};
 if(state.rewards.active){state.rewards.active=false;recordStrike('abandon')}
 renderCommitments();renderRewards();checkCommitments();
 
