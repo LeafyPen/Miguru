@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.1 — Vocabulary library and deliberate treasure opening
+- Dedicated Vocabulary notebook tab with nine categories, expandable lists, individual and category toggles, and matching-kana/ready/introduced/all filters. Draft word and kana selections save together; Cancel/Close discard. Vocabulary-only edits preserve automatic kana mode. Excluded words are not quiz targets but may still be familiar answer distractors. Existing progression requirements and mastery retained.
+- Purchased mystery chest waits sealed until clicked (or Open treasure pressed). Short 1.5-second anticipation sequence, glow, pop reveal and sparkles; optional skip and reduced-motion support. Sealed/opened state survives closing or reload; pending reward precommitted to prevent rerolls and duplicate charges. One pending chest at a time. Direct purchases remain immediate. No price or currency changes; visual reveal only.
+- 710 simulated checks passed across three scenarios, including 63 added checks. Live browser and actual rendering remain unverified.
 ## 0.9 — Home layout and smoother study loop
 - Clear primary Study & feed Miguru action starts a round directly; automatic invitations remain optional. Home shows due review count, daily achievement state, configured question limit and next maintenance review where applicable, without creating records.
 - Responsive home layout with companion and study panels side by side at 850px+, stacked on smaller screens. Secondary actions grouped into Talk, Notebook, Shop and Ask; Quiet and Settings in header. Retain original placeholder artwork.
