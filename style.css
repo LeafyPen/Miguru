@@ -108,3 +108,6 @@ dialog>header{position:sticky;top:-20px;background:#f8fbff;z-index:10;padding:5p
 }
 @media(max-width:480px){#homeLayout{padding:12px;gap:10px}.home-header h1{font-size:25px}.home-header small{font-size:10px}.home-tools button{font-size:10px;padding:7px}.study-home{padding:14px;gap:9px}.study-home h2{font-size:18px}.study-meta{font-size:10px}.home-nav button{font-size:11px}}
 @media(max-width:355px){.home-header{align-items:flex-start}.home-tools{flex-direction:column;align-items:stretch}.home-nav button{font-size:10px}.study-meta{flex-wrap:wrap}}
+
+@media(max-width:849px){#homeLayout:has(>.quiz-card[hidden]){grid-template-areas:"header" "pet" "study" "care" "nav" "notice" "footer"}#homeLayout:has(>.quiz-card:not([hidden])){grid-template-areas:"header" "pet" "quiz" "care" "nav" "notice" "footer"}}
+#homeLayout:not(:has(>#notice:not(:empty)))>#notice{display:none}
