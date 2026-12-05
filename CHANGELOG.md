@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.8 — Treasure reveals and collection gallery
+- Three shop tabs: Shop, Collection and Achievements. Cosmetics displayed as tiles; collection shows owned, locked and equipped items, collection count, progress and pet accessory preview.
+- Mystery chest has a brief 850 ms opening sequence with sparkles, item reveal and optional skip; direct purchases reveal immediately. Equip now or Continue to collection. Reduced-motion preference bypasses opening and animation.
+- Commit purchase and pending reveal together before animating, prevent a second purchase during reveal, and resume the same item if closed or reloaded. Retain existing prices, daily cap, random unowned item rule, inventory and save format.
+- 436 simulated checks passed across three startup scenarios, including 72 new shop/reveal checks. No live browser or physical audio test; reveal is visual only.
 ## 0.6.7 — Study satisfaction and discoveries
 - New kana and short words get an unscored introduction card with reading, meaning when relevant, optional audio and Ready; saved discovery flags prevent repeat previews. Existing answered items are treated as familiar.
 - Subtle temporary fullness reward beside Miguru reflects actual capped gain. Mastery feedback displays actual progress, reinforcement, or mastery milestone; manual practice does not display earned mastery. Gentle wrong-answer feedback and a quiz completion summary.
