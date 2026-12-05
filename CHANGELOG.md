@@ -1,4 +1,7 @@
 # Changelog
+## 0.9.12 — Character profile (Phase 2)
+- Profile button beside the companion, with current equipped portrait, age/birthday or estimated minimum age, free name, inclusive gender and independent pronouns including custom labels. Explicit save/cancel; invalid blank custom labels blocked; future schema read-only. Name updates primary heading, care interactions, shop and image descriptions. No gameplay reset, currency cost or change to appearance.
+- Read-only twelve-trait preview; personality editing and behaviour are Phase 3. Existing layout retained pending approval of desktop redesign. Browser/offline tests tracked in Actions; native Windows beta unchanged.
 ## 0.9.11 — Customisation foundation (Phase 1)
 - Add versioned portable companion identity, age basis/birthday, name, inclusive gender/pronouns, personality reference and twelve bounded traits. Existing progress and save envelope preserved; legacy ages estimated only from recorded evidence. No visible profile editor or layout changes yet.
 - Immutable built-in content metadata registry and draft namespaced data-only mod manifest validation; no real mod loading or Steam Workshop integration. Explicit shared/device/mixed classification for future sync, no backend or save split. Preserve existing Windows beta.
