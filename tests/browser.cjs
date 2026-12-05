@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.9/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.10/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -40,6 +40,12 @@ const assert=require('node:assert/strict');
    await page.locator('#statisticsOpen').click();assert.equal(await page.locator('#journeyCalendar .journey-day').count(),14);await page.locator('#statisticsClose').click();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('#equippedItem').isVisible(),true);await fit('restored home');
+   await page.locator('#focusOpen').click();await page.locator('#focusWork').fill('5');await page.locator('#focusStart').click();
+   assert.equal(await page.locator('#focusActive').isVisible(),true);await page.locator('#focusClose').click();
+   await page.reload();await page.locator('#focusMini').waitFor({state:'visible'});
+   await page.locator('#focusMiniOpen').click();assert.match(await page.locator('#focusTime').textContent(),/^([45]):[0-5][0-9]$/);
+   await page.locator('#focusEnd').click();await page.locator('#focusQuiet').click();assert.equal(await page.locator('#focusTime').textContent(),'∞');
+   await page.locator('#focusEnd').click();await page.locator('#focusClose').click();await fit('focus complete');
    assert.deepEqual(errors,[],'Browser exceptions');await context.close();console.log('Chromium viewport '+width+' passed');
   }
  }finally{await browser?.close();server.kill()}
