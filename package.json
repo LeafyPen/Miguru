@@ -1,0 +1,17 @@
+{
+  "name": "miguru",
+  "productName": "Miguru",
+  "version": "1.0.0-beta.5",
+  "private": true,
+  "description": "Japanese learning desktop companion",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/smoke.cjs",
+    "test:desktop": "electron . --smoke-test",
+    "build:win": "node desktop/package-win.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.1"
+  }
+}

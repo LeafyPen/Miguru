@@ -247,3 +247,112 @@ dialog::backdrop{background:#17233866}.writing-pad span{color:var(--ui-accent,#3
 #modManager #editionAbout{margin:8px 0 0;padding:0;border:0;background:transparent}
 #modManager #editionAbout summary{font-size:12px;color:var(--ui-accent);font-weight:500}
 #modManager .local-mod-heading{font-size:14px;margin:14px 0 4px}
+
+/* Native desktop modes from verified Beta 4. */
+.desktop-chrome{height:36px;display:flex;align-items:center;gap:4px;padding:3px 6px;background:var(--ui-panel);color:var(--ui-text);border-bottom:1px solid var(--ui-border);-webkit-app-region:drag;user-select:none;position:sticky;top:0;z-index:40}
+.desktop-drag{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;padding-left:5px}.desktop-drag strong,.desktop-drag small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.desktop-drag strong{font-size:13px}.desktop-drag small{font-size:10px}
+.desktop-chrome button{padding:0;width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:calc(8px * var(--ui-radius-scale,1));font-size:14px;-webkit-app-region:no-drag}
+#desktopPin[aria-pressed=true]{background:var(--ui-accent-soft);outline:1px solid var(--ui-accent)}
+#desktopModes{position:fixed;z-index:45;top:36px;right:4px;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:calc(12px * var(--ui-radius-scale,1));padding:5px;display:grid;gap:3px;box-shadow:0 4px 12px var(--ui-shadow)}
+#desktopModes button{padding:7px 12px;font-size:12px;text-align:left;border-radius:calc(8px * var(--ui-radius-scale,1))}
+body[data-desktop-mode=full] #homeLayout{max-width:none;padding:10px;gap:10px}
+body[data-desktop-mode=full] .home-header h1{font-size:22px}
+#desktopSidebar{grid-area:sidebar;background:var(--ui-surface);border:1px solid var(--ui-border);border-radius:calc(16px * var(--ui-radius-scale,1));padding:7px;display:flex;flex-direction:column;gap:5px;min-width:0;align-self:stretch}
+#desktopSidebar button{text-align:left;font-size:12px;border-radius:calc(9px * var(--ui-radius-scale,1));padding:8px;overflow-wrap:anywhere}
+#desktopSidebar small{font-size:10px;padding:4px}
+@media(min-width:760px){
+ body[data-desktop-mode=full] #homeLayout:has(>.quiz-card[hidden]){grid-template-columns:124px minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"header header header" "sidebar pet study" "sidebar care study" "sidebar nav nav" "sidebar notice notice" "sidebar footer footer";align-items:start}
+ body[data-desktop-mode=full] #homeLayout:has(>.quiz-card:not([hidden])){grid-template-columns:124px minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"header header header" "sidebar pet quiz" "sidebar care quiz" "sidebar nav quiz" "sidebar notice notice" "sidebar footer footer"}
+ body[data-desktop-mode=full] #homeLayout>.stage{grid-template-rows:110px 142px auto;padding:9px 6px}
+ body[data-desktop-mode=full] #homeLayout .bubble{min-height:85px;max-height:109px;padding:20px 18px 10px}
+ body[data-desktop-mode=full] #homeLayout .bubble strong{font-size:17px}
+ body[data-desktop-mode=full] #homeLayout .bubble span{font-size:11px}
+ body[data-desktop-mode=full] #homeLayout .pet{width:166px}
+ body[data-desktop-mode=full] #homeLayout>.study-home{padding:16px;min-height:0}
+ body[data-desktop-mode=full] #homeLayout>.quiz-card{position:static;padding:12px}
+ body[data-desktop-mode=full] #stats label{margin:5px 0}
+ body[data-desktop-mode=full] .home-nav button{min-height:42px}
+}
+@media(max-width:759px){body[data-desktop-mode=full] #homeLayout #desktopSidebar{display:none}}
+body[data-desktop-mode]:not([data-desktop-mode=full]){min-height:0;overflow:hidden;background:var(--ui-bg-end)}
+html:has(body[data-desktop-mode]:not([data-desktop-mode=full])){background:transparent}
+body[data-desktop-mode]:not([data-desktop-mode=full])[data-desktop-transparent=true]{background:transparent}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .desktop-chrome{margin:3px 4px 0;border:1px solid var(--ui-border);border-radius:calc(12px * var(--ui-radius-scale,1));height:32px;position:relative}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout{display:grid;max-width:none;width:100%;padding:4px 8px;gap:4px;grid-template-columns:1fr;grid-template-areas:"pet" "care";align-items:start}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>:not(.stage):not(#stats):not(dialog){display:none!important}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>.stage{display:grid;grid-template-rows:85px 133px 22px 35px;gap:3px;padding:3px 0;border:0;background:transparent;box-shadow:none;min-height:0;align-items:center}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble{width:100%;min-height:65px;max-height:85px;padding:16px 20px 8px;gap:2px;overflow-wrap:anywhere}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble strong{font-size:15px;line-height:1.2}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble span{font-size:10px;line-height:1.2}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble #speak,body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble #dismiss{top:2px;width:18px;height:18px;font-size:14px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .pet{width:165px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-under{min-height:0;height:22px;background:var(--ui-panel);border-radius:calc(9px * var(--ui-radius-scale,1));padding:1px 7px;gap:4px;max-width:100%;overflow:hidden;flex-wrap:nowrap}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-under #profileOpen,body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-under #friendOpen{display:none}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-under small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-under:has(#focusMini:not([hidden])) #petMood{display:none}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .focus-mini button{font-size:10px;line-height:1;padding:2px 5px}
+#desktopCompactTools{display:flex;justify-content:center;align-items:center;width:100%;gap:4px}
+#desktopCompactTools button{flex:1;min-width:0;padding:5px 3px;font-size:11px;min-height:29px;border-radius:calc(10px * var(--ui-radius-scale,1))}
+#desktopCompactTools #desktopStudy{background:var(--ui-accent-soft)}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px;border-radius:calc(12px * var(--ui-radius-scale,1));background:var(--ui-surface)}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #stats label{font-size:10px;margin:0;min-width:0}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #stats .stat-ja,body[data-desktop-mode]:not([data-desktop-mode=full]) #stats .care-heading,body[data-desktop-mode]:not([data-desktop-mode=full]) #stats .daily-mini{display:none}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #stats progress{height:6px;margin-top:4px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-expression{top:100px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .friend-toast,body[data-desktop-mode]:not([data-desktop-mode=full]) .milestone-toast{top:85px;max-width:95%;font-size:10px}
+body[data-desktop-mode=horizontal][data-desktop-mode] #homeLayout{grid-template-columns:144px minmax(0,1fr);grid-template-areas:"pet pet" "care care";padding:4px 6px}
+body[data-desktop-mode=horizontal][data-desktop-mode] #homeLayout>.stage{grid-template-columns:144px minmax(0,1fr);grid-template-rows:78px 24px 32px;grid-template-areas:"pet bubble" "pet mood" "tools tools";gap:3px 7px}
+body[data-desktop-mode=horizontal][data-desktop-mode] .bubble{grid-area:bubble}
+body[data-desktop-mode=horizontal][data-desktop-mode] .bubble:after{left:-6px;bottom:calc(50% - 7px);transform:rotate(135deg);width:12px;height:12px}
+body[data-desktop-mode=horizontal][data-desktop-mode] .pet{grid-area:pet;width:137px}
+body[data-desktop-mode=horizontal][data-desktop-mode] .pet-under{grid-area:mood;width:100%}
+body[data-desktop-mode=horizontal][data-desktop-mode] #desktopCompactTools{grid-area:tools}
+body[data-desktop-mode=horizontal][data-desktop-mode] .pet-expression{top:25px;left:110px}
+body[data-desktop-mode=tiny][data-desktop-mode] .desktop-drag small{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] .desktop-chrome{gap:2px;padding:2px 3px;height:28px}
+body[data-desktop-mode=tiny][data-desktop-mode] .desktop-chrome button{width:21px;height:22px;font-size:12px}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout{padding:3px 4px;grid-template-areas:"pet"}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>#stats{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-rows:65px 88px 20px 26px;gap:2px;padding:2px 0}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble{min-height:48px;max-height:65px;padding:13px 13px 5px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble strong{font-size:11px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble span{font-size:8px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble #romaji{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] .pet{width:112px}
+body[data-desktop-mode=tiny][data-desktop-mode] #desktopFocus,body[data-desktop-mode=tiny][data-desktop-mode] #desktopProfile{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] #desktopCompactTools button{font-size:10px;min-height:25px;padding:3px}
+body[data-desktop-mode=tiny][data-desktop-mode] .pet-expression{top:67px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble strong,body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble #romaji{font-size:9px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble #romaji{display:none}
+@media(prefers-reduced-motion:reduce){.pet{animation:none!important}}
+
+/* Explicit slots prevent hidden/transient elements from generating implicit rows. */
+body[data-desktop-mode=compact][data-desktop-mode] #homeLayout>.stage,body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"bubble" "pet" "mood" "tools"}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.bubble{grid-area:bubble;min-width:0;max-width:100%}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet{grid-area:pet;max-width:100%;max-height:100%;min-height:0}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-under{grid-area:mood}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>#desktopCompactTools{grid-area:tools}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-reactions,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.study-reward,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-expression,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.milestone-toast,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.friend-toast{position:absolute}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-rows:60px 83px 20px 26px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>.stage{align-self:start}
+
+/* Icon-only companion: preserve intrinsic 4:3 artwork within an 80 DIP square. */
+#tinyQuizDot{display:none}
+body[data-desktop-mode=icon][data-desktop-mode]{margin:0;padding:0;width:100vw;height:100vh;min-height:0;overflow:hidden;background:transparent!important}
+body[data-desktop-mode=icon][data-desktop-mode] #desktopChrome,body[data-desktop-mode=icon] #desktopModes{display:none!important}
+body[data-desktop-mode=icon][data-desktop-mode] #homeLayout{display:block;width:100%;height:100%;padding:0;margin:0}
+body[data-desktop-mode=icon][data-desktop-mode] #homeLayout>:not(.stage){display:none!important}
+body[data-desktop-mode=icon][data-desktop-mode] #homeLayout>.stage{display:grid;width:100%;height:100%;min-height:0;grid-template:1fr/1fr;grid-template-areas:"pet";padding:0;gap:0;place-items:center;background:transparent;border:0}
+body[data-desktop-mode=icon][data-desktop-mode] .stage>:not(#pet){display:none!important}
+body[data-desktop-mode=icon][data-desktop-mode] #pet{position:relative;grid-area:pet;display:block;width:min(76px,100%);height:auto;aspect-ratio:4/3;padding:0;margin:0;max-height:none;animation:none;transform:none;translate:none;scale:none;touch-action:none;user-select:none;-webkit-app-region:no-drag;cursor:pointer;overflow:visible}
+body[data-desktop-mode=icon][data-desktop-mode] #petArt{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+body[data-desktop-mode=icon][data-desktop-mode] #pet .form-accessory{font-size:11px}
+body[data-desktop-mode=icon][data-desktop-mode] #pet .form-accessory[data-slot=face]{font-size:16px}
+body[data-desktop-mode=icon][data-desktop-mode] #tinyQuizDot:not([hidden]){display:block;position:absolute;width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#e44149;right:3px;top:0;z-index:4;pointer-events:none}
+body[data-desktop-mode=icon] #pet:focus-visible{outline:2px solid var(--ui-accent,#6c9fce);outline-offset:-2px}
+
+/* Room decoration shares the pet grid area and does not create extra rows. */
+body[data-desktop-mode]:not([data-desktop-mode=full]) #roomDecor{grid-area:pet;grid-row:auto;grid-column:auto;max-height:100%;width:100%;height:100%;pointer-events:none}
+body[data-desktop-mode=icon] #roomDecor{display:none!important}
+body[data-desktop-mode=icon] #pet .form-accessory.mod-accessory{font-size:inherit}

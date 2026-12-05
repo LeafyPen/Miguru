@@ -1,0 +1,62 @@
+name: Windows desktop beta
+on:
+  push:
+    branches: [v1.0-beta.5-integrated-candidate]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/smoke.cjs
+      - run: node tests/desktop-policy.cjs
+      - run: node tests/theme-mods.cjs
+      - run: node tests/behavior-mods.cjs
+      - run: node tests/media-mods.cjs
+      - run: node tests/study-room-mods.cjs
+      - run: node tests/workshop-packaging.cjs
+      - run: node tests/edition-policy.cjs
+      - run: npm install --no-audit --no-fund
+      - run: npm run test:desktop
+      - run: npm run build:win
+      - name: Smoke-test portable executable
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\dist\Miguru-win-x64\Miguru.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Packaged smoke test exit $($p.ExitCode)" }
+      - name: Zip complete portable folder
+        shell: pwsh
+        run: Compress-Archive -Path "dist/Miguru-win-x64" -DestinationPath "dist/Miguru-1.0.0-beta.5-win-x64.zip"
+      - name: Build unsigned per-user installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "desktop\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Installer compile failed" }
+      - name: Test installation and uninstall
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "MiguruBetaInstall"
+          $setup = Resolve-Path "dist/Miguru-1.0.0-beta.5-Setup-x64.exe"
+          $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$target`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Install failed $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$target\Miguru.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installed smoke failed $($p.ExitCode)" }
+          $p = Start-Process -FilePath "$target\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path "$target\Miguru.exe")) { throw "Uninstall failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Miguru-1.0.0-beta.5-win-x64
+          path: |
+            dist/Miguru-1.0.0-beta.5-win-x64.zip
+            dist/Miguru-1.0.0-beta.5-Setup-x64.exe
+          if-no-files-found: error
+          retention-days: 14
