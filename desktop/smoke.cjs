@@ -87,7 +87,7 @@ async function runDesktopSmoke(win){
  }
  for(const [id,mode,w,h] of [['desktopTiny','tiny',180,250],['desktopPortrait','compact',360,420],['desktopHorizontal','horizontal',420,250]]){
   await choose(id,mode);assert.equal(win.isAlwaysOnTop(),true);assert.equal(win.isResizable(),false);
-  const bounds=win.getBounds();assert.ok(bounds.width<=w&&bounds.height<=h);
+  const bounds=win.getBounds();console.log('Mode geometry',mode,JSON.stringify(bounds),'zoom',wc.getZoomFactor(),'minimum',JSON.stringify(win.getMinimumSize()));assert.ok(bounds.width<=w&&bounds.height<=h,mode+' exceeds requested '+w+'x'+h+': '+JSON.stringify(bounds));
   assert.equal(await run("document.querySelector('#focusMiniTime').textContent"),'∞');
   assert.equal(await run("document.querySelector('#desktopName').textContent"),'Hoshi');
   await fit(mode);
