@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
- const m=await import('../theme-mods.js'),{resolveTheme}=await import('../themes.js');
+ const m=await import('../theme-mods.js'),{resolveTheme}=await import('../themes.js'),c=await import('../cosmetic-assets.js');
  const example=JSON.parse(fs.readFileSync('examples/moon-garden.json','utf8')),id='miguru.example',ref=id+':moon-garden';
  let library=m.emptyModLibrary(),count=0;
  function check(fn){fn();count++}
@@ -46,5 +46,38 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  check(()=>assert.ok(corrupted.error&&corrupted.library.safeMode&&corrupted.raw==='broken'));
  check(()=>assert.equal(data.get(m.MOD_STORAGE_KEY),'broken'));
  check(()=>assert.ok(store.write(m.emptyModLibrary(),corrupted.raw).ok));
- console.log(count+' theme mod validation, isolation and recovery checks passed');
+
+ const sprite=JSON.parse(fs.readFileSync('examples/star-sprout.json','utf8'));
+ const fref='miguru.sprout:sprout',aref='miguru.sprout:star-pin';
+ let both=m.installModPack(library,m.parseModPack(JSON.stringify(sprite)));
+ check(()=>assert.equal(m.enabledModThemes(both).length,1));
+ check(()=>assert.equal(c.activeCosmetics(both,'form')[0].id,fref));
+ const art=c.activeCosmetics(both,'form')[0];
+ const png=Buffer.from(art.asset.split(',')[1],'base64');
+ check(()=>assert.equal(png.readUInt32BE(16),44));check(()=>assert.equal(png.readUInt32BE(20),33));
+ const chunks=[];for(let i=8;i<png.length;){const n=png.readUInt32BE(i);if(png.toString('ascii',i+4,i+8)==='IDAT')chunks.push(png.subarray(i+8,i+8+n));i+=12+n}
+ const scan=require('node:zlib').inflateSync(Buffer.concat(chunks));
+ check(()=>assert.equal(scan.length,33*(44*4+1)));
+ const pixels=Buffer.concat(Array.from({length:33},(_,y)=>scan.subarray(y*177+1,(y+1)*177)));
+ check(()=>assert.equal(pixels.toString('base64'),sprite.forms[0].image.rgba));
+ const core=[{id:'ribbon',slot:'head'}],selection=c.normalizeCosmetics({head:aref,invalid:aref,face:'bad'});
+ check(()=>assert.deepEqual(selection,{head:aref}));
+ check(()=>assert.equal(c.visualEquipment(core,selection,c.activeCosmetics(both,'accessory'))[0].id,aref));
+ const off=m.changeModLibrary(both,'enable','miguru.sprout',false);
+ check(()=>assert.equal(c.visualEquipment(core,selection,c.activeCosmetics(off,'accessory'))[0].id,'ribbon'));
+ check(()=>assert.equal(c.activeCosmetics(off,'form').length,0));
+ check(()=>assert.equal(c.activeCosmetics(m.changeModLibrary(both,'safe',null,true),'form').length,0));
+ const form=sprite.forms[0],acc=sprite.accessories[0];
+ for(const bad of [
+  {...sprite,forms:[{...form,image:{...form.image,width:99999}}]},
+  {...sprite,forms:[{...form,image:{...form.image,rgba:'AAAA'}}]},
+  {...sprite,forms:[{...form,image:{...form.image,url:'https://example.com/a.png'}}]},
+  {...sprite,forms:[{...form,anchors:{...form.anchors,head:[101,0]}}]},
+  {...sprite,accessories:[{...acc,slot:'body'}]},
+  {...sprite,accessories:[{...acc,size:100}]},
+  {...sprite,accessories:[{...acc,id:'unknown'}]},
+  {...sprite,forms:[{...form,script:'alert(1)'}]}
+ ])check(()=>assert.throws(()=>m.validateModPack(bad)));
+ check(()=>assert.ok(m.validateModLibrary(both).packs.length===2));
+ console.log(count+' mod validation, raster, isolation and recovery checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
