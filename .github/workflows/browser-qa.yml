@@ -1,7 +1,7 @@
 name: Browser QA
 on:
   push:
-    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, phase-7d-personality-mods, phase-7e-media-mods, phase-7f-learning-room-mods, main]
+    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, phase-7d-personality-mods, phase-7e-media-mods, phase-7f-learning-room-mods, phase-7g-workshop-packaging, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
       - run: node tests/behavior-mods.cjs
       - run: node tests/media-mods.cjs
       - run: node tests/study-room-mods.cjs
+      - run: node tests/workshop-packaging.cjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser.cjs
