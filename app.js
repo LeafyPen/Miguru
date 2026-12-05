@@ -841,7 +841,7 @@ function showDesktopState(value){
  $('homeLayout').dataset.desktopMode=value.mode;document.body.dataset.desktopMode=value.mode;
  document.body.dataset.desktopTransparent=String(value.transparent);
  $('desktopCompactTools').hidden=value.mode==='full';$('desktopFloat').hidden=value.mode!=='full';$('desktopSidebar').hidden=value.mode!=='full';
- $('desktopPinned').checked=value.pinned;$('desktopPin').setAttribute('aria-pressed',String(value.pinned));$('desktopPin').hidden=value.mode==='full';
+ $('desktopPinned').checked=value.pinned;$('desktopPin').setAttribute('aria-pressed',String(value.pinned));$('desktopPin').hidden=value.mode==='full';$('desktopCollapse').hidden=!['compact','horizontal','tiny'].includes(value.mode);
  $('desktopTransparent').checked=value.transparent;$('desktopScale').value=String(value.scale);
  $('desktopCloseTray').checked=value.closeToTray;$('desktopCloseTray').disabled=!value.trayAvailable;
  $('desktopStartup').checked=value.startup;$('desktopStartup').disabled=!value.startupAvailable;
@@ -884,9 +884,9 @@ function initDesktop(){
  $('desktopClose').onclick=()=>desktopAction(desktopState?.closeToTray?'hide':'quit');
  $('desktopHide').onclick=()=>desktopAction('hide');$('desktopQuit').onclick=()=>desktopAction('quit');
  const pet=$('pet');let gesture=null;
- pet.onpointerdown=e=>{if(desktopState?.mode!=='icon'||e.button!==0||gesture)return;e.preventDefault();pet.focus();pet.setPointerCapture?.(e.pointerId);gesture={id:e.pointerId,ready:api.iconDragStart().catch(()=>null)}};
+ pet.onpointerdown=e=>{if(desktopState?.mode!=='icon'||e.button!==0||gesture)return;e.preventDefault();pet.focus();try{pet.setPointerCapture?.(e.pointerId)}catch{}gesture={id:e.pointerId,ready:api.iconDragStart().catch(()=>null)}};
  pet.onpointermove=e=>{if(gesture?.id!==e.pointerId)return;e.preventDefault();api.iconDragMove().catch(()=>{})};
- pet.onpointerup=async e=>{if(gesture?.id!==e.pointerId)return;e.preventDefault();const current=gesture;gesture=null;const started=await current.ready;const result=await api.iconDragEnd().catch(()=>null);if(started&&result&&!result.dragged&&desktopState?.mode==='icon')requestDesktopMode(desktopState.preferredCompact||'compact')};
+ pet.onpointerup=async e=>{if(gesture?.id!==e.pointerId)return;e.preventDefault();const current=gesture;gesture=null;const started=await current.ready;const result=await api.iconDragEnd().catch(()=>null);if(started&&result&&!result.cancelled&&!result.dragged&&desktopState?.mode==='icon')requestDesktopMode(desktopState.preferredCompact||'compact')};
  const cancel=e=>{if(gesture?.id!==e.pointerId)return;gesture=null;api.iconDragCancel().catch(()=>{})};pet.onpointercancel=pet.onlostpointercapture=cancel;
  pet.ondragstart=e=>{if(desktopState?.mode==='icon')e.preventDefault()};
 
