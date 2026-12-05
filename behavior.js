@@ -39,14 +39,15 @@ export function createReactionPlayer(AudioClass,max=16){
  }
  function play(phrase,clips,volume,rate,fallback){
    const src=clips[phrase];if(!AudioClass||!src||!volume)return false;
+   let a;
    try{
      if(active.size>=max){const oldest=active.values().next().value;try{oldest.pause()}catch{}release(oldest)}
-     const a=cache.get(phrase)?.cloneNode?.(true)||new AudioClass(src);
+     a=cache.get(phrase)?.cloneNode?.(true)||new AudioClass(src);
      a.volume=Math.max(0,Math.min(1,volume));a.playbackRate=Math.max(.5,Math.min(1.5,rate));active.add(a);
      let failed=false;const fail=()=>{if(failed||!active.has(a))return;failed=true;release(a);fallback?.()};
      a.onended=()=>release(a);a.onerror=fail;
      const promise=a.play();promise?.catch(fail);return true;
-   }catch{return false}
+   }catch{if(a)release(a);return false}
  }
  return {play,preload,stop,count:()=>active.size};
 }
