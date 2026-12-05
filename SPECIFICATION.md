@@ -70,3 +70,17 @@ Stats button opens a dedicated read-only statistics dialog. Persistent statistic
 
 ## v0.9.5 interchangeable companion forms
 Settings > Appearance provides three free choices, slime/cat/chibi, with instant live preview and automatic saving. Old or invalid values fall back to slime. All forms share identity, care, voice, friendship, learning, stats, achievements and inventory; only appearance changes. Assets `assets/miguru.svg`, `assets/cat.svg`, `assets/chibi.svg` are temporary SVG placeholders sharing 220x165 viewBox; original slime SVG unchanged. Replace assets later with user-supplied artwork, update `FORMS` asset paths/alt text and per-accessory percentage anchors in `appearance.js`; keep same canvas ratio or adapt preview aspect ratio. All four preview slots synchronize selected art and equipped accessory; main accessory is inside animated pet button so it follows movement. Save/restore preserves appearance. 952 simulated checks passed; real-browser rendering/anchor tuning remains unverified. Next milestone: Windows desktop integration, with placeholder-compatible artwork.
+
+## v0.9.6 reward feedback
+Ten original local Web Audio cues with low-amplitude sine envelopes. Separate effectsEnabled and effectsVolume (default true/0.35) in Voice settings, preview, saved and imported. No startup autoplay; suppress in quiet mode/hidden document and stop active sounds on quiet/mute/volume change and closing shop. Cue priority and 180ms pet throttle bound feedback, with one cue active at a time. Correct answer, mastery gain, mastery reached, gentle incorrect feedback, discovery, completion, achievements, chest opening and item reveal. Chest remains sealed until explicit click; 1.5s buildup with glow, lid/reveal and additional sparkles, skip cancels buildup; reload/resume silent, reduced motion bypasses buildup. Completion displays actual positive earned points. No underlying gameplay changes. 1,030 simulated checks passed; real browser and physical audio tests pending. Placeholder art remains.
+
+### Extended experience roadmap (approved direction; versions after v0.9.6 planned)
+- v0.9.6 implemented: reward sounds, animations and UI polish.
+- v0.9.7: expanded accessory catalogue, treasure economy and equipment slots, preserve existing inventory and avoid duplicates; use placeholder icons until final art.
+- v0.9.8: optional writing, listening, word-building and weakness training; keep standard study rules and distinguish guided practice from graded mastery.
+- v0.9.9: browser playtesting, accessibility, layout and bug fixes before desktop release.
+- v1.0: Windows desktop companion (floating mode, always-on-top, drag, system tray, safe local save migration).
+- v1.1: focus companion mode.
+- v1.2: optional personal room and decorations.
+- v1.3: richer friendship interactions, gifts and memories.
+- v1.4: expanded Japanese curriculum, including modified/combined kana and longer vocabulary; later grammar.
