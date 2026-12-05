@@ -1,11 +1,11 @@
 import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
-import {shortWords,eligibleWords} from './words.js?v=066';
+import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=091';
 // Standard kana table, including the gaps in the Y and W rows.
 const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
 export function mountNotebook(state,play,practice,save){
  const el=id=>document.getElementById(id);
  const dialog=el('notebook'),grid=el('kanaGrid'),detail=el('kanaDetail'),summary=el('kanaSummary');
- let script=0,selected=null,draft=null,draftMode='auto';
+ let script=0,selected=null,draft=null,draftMode='auto',draftExcluded=null,vocab=false;const expanded=new Set();
  const list=()=>kana.filter(k=>k.script===script);
  const editing=()=>draft!==null;
  const active=k=>draftMode==='auto'?k.script<=automaticScript(state()):draft.has(k.char);
@@ -20,20 +20,20 @@ export function mountNotebook(state,play,practice,save){
    draft=new Set((state().activeKana||[]).filter(ch=>kana.some(k=>k.char===ch)));
    // When switching from automatic, preserve the current curriculum's eligible alphabet.
    if(draftMode==='auto'&&!draft.size){const unlocked=automaticScript(state())===1;for(const k of kana)if(k.script===0||unlocked)draft.add(k.char)}
-   draftMode='custom';render();
+   draftExcluded=new Set(state().excludedWords||[]);draftMode='custom';render();
  }
- function cancel(){draft=null;render()}
+ function cancel(){draft=null;draftExcluded=null;render()}
  function commit(){
    if(!editing()||(draftMode==='custom'&&!draft.size))return;
    state().poolMode=draftMode;state().activeKana=kana.filter(k=>draft.has(k.char)).map(k=>k.char);
-   draft=null;save();render();
+   state().excludedWords=shortWords.filter(w=>draftExcluded.has(w.char)).map(w=>w.char);draft=null;draftExcluded=null;save();render();
  }
  function close(){draft=null;dialog.close()}
  function render(){
    const isEdit=editing(),items=list(),records=state().learning,now=Date.now();
    el('poolEdit').hidden=isEdit;el('poolEditor').hidden=!isEdit;el('poolActions').hidden=!isEdit;
-   el('kanaLegend').hidden=isEdit;detail.hidden=isEdit;el('wordNotebook').hidden=isEdit;
-   el('hiraTab').setAttribute('aria-pressed',String(script===0));el('kataTab').setAttribute('aria-pressed',String(script===1));
+   el('kanaLegend').hidden=isEdit;detail.hidden=isEdit;el('wordNotebook').hidden=!vocab;el('kanaPanel').hidden=vocab;el('poolAll').hidden=vocab;el('poolNone').hidden=vocab;el('vocabTab').setAttribute('aria-pressed',String(vocab));
+   el('hiraTab').setAttribute('aria-pressed',String(!vocab&&script===0));el('kataTab').setAttribute('aria-pressed',String(!vocab&&script===1));
    el('poolStatus').textContent=isEdit?'Editing quiz selection':state().poolMode==='custom'?(state().activeKana||[]).length+' kana selected for quizzes':'Automatic curriculum';
    el('poolMode').value=isEdit?draftMode:state().poolMode;
    const custom=isEdit&&draftMode==='custom';
@@ -71,14 +71,54 @@ export function mountNotebook(state,play,practice,save){
      }
      grid.append(row);
    }
-   if(!isEdit){showDetail();showWords()}
+   if(!isEdit)showDetail();showWords();
+ }
+ function wordView(){
+   const st=state();
+   return editing()?{...st,poolMode:draftMode,activeKana:[...draft],excludedWords:[...draftExcluded]}:st;
+ }
+ function shownWords(st){
+   const filter=el('wordFilter').value||'matching',matching=matchingWords(st);
+   if(filter==='all')return shortWords;
+   if(filter==='learned')return shortWords.filter(w=>st.wordLearning?.[w.char]);
+   if(filter==='ready')return familiarWords(st);
+   return matching;
+ }
+ function toggleWords(words){
+   if(!editing()||!words.length)return;
+   const all=words.every(w=>!draftExcluded.has(w.char));
+   for(const w of words)if(all)draftExcluded.add(w.char);else draftExcluded.delete(w.char);
+   showWords();
  }
  function showWords(){
-   const st=state(),available=eligibleWords(st),records=st.wordLearning||{},introduced=shortWords.filter(w=>records[w.char]);
-   el('wordNotebookSummary').textContent=available.length+' available · '+introduced.length+' introduced · '+introduced.filter(w=>records[w.char].level===MASTERY_MAX).length+' mastered';
+   const st=wordView(),shown=shownWords(st),matching=new Set(matchingWords(st).map(w=>w.char)),ready=new Set(familiarWords(st).map(w=>w.char)),excluded=new Set(st.excludedWords||[]),records=st.wordLearning||{},introduced=shortWords.filter(w=>records[w.char]),available=eligibleWords(st);
+   const canEdit=editing();
+   el('wordsAll').hidden=!canEdit;el('wordsNone').hidden=!canEdit;
+   el('wordsAll').disabled=!shown.length;el('wordsNone').disabled=!shown.length;
+   el('wordNotebookSummary').textContent=available.length+' quiz-ready · '+introduced.length+' introduced · '+introduced.filter(w=>records[w.char].level===MASTERY_MAX).length+' mastered';
+   el('wordHelp').textContent=canEdit?'Toggle words or whole categories, then save. Future words can be selected now; they unlock as you learn their kana.':'Browse by category. Words unlock when their kana and progression requirements are met. Edit quiz selection to choose which words appear.';
    const list=el('wordNotebookList');list.replaceChildren();
-   if(!introduced.length){list.textContent=available.length?'Short words will appear in upcoming quizzes.':'Short words unlock as you learn the required kana.';return}
-   for(const w of introduced){const r=records[w.char],line=document.createElement('div');line.className='word-entry';const name=document.createElement('strong');name.textContent=w.char;const gloss=document.createElement('span');gloss.textContent=w.sound+' · '+w.meaning;const level=document.createElement('small');level.textContent=mastery[r.level]+'%'+(available.some(x=>x.char===w.char)?'':' · inactive');const hear=document.createElement('button');hear.type='button';hear.textContent='Listen';hear.onclick=()=>play(w.char);line.append(name,gloss,level,hear);list.append(line)}
+   if(!shown.length){list.textContent='No words match this filter yet. Try All vocabulary or expand your kana selection.';return}
+   for(const category of WORD_CATEGORIES){
+     const group=shown.filter(w=>wordCategory(w)===category);if(!group.length)continue;
+     const section=document.createElement('section');section.className='vocab-category';section.dataset.category=category;
+     const header=document.createElement('div');header.className='vocab-category-header';
+     const expand=document.createElement('button');expand.type='button';expand.className='vocab-expand';expand.textContent=category+' · '+group.length;expand.setAttribute('aria-expanded',String(expanded.has(category)));expand.onclick=()=>{if(expanded.has(category))expanded.delete(category);else expanded.add(category);showWords()};header.append(expand);
+     if(canEdit){const count=group.filter(w=>!excluded.has(w.char)).length;const toggle=document.createElement('button');toggle.type='button';toggle.className='vocab-category-toggle';toggle.textContent=count===group.length?'✓ All':count?'− '+count+'/'+group.length:'○ None';toggle.setAttribute('aria-pressed',count===group.length?'true':count?'mixed':'false');toggle.onclick=()=>toggleWords(group);header.append(toggle)}
+     section.append(header);
+     const body=document.createElement('div');body.className='vocab-list';body.hidden=!expanded.has(category);
+     for(const w of group){
+       const r=records[w.char],on=!excluded.has(w.char),line=document.createElement('div');line.className='vocab-row';line.dataset.word=w.char;line.classList.toggle('excluded',!on);
+       const name=document.createElement('strong');name.textContent=w.char;
+       const gloss=document.createElement('div');gloss.className='vocab-gloss';const meaning=document.createElement('span');meaning.textContent=w.meaning;const sound=document.createElement('small');sound.textContent=w.sound;gloss.append(meaning,sound);
+       const status=document.createElement('small');status.className='vocab-status';status.textContent=!on?'Excluded':!matching.has(w.char)?'Kana not selected':!ready.has(w.char)?'Locked':r?mastery[r.level]+'%':'Ready';
+       const action=document.createElement('button');action.type='button';action.className='vocab-action';
+       if(canEdit){action.textContent=on?'✓':'○';action.setAttribute('aria-pressed',String(on));action.setAttribute('aria-label',(on?'Exclude ':'Include ')+w.char);action.onclick=()=>toggleWords([w]);line.classList.toggle('included',on)}
+       else{action.textContent='Listen';action.onclick=()=>play(w.char)}
+       line.append(name,gloss,status,action);body.append(line);
+     }
+     section.append(body);list.append(section);
+   }
  }
  function showDetail(){
    detail.replaceChildren();if(!selected){detail.textContent='Select a character to hear it and view its progress.';return}
@@ -92,9 +132,13 @@ export function mountNotebook(state,play,practice,save){
  el('poolMode').onchange=e=>{if(editing())setMode(e.target.value)};
  el('poolAll').onclick=()=>{if(editing()&&draftMode==='custom'){for(const k of list())draft.add(k.char);render()}};
  el('poolNone').onclick=()=>{if(editing()&&draftMode==='custom'){for(const k of list())draft.delete(k.char);render()}};
- el('openNotebook').onclick=()=>{draft=null;render();dialog.showModal()};
- el('hiraTab').onclick=()=>{script=0;selected=null;render()};
- el('kataTab').onclick=()=>{script=1;selected=null;render()};
+ el('wordFilter').value='matching';el('wordFilter').onchange=showWords;
+ el('wordsAll').onclick=()=>{if(editing()){for(const w of shownWords(wordView()))draftExcluded.delete(w.char);showWords()}};
+ el('wordsNone').onclick=()=>{if(editing()){for(const w of shownWords(wordView()))draftExcluded.add(w.char);showWords()}};
+ el('vocabTab').onclick=()=>{vocab=true;render()};
+ el('openNotebook').onclick=()=>{draft=null;draftExcluded=null;vocab=false;render();dialog.showModal()};
+ el('hiraTab').onclick=()=>{script=0;vocab=false;selected=null;render()};
+ el('kataTab').onclick=()=>{script=1;vocab=false;selected=null;render()};
  el('closeNotebook').onclick=close;
  dialog.oncancel=()=>{draft=null};
  dialog.onclose=()=>{draft=null};
