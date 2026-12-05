@@ -7,10 +7,10 @@ const smoke=process.argv.includes('--smoke-test'),testMode=smoke||process.argv.i
 app.setName('Miguru');app.setAppUserModelId('com.miguru.desktop');
 if(smoke){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'miguru-beta-test-'));app.setPath('userData',dir);app.setPath('sessionData',dir)}
 protocol.registerSchemesAsPrivileged([{scheme:'miguru',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
-let win=null,tray=null,prefs,store,quitting=false,changing=false,positionTimer,ready=false,iconDrag=null,quizAlert=false;
+let win=null,tray=null,prefs,store,quitting=false,changing=false,positionTimer,ready=false,iconDrag=null,quizAlert=false,overlayApplied=false;
 const locked=app.requestSingleInstanceLock();
 function startupEnabled(){return process.platform==='win32'&&app.isPackaged&&!smoke&&app.getLoginItemSettings({path:process.execPath}).openAtLogin}
-function snapshot(){return {mode:prefs.mode,preferredCompact:prefs.preferredCompact,transparent:prefs.transparent,scale:prefs.scale,pinned:prefs.pinned,closeToTray:prefs.closeToTray,trayAvailable:!!tray,startupAvailable:process.platform==='win32'&&app.isPackaged&&!smoke,startup:startupEnabled(),quizAlert,saved:true}}
+function snapshot(){return {mode:prefs.mode,preferredCompact:prefs.preferredCompact,transparent:prefs.transparent,scale:prefs.scale,pinned:prefs.pinned,closeToTray:prefs.closeToTray,trayAvailable:!!tray,startupAvailable:process.platform==='win32'&&app.isPackaged&&!smoke,startup:startupEnabled(),quizAlert,overlayApplied,saved:true}}
 function publish(){if(win&&!win.isDestroyed()&&ready)win.webContents.send('miguru:state',snapshot())}
 function persist(){return store.write(prefs)}
 function remember(){if(win&&!win.isDestroyed()&&!win.isMinimized()&&!changing){prefs[prefs.mode]=win.getBounds();persist()}}
@@ -29,11 +29,11 @@ function applyMode(mode){
  changing=false;prefs[mode]=b;persist();refreshTray();publish();
 }
 function updateQuizOverlay(){
- if(!win||win.isDestroyed()||process.platform!=='win32')return;
+ overlayApplied=false;if(!win||win.isDestroyed()||process.platform!=='win32')return;
  // A small transparent BGRA bitmap; no renderer-supplied image or text.
  try{if(!quizAlert){win.setOverlayIcon(null,'');return}
   const size=16,bitmap=Buffer.alloc(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const d=Math.hypot(x-7.5,y-7.5),i=(y*size+x)*4;if(d<=7){bitmap[i]=d>5.5?255:70;bitmap[i+1]=d>5.5?255:65;bitmap[i+2]=d>5.5?255:228;bitmap[i+3]=255}}
-  win.setOverlayIcon(nativeImage.createFromBitmap(bitmap,{width:size,height:size,scaleFactor:1}),'Japanese quiz invitation pending');
+  win.setOverlayIcon(nativeImage.createFromBitmap(bitmap,{width:size,height:size,scaleFactor:1}),'Japanese quiz invitation pending');overlayApplied=true;
  }catch(e){console.warn('Taskbar overlay unavailable:',e.message)}
 }
 function show(){if(win){if(win.isMinimized())win.restore();win.show();win.focus();updateQuizOverlay()}}
