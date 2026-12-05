@@ -50,7 +50,7 @@ else{
    });
    session.defaultSession.setPermissionRequestHandler((contents,permission,cb)=>cb(isAppPage(contents.getURL())&&permission==='clipboard-sanitized-write'));
    session.defaultSession.setPermissionCheckHandler((contents,permission,origin)=>permission==='clipboard-sanitized-write'&&origin==='miguru://app');
-   win=new BrowserWindow({title:'Miguru — Desktop Beta 1',width:520,height:840,frame:false,transparent:true,backgroundColor:'#00000000',show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,spellcheck:false}});
+   win=new BrowserWindow({title:'Miguru — Desktop Beta 2',width:520,height:840,frame:false,transparent:true,backgroundColor:'#00000000',show:false,webPreferences:{preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,spellcheck:false}});
    try{
      const png='iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA/0lEQVR4nO2WvQ3CQAyFDWINGjoKxqHOABkAZYKIATJAasahoKNhEKgsHRf/XhwFpHsNBT6/zy+nxABVVStrU3Locnu8uf+u56Orp7lYMp0DoxZQxqfDnq2/P18uEBEgNZdMLTAcxHYp8/wc9whJgAhzKwSbQIS5pc8EACmjzHOIPAUxgVzj0IfWTQCk6bGp1lyqo1JwJbCE/gegabuv37l1bgBPU2udGwDAfgmLAPB9TX1QIoR90++CO4Gm7dgpx6F3xU8CWFPIIbToqekBAHbaIeqlhFOmptLk0jDsPhD1RdR2AvYOpMWll9KykPz2SqaBaApZSr0w3rW8anV9AD4thpb79FIHAAAAAElFTkSuQmCC';
      tray=new Tray(nativeImage.createFromBuffer(Buffer.from(png,'base64')));tray.setToolTip('Miguru');tray.on('double-click',()=>requestMode('full'));refreshTray();
