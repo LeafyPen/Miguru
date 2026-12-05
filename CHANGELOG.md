@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.17 — Personality and dialogue mods (Phase 7D)
+- Install declarative personality and dialogue packs through the existing mod manager. Independent profile selection, twelve-trait archetypes, five supported event types and text previews. Starlight Friend example.
+- Saved namespaced references survive removal and safe mode; no changes to Japanese learning, rewards or scheduler. Strict bounded plain-text validation. Creator-provided translations are not verified curriculum.
+- Browser/offline QA tracked in Actions. Windows Beta 3 remains separate; actual Steam Workshop connectivity still planned.
 ## 0.9.16 — Cosmetic mods (Phase 7C)
 - Install local JSON skin and accessory packs with bounded transparent raster art and validated anchor/slot metadata. Star Sprout sample and authoring guide included.
 - Free visual accessory overrides preserve the original reward economy. Missing/disabled packs retain saved references and fall back safely across all portraits; reinstall restores selections. Theme packs remain compatible.
