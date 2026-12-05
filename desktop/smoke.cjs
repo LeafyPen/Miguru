@@ -181,23 +181,23 @@ async function runDesktopSmoke(win){
   const body=await run("fetch('examples/"+name+".json').then(r=>r.text())");
   JSON.parse(body);
   await run("(()=>{const input=document.querySelector('#modFile'),dt=new DataTransfer();dt.items.add(new File(["+JSON.stringify(body)+"],"+JSON.stringify(name+'.json')+",{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change'))})()");
-  for(let i=0;i<80;i++){if(await run("!!document.querySelector('#modList [data-pack="+id+"]')"))return;await new Promise(r=>setTimeout(r,50))}
+  for(let i=0;i<80;i++){if(await run("Array.from(document.querySelectorAll('#modList .mod-entry')).some(e=>e.dataset.pack==="+JSON.stringify(id)+")"))return;await new Promise(r=>setTimeout(r,50))}
   throw Error('Native pack install failed '+id+': '+await run("document.querySelector('#modStatus').textContent"));
  }
  await install('workshop-garden','miguru.workshop-garden');
- assert.equal(await run("document.querySelector('[data-pack=\\\"miguru.workshop-garden\\\"]').dataset.active"),'false');
+ assert.equal(await run("document.querySelector('[data-pack=\"miguru.workshop-garden\"]').dataset.active"),'false');
  await install('moon-garden','miguru.example');
- assert.equal(await run("document.querySelector('[data-pack=\\\"miguru.workshop-garden\\\"]').dataset.active"),'true');
+ assert.equal(await run("document.querySelector('[data-pack=\"miguru.workshop-garden\"]').dataset.active"),'true');
  await install('star-sprout','miguru.sprout');await install('starlight-friend','miguru.starlight');await install('soft-sparkle','miguru.sparkle');await install('garden-study','miguru.garden');
  assert.equal(await run("document.querySelectorAll('#modList .mod-entry[data-active=true]').length"),6);
- await run("document.querySelector('#themeChoices [data-palette=\\\"miguru.example:moon-garden\\\"]').click();document.querySelector('#appearanceChoices [data-form=\\\"miguru.sprout:sprout\\\"]').click();const x=document.querySelector('#cosmeticChoices select[data-slot=head]');x.value='miguru.sprout:star-pin';x.dispatchEvent(new Event('change'));document.querySelector('#settingsClose').click()");
+ await run("document.querySelector('#themeChoices [data-palette=\"miguru.example:moon-garden\"]').click();document.querySelector('#appearanceChoices [data-form=\"miguru.sprout:sprout\"]').click();const x=document.querySelector('#cosmeticChoices select[data-slot=head]');x.value='miguru.sprout:star-pin';x.dispatchEvent(new Event('change'));document.querySelector('#settingsClose').click()");
  for(let i=0;i<50;i++){if(await run("document.querySelector('#petArt').naturalWidth===44"))break;await new Promise(r=>setTimeout(r,50))}
  assert.equal(await run("document.querySelector('#petArt').naturalWidth"),44);
  assert.equal(await run("document.documentElement.dataset.theme"),'miguru.example:moon-garden');
  await run("document.querySelector('#profileOpen').click();for(const [id,value] of [['profilePersonality','miguru.starlight:dreamer'],['profileDialogue','miguru.starlight:stargazer'],['soundPack','miguru.sparkle:soft-chimes'],['animationPack','miguru.sparkle:soft-bounce'],['roomPack','miguru.garden:little-garden']]){const x=document.getElementById(id);x.value=value;x.dispatchEvent(new Event('change'))}document.querySelector('#profileSave').click()");
  for(let i=0;i<50;i++){if(await run("document.querySelector('#roomDecor').naturalWidth===64"))break;await new Promise(r=>setTimeout(r,50))}
  assert.equal(await run("document.querySelector('#roomDecor').naturalWidth"),64);
- await run("document.querySelector('#practiceOpen').click();document.querySelector('#practiceModes [data-deck=\\\"miguru.garden:garden-words\\\"]').click()");
+ await run("document.querySelector('#practiceOpen').click();document.querySelector('#practiceModes [data-deck=\"miguru.garden:garden-words\"]').click()");
  assert.equal(await run("document.querySelector('#communityJapanese').textContent"),'花');
  await run("document.querySelector('#communityReveal').click()");assert.equal(await run("document.querySelector('#communityEnglish').textContent"),'flower');
  await run("document.querySelector('#practiceClose').click()");
