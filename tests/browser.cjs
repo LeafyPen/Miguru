@@ -14,10 +14,17 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.25/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.26/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
+   // Default headless browser has no local Japanese speech; no score without audio.
+   await page.locator('#practiceOpen').click();await page.locator('#challengeWords').click();
+   assert.equal(await page.locator('#challengeJapanese').textContent(),'');
+   assert.equal(await page.locator('#challengeChoices button:enabled').count(),0);
+   await page.locator('#challengeReveal').click();assert.match(await page.locator('#challengeFeedback').textContent(),/not scored/);assert.ok(await page.locator('#challengeJapanese').textContent());
+   await page.locator('#challengeBack').click();await page.locator('#challengeSentences').click();assert.equal(await page.locator('#challengeAnswer').isVisible(),false);await fit('listening challenge');await page.locator('#practiceClose').click();
+ 
    const dailyProgress=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,friendship:s.friendship,statistics:s.statistics,milestones:s.milestones}});
    const beforeDaily=await dailyProgress();
    await page.locator('#dailyWordOpen').click();
@@ -290,5 +297,32 @@ const assert=require('node:assert/strict');
    }
    assert.deepEqual(errors,[],'Browser exceptions');await context.close();console.log('Chromium viewport '+width+' passed');
   }
+  // Deterministic device-speech test double: verify UI event sequencing, not sound quality.
+  const speechContext=await browser.newContext({viewport:{width:390,height:850},reducedMotion:'reduce'});
+  await speechContext.addInitScript(()=>{
+   const mockVoice={lang:'ja-JP',localService:true,voiceURI:'mock-ja',name:'Mock Japanese'};
+   Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[mockVoice],speaking:false,pending:false,cancel(){},speak(u){window.__lastSpeech=u},addEventListener(){},removeEventListener(){}}});
+   Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}});
+  });
+  const speechPage=await speechContext.newPage();await speechPage.goto('http://127.0.0.1:8765/');
+  await speechPage.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+  await speechPage.locator('#practiceOpen').click();await speechPage.locator('#challengeWords').click();
+  assert.equal(await speechPage.locator('#challengePlay').isEnabled(),true);
+  await speechPage.locator('#challengeSlow').click();assert.equal(await speechPage.evaluate(()=>window.__lastSpeech.rate),.75);
+  assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),0);
+  await speechPage.evaluate(()=>window.__lastSpeech.onerror({error:'synthesis-failed'}));
+  assert.match(await speechPage.locator('#challengeStatus').textContent(),/did not complete/);
+  assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),0);
+  await speechPage.locator('#challengePlay').click();assert.equal(await speechPage.evaluate(()=>window.__lastSpeech.rate),1);
+  await speechPage.evaluate(()=>window.__lastSpeech.onend());
+  assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),4);
+  await speechPage.locator('#challengeChoices button').first().click();assert.equal(await speechPage.locator('#challengeAnswer').isVisible(),true);
+  assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),0);
+  await speechPage.locator('#challengeNext').click();assert.equal(await speechPage.locator('#challengeAnswer').isVisible(),false);
+  await speechPage.locator('#challengePlay').click();await speechPage.evaluate(()=>{window.__lateEnd=window.__lastSpeech.onend});
+  await speechPage.locator('#challengeBack').click();await speechPage.evaluate(()=>window.__lateEnd());
+  await speechPage.locator('#challengeSentences').click();assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),0);
+  await speechPage.locator('#practiceClose').click();await speechContext.close();
+  console.log('Mock device speech: slow/normal playback, failure, completion gating and stale callback checks passed');
  }finally{await browser?.close();server.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1});
