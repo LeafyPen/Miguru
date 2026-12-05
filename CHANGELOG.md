@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.21 — Custom content discovery (Phase 8C candidate)
+- Move the local mod manager below normal Settings sections. Optional store information preview distinguishes free community content requiring Full from official Steam add-ons requiring Full and separate ownership.
+- Keep current development mod access, Classic gameplay/customisation, shop and treasure chests unchanged. No storefront, payments, entitlement verification or live feature gate. Isolated future capability contract tested separately.
+- Refresh versioned offline shell and compatibility metadata. Actual browser/installation verification tracked in Actions run 47523367684; native Beta 4 remains separate.
 ## 0.9.20 — Portable mod packaging (Phase 7G)
 - Optional creator metadata, tags, inclusive app and dependency version ranges, and safe activation resolution across every existing mod type. Missing, disabled, incompatible and cyclic dependencies remain inactive without deleting saved selections.
 - Export individual validated packs, confirmation for replacement/downgrade, and local creator staging utility. Workshop Garden example and packaging guide. Legacy packs remain compatible with this version.
