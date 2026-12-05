@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.6 — Reward sounds and interaction polish
+- Ten original synthesized Web Audio cues for petting, correct answers, encouragement, mastery gains, full mastery, discoveries, completion, achievements, chest anticipation and item reveal. Default effect volume 35%, separate from voice, mute toggle and preview under Voice settings. Respect quiet mode, hidden document and audio availability; no startup autoplay or external audio files. Priority and rate limiting avoid sound pile-up.
+- Deliberate sealed chest interaction retained; sound builds during 1.5-second opening, reveal chord, glow, lid motion, extra sparkles and reward details entrance. Skip replaces buildup with reveal; closing cancels sound; resumed rewards do not replay. Reduced-motion users bypass chest anticipation and motion effects.
+- Completion card shows actual earned shop points when positive, alongside existing food/mastery/friendship summary. Correct-option and button feedback refined. Existing prices, learning, care, appearance and reward rules unchanged. Save and backup preserve effects settings.
+- 1,030 simulated checks passed (78 added). Actual browser audio, animation and perceived loudness still need playtesting. No new character art.
 ## 0.9.5 — Interchangeable companion appearances
 - Settings > Appearance offers three free forms: classic slime, little cat, chibi girl. Keep original slime SVG and add simple temporary cat/chibi SVGs. Saved selection applies instantly to home, friendship, collection and appearance preview.
 - All forms share the same Miguru identity, voice, care, learning, friendship, stats, achievements and inventory. Per-form/per-accessory percentage anchors follow the artwork and movement. Invalid/old appearance values default to slime. Backup import preserves valid choice.
