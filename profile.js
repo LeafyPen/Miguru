@@ -21,7 +21,8 @@ export function normalizeProfile(raw,saved={},now=Date.now(),makeId=createProfil
  if(!profileVersionSupported(raw))throw Error('Unsupported companion profile version; use a newer Miguru version.');
  const today=civilDay(now),legacy=Object.keys(saved||{}).length>0;
  const known=legacy?estimatedStart(saved,today,now):null;
- const validDay=Number.isFinite(civilNumber(raw?.createdDay))&&civilNumber(raw.createdDay)<=civilNumber(today);
+ const existingIdentity=raw?.version===PROFILE_SCHEMA&&typeof raw.id==='string'&&identityPattern.test(raw.id);
+ const validDay=Number.isFinite(civilNumber(raw?.createdDay))&&(existingIdentity||civilNumber(raw.createdDay)<=civilNumber(today));
  const createdDay=validDay?raw.createdDay:known||today;
  const ageBasis=validDay&&['recorded','estimated','tracking-started'].includes(raw?.ageBasis)?raw.ageBasis:legacy?(known?'estimated':'tracking-started'):'recorded';
  const gender=PROFILE_GENDERS.includes(raw?.gender)?raw.gender:'unspecified';
