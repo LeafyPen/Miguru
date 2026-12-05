@@ -19,7 +19,10 @@ function applyMode(mode){
  if(!win||!MODES.includes(mode))return;
  clearTimeout(positionTimer);remember();changing=true;prefs.mode=mode;if(mode==='compact'||mode==='horizontal')prefs.preferredCompact=mode;
  const saved=prefs[mode],b=clampBounds(saved,areaFor(saved),mode,prefs.scale);
- win.setMinimumSize(1,1);win.setResizable(true);win.setBounds(b);
+ // Unlock the previous mode first: Windows may restore its saved tracking limits when resizability changes.
+ win.setResizable(true);win.setMinimumSize(1,1);win.setMaximumSize(10000,10000);win.setBounds(b);
+ // Some Windows versions apply size limits after the frame style changes. Reassert the requested geometry before locking.
+ win.setSize(b.width,b.height);win.setPosition(b.x,b.y);
  win.setMinimumSize(Math.min(b.width,mode==='full'?540:b.width),Math.min(b.height,mode==='full'?480:b.height));const nominal=require('./preferences.cjs').SIZES[mode];win.webContents.setZoomFactor(mode==='full'?prefs.scale/100:Math.min(prefs.scale/100,b.width/nominal.width,b.height/nominal.height));
  win.setResizable(mode==='full');win.setAlwaysOnTop(mode!=='full'&&prefs.pinned);
  changing=false;prefs[mode]=b;persist();refreshTray();publish();
