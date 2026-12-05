@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.2 — Personal opening greetings
+- Every opening displays a time-appropriate arrival greeting, after preferences and test setup have loaded; late-night arrivals use a welcome rather than a farewell. Opening text stays visible until first interaction or newer dialogue. Respect quiet mode and greeting preference. Browser audio starts on first eligible user interaction, or via replay; no autoplay guarantee.
+- Test link (?test=1) fills blank owner name with Riku and pronunciation リク, preserving existing custom names and progress. Normal link does not inject a test name.
+- 745 simulated checks passed (35 added); live browser/audio testing pending.
 ## 0.9.1 — Vocabulary library and deliberate treasure opening
 - Dedicated Vocabulary notebook tab with nine categories, expandable lists, individual and category toggles, and matching-kana/ready/introduced/all filters. Draft word and kana selections save together; Cancel/Close discard. Vocabulary-only edits preserve automatic kana mode. Excluded words are not quiz targets but may still be familiar answer distractors. Existing progression requirements and mastery retained.
 - Purchased mystery chest waits sealed until clicked (or Open treasure pressed). Short 1.5-second anticipation sequence, glow, pop reveal and sparkles; optional skip and reduced-motion support. Sealed/opened state survives closing or reload; pending reward precommitted to prevent rerolls and duplicate charges. One pending chest at a time. Direct purchases remain immediate. No price or currency changes; visual reveal only.
