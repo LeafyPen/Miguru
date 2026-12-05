@@ -1,0 +1,92 @@
+{
+  "manifest": {
+    "apiVersion": 1,
+    "id": "miguru.starlight",
+    "version": "1.0.0",
+    "content": [
+      {
+        "kind": "personality",
+        "id": "dreamer"
+      },
+      {
+        "kind": "dialogue",
+        "id": "stargazer"
+      }
+    ]
+  },
+  "name": "Starlight Friend",
+  "personalities": [
+    {
+      "id": "dreamer",
+      "name": "Starlight Dreamer",
+      "description": "A gentle, curious companion who loves stars and quiet evenings.",
+      "traits": {
+        "cuteness": 85,
+        "stubbornness": 10,
+        "shyness": 65,
+        "genki": 25,
+        "curiosity": 95,
+        "mischief": 10,
+        "patience": 95,
+        "warmth": 90,
+        "confidence": 30,
+        "sleepiness": 80,
+        "playfulness": 45,
+        "diligence": 70
+      }
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "stargazer",
+      "name": "Stargazer",
+      "events": {
+        "pet": [
+          [
+            "ふふ、あったかいね。",
+            "Fufu, attakai ne.",
+            "Hehe, so warm."
+          ],
+          [
+            "なでてくれてありがとう。",
+            "Nadete kurete arigatō.",
+            "Thanks for petting me."
+          ]
+        ],
+        "chatter": [
+          [
+            "ほしをながめるのがすき。",
+            "Hoshi o nagameru no ga suki.",
+            "I like looking at the stars."
+          ],
+          [
+            "ゆっくりやすもうね。",
+            "Yukkuri yasumō ne.",
+            "Let's have a little rest."
+          ]
+        ],
+        "arrival": [
+          [
+            "またあえてうれしいな。",
+            "Mata aete ureshii na.",
+            "I'm happy to see you again."
+          ]
+        ],
+        "correct": [
+          [
+            "きらきら、すごいね！",
+            "Kirakira, sugoi ne!",
+            "Sparkle, sparkle! Amazing!"
+          ]
+        ],
+        "encourage": [
+          [
+            "ひとつずつでいいよ。",
+            "Hitotsu zutsu de ii yo.",
+            "One at a time is fine."
+          ]
+        ]
+      }
+    }
+  ]
+}
