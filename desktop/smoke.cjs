@@ -215,7 +215,7 @@ async function runDesktopSmoke(win){
  assert.equal(await run("document.querySelector('#petArt').getAttribute('src')"),'assets/miguru.svg');
  assert.equal(await run("document.querySelector('#roomDecor').hidden"),true);
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).appearance"),'miguru.sprout:sprout');
- await run("const x=document.querySelector('#modSafeMode');x.checked=false;x.dispatchEvent(new Event('change'));document.querySelector('#settingsClose').click()");
+ await run("(()=>{const x=document.querySelector('#modSafeMode');x.checked=false;x.dispatchEvent(new Event('change'));document.querySelector('#settingsClose').click()})()");
  assert.equal(await run("document.querySelectorAll('#modList .mod-entry[data-active=true]').length"),6);
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).profile.id"),savedBefore.profile.id);
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.balance"),savedBefore.rewards.balance);
