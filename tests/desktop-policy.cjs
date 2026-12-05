@@ -22,3 +22,16 @@ assert.deepEqual(clampBounds({x:100,y:100,width:420,height:250},{x:0,y:0,width:1
 assert.equal(normalizePrefs({version:2,mode:'horizontal',scale:999,preferredCompact:'horizontal'}).scale,100);
 assert.equal(normalizePrefs({version:2,mode:'tiny',transparent:false}).transparent,false);
 console.log('Four-mode layout migration and scaling checks passed');
+
+const {iconDragTarget,SIZES}=require('../desktop/preferences.cjs');
+assert.deepEqual(SIZES.icon,{width:80,height:80});
+assert.equal(normalizePrefs({version:2,mode:'icon',icon:{x:100,y:120,width:80,height:80}}).icon.x,100);
+assert.equal(normalizePrefs({version:2,mode:'tiny'}).mode,'tiny');
+assert.deepEqual(clampBounds(null,{x:0,y:0,width:1920,height:1080},'icon'),{x:1816,y:976,width:80,height:80});
+assert.deepEqual(clampBounds({x:9000,y:8000,width:80,height:80},{x:-1280,y:0,width:1280,height:720},'icon',150),{x:-120,y:600,width:120,height:120});
+const origin={x:100,y:100,width:80,height:80},start={x:130,y:130},area={x:0,y:0,width:1280,height:720};
+assert.equal(iconDragTarget(origin,start,{x:132,y:132},area),null);
+assert.deepEqual(iconDragTarget(origin,start,{x:140,y:150},area),{x:110,y:120});
+assert.deepEqual(iconDragTarget(origin,start,{x:-500,y:950},area),{x:0,y:640});
+assert.deepEqual(iconDragTarget(origin,start,start,area,0),{x:100,y:100});
+console.log('Nine icon size, legacy migration and drag threshold/clamping checks passed');
