@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
  const read=n=>JSON.parse(fs.readFileSync('examples/'+n+'.json','utf8')),base=read('moon-garden'),sample=read('workshop-garden'),id=sample.manifest.id,dep=base.manifest.id;
  let count=0;const check=fn=>{fn();count++};
  const reason=(lib,key=id)=>w.resolveModAvailability(lib).reasons.get(key);
- check(()=>assert.equal(w.MOD_APP_VERSION,'0.9.30'));
+ check(()=>assert.equal(w.MOD_APP_VERSION,'0.9.31'));
  check(()=>assert.equal(w.compareModVersions('0.9.9','0.9.20'),-1));
  check(()=>assert.equal(w.compareModVersions('1.2.3','1.2.3'),0));
  check(()=>assert.equal(w.compareModVersions('10.0.0','2.0.0'),1));
@@ -23,10 +23,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
  check(()=>assert.equal(m.enabledModThemes(m.changeModLibrary(lib,'safe',null,true)).length,0));
  const lower={...base,manifest:{...base.manifest,version:'0.9.0'}};
  check(()=>assert.match(reason(m.installModPack(lib,lower,{replace:true})),/Missing or incompatible dependency/));
- const bounded={...sample,workshop:{...sample.workshop,maxAppVersion:'0.9.30',dependencies:[{id:dep,minVersion:'1.0.0',maxVersion:'1.0.0'}]}};
+ const bounded={...sample,workshop:{...sample.workshop,maxAppVersion:'0.9.31',dependencies:[{id:dep,minVersion:'1.0.0',maxVersion:'1.0.0'}]}};
  const boundedLib=m.installModPack(lib,bounded,{replace:true});
  check(()=>assert.equal(reason(boundedLib),'Active'));
- check(()=>assert.match(w.resolveModAvailability(boundedLib,'0.9.31').reasons.get(id),/Requires Miguru/));
+ check(()=>assert.match(w.resolveModAvailability(boundedLib,'0.9.32').reasons.get(id),/Requires Miguru/));
  check(()=>assert.match(w.resolveModAvailability(boundedLib,'0.9.19').reasons.get(id),/Requires Miguru/));
  const higher={...base,manifest:{...base.manifest,version:'1.0.1'}};
  check(()=>assert.match(reason(m.installModPack(boundedLib,higher,{replace:true})),/Missing or incompatible dependency/));

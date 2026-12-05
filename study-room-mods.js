@@ -1,6 +1,6 @@
-import {activeModEntries} from './workshop-packaging.js?v=0930';
+import {activeModEntries} from './workshop-packaging.js?v=0931';
 // Community flashcards and static room artwork; never part of graded study.
-import {validateRaster,rasterPng} from './cosmetic-assets.js?v=0930';
+import {validateRaster,rasterPng} from './cosmetic-assets.js?v=0931';
 const roomKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
 function roomText(s,max){if(typeof s!=='string'||!s.trim()||Array.from(s).length>max||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069<>]/.test(s))throw Error('Invalid community text');return s.trim()}
 export function validateStudyRoomPayload(raw,kind){

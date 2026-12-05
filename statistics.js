@@ -1,6 +1,6 @@
 import {kana,MASTERY_MAX} from './learning.js?v=066';
 import {shortWords} from './words.js?v=091';
-import {localDay,ITEMS} from './rewards.js?v=097';
+import {localDay,ITEMS} from './rewards.js?v=0931';
 // Calendar-day arithmetic uses civil dates, independent of daylight-saving changes.
 const dayNumber=key=>{
  if(typeof key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(key))return NaN;

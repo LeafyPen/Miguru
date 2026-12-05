@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.31 — Chest interaction hardening (Phase 9J)
+- Restore chests sealed unless explicitly recorded opened; preserve committed reward and balance.
+- Separate purchase/reopen from opening gesture with short control arming, neutral focus, repeated-key protection and stale callback cancellation. Require a successful save before opening.
+- Reduced motion still requires explicit open. No change to chest price or odds; physical reproduction of original report remains outstanding.
 ## 0.9.30 — Adaptive study focus (Phase 9I)
 - Reversible home study focus with kana-first new-player navigation, JLPT-oriented views and all activities.
 - Temporary notebook Show all tabs and persistent home Show all activities. Existing saves default to all; validated preference in backups.

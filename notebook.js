@@ -1,4 +1,4 @@
-import {studyFocusView} from './study-focus.js?v=0930';import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
+import {studyFocusView} from './study-focus.js?v=0931';import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
 import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=091';
 // Standard kana table, including the gaps in the Y and W rows.
 const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
