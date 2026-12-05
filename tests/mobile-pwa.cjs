@@ -22,6 +22,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).affection);
    await ctx.setOffline(true);await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.match(await page.locator('#mobileOfflineStatus').textContent(),/Offline · playing/);
+   await page.locator('#dailyWordOpen').tap();assert.ok(await page.locator('#dailyWordWritten').textContent());await page.locator('#dailyWordReveal').tap();assert.ok(await page.locator('#dailyWordTranslation').textContent());await page.locator('#dailyWordClose').tap();
+   
    await page.locator('#settings').tap();
    await page.locator('#modManager > summary').tap();
    await page.locator('#modStorePreview > summary').tap();

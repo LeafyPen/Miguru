@@ -1,4 +1,4 @@
-import {activeModEntries} from './workshop-packaging.js?v=0921';
+import {activeModEntries} from './workshop-packaging.js?v=0922';
 // Data-only media: bounded synthesized notes, raw mono PCM and scale keyframes.
 export const MEDIA_KINDS=Object.freeze(['sound','voice','animation']);
 export const MEDIA_CUES=Object.freeze(['pet','correct','gentle','mastery','mastered','discovery','complete','achievement','chest','reveal']);

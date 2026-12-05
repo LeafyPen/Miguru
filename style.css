@@ -247,3 +247,14 @@ dialog::backdrop{background:#17233866}.writing-pad span{color:var(--ui-accent,#3
 #modManager #editionAbout{margin:8px 0 0;padding:0;border:0;background:transparent}
 #modManager #editionAbout summary{font-size:12px;color:var(--ui-accent);font-weight:500}
 #modManager .local-mod-heading{font-size:14px;margin:14px 0 4px}
+
+/* Optional daily vocabulary follows existing theme tokens and responsive dialog patterns. */
+.daily-word-card{display:grid;gap:10px;text-align:center;min-width:0;padding:16px 12px;border:1px solid var(--ui-border);border-radius:calc(16px * var(--ui-radius-scale,1));background:var(--ui-panel);overflow-wrap:anywhere}
+#dailyWordWritten{font-size:clamp(28px,8vw,42px);line-height:1.3}
+#dailyWordReading{font-size:18px;margin:0}
+#dailyWordAnswer{border-top:1px solid var(--ui-border);padding:12px 0 0;min-width:0}
+#dailyWordMeaning{font-size:18px}
+#dailyWordExample{font-size:17px;margin:12px 0 3px}
+#dailyWordExampleReading,#dailyWordAudioNote{color:var(--ui-muted);line-height:1.5}
+#dailyWordTranslation{margin:8px 0 12px}
+#dailyWordDialog button{min-height:36px;white-space:normal}

@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.22 — Word of the Day (Phase 9A)
+- Optional daily vocabulary card from Study together with 32 curated everyday words, written form and kana reading, revealable English meaning and example with kana reading and translation.
+- Deterministic local calendar day rotation, stable across reload and offline; repeats after 32 days. Explicit speech buttons use existing device Japanese speech and respect quiet/focus mode; no automatic daily notification.
+- Read-only learning exposure, available to Classic; no save schema, graded curriculum, mastery, points, friendship, statistics or streak changes. Cache and compatibility version updated. Candidate QA tracked in Actions run 47526324704.
 ## 0.9.21 — Custom content discovery (Phase 8C candidate)
 - Move the local mod manager below normal Settings sections. Optional store information preview distinguishes free community content requiring Full from official Steam add-ons requiring Full and separate ownership.
 - Keep current development mod access, Classic gameplay/customisation, shop and treasure chests unchanged. No storefront, payments, entitlement verification or live feature gate. Isolated future capability contract tested separately.
