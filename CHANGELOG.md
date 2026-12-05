@@ -1,4 +1,10 @@
 # Changelog
+## 0.6.3 — Rebuilt daily achievements and test mode
+- Rebuilt the requested 0.6.2 features from restored 0.6.1 on an isolated development branch. The exact cause of the earlier live failure was not established.
+- Explicit ?test=1 development link grants 1,000 points once per recorded local save and enables an independent 10-second chatter timer; disable in Settings to restore the previous normal interval. Test credit is separate from daily earnings. Remove before release.
+- Disable all three tally rules on migration; keep optional settings. Preserve prior tallies, commitments, mastery and purchases.
+- Small green daily-completion circle below care bars, temporary Daily quiz done! toast, Shop/Achievements tabs, grey italic Japanese care labels. Completion requires one completed standard quiz, regardless of correctness. Daily point cap unchanged.
+- Added dependency-free tests/smoke.cjs with 77 simulated startup/interaction checks across fresh saves, existing saves and repeat test links; 10 separate reward checks also passed. No real-browser or audio verification yet.
 ## 0.6.1 — Immediate petting bubbles
 - Each pet click independently displays a reaction immediately, with staggered positions and independent dismissal timers. Up to 12 recent reactions can coexist.
 - Petting audio still uses the browser's sequential speech queue; overlapping audio requires separately playable clips.
