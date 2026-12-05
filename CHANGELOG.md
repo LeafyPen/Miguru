@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.4 — Permanent achievements
+- 19 permanent milestones across Study, Japanese, Streaks, Friendship and Collection, including first quiz, perfect quiz, 10/50 quizzes, mastery, vocabulary, 3/7/10/30-day streaks, friendship levels and collection goals. Earned badges never revoke during ordinary play.
+- Expanded Achievements tab with daily completion kept separate, collectible medal tiles, unlock dates, group headings, progress bars and all/unlocked/in-progress filters. Direct access from Stats and the daily circle. Gentle 4.5-second unlock toast; simultaneous study unlocks grouped. Collection milestone shown after acknowledging reward, without spoiling a sealed chest.
+- Backfill milestones supported by recorded statistics/current progress, dates unknown for earlier progress, no startup celebration flood. Achievements persist in backups. No currency bonuses, new penalties, or changes to study/friendship/economy rules.
+- 886 simulated checks passed (78 added); real browser rendering and audio still unverified.
 ## 0.9.3 — Study statistics and journal
 - New Stats navigation opens a dedicated journey overview: current and best recorded streak, recorded quiz completions, perfect quizzes, study days, accuracy, 14-day activity, Hiragana/Katakana/vocabulary mastery and introduced counts, friendship and collection summaries.
 - Standard quiz completion records once on the final answer, regardless of score. Abandoned and manual practice rounds do not count. Multiple rounds on a local calendar day count as one streak day. Streak remains active through the following day; a missed day resets current but not best. Civil-date arithmetic is DST-safe.
