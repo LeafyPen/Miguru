@@ -1,0 +1,46 @@
+// Run from repo root with Playwright installed: node tests/browser.cjs
+const {chromium}=require('playwright');
+const {spawn}=require('node:child_process');
+const assert=require('node:assert/strict');
+(async()=>{
+ const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
+ let browser;
+ try{
+  for(let i=0;i<40;i++){try{if((await fetch('http://127.0.0.1:8765/')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+  browser=await chromium.launch({headless:true});
+  for(const width of [320,390,1280]){
+   const context=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await page.goto('http://127.0.0.1:8765/?test=1');
+   await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.9/);
+   assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
+   const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
+   await fit('home');
+   await page.locator('#feed').click();
+   for(let i=0;i<5;i++){
+     const ready=page.locator('#quizActions button',{hasText:'Ready'});
+     if(await ready.isVisible())await ready.click();
+     const first=page.locator('#quiz .quiz-option').first();
+     if(await first.isVisible()){await first.focus();await page.keyboard.press('1')}
+     else if(await page.locator('#quiz input').isVisible()){await page.locator('#quiz input').fill('a');await page.locator('#quiz form button').click()}
+     else throw Error('No answer control');
+     await page.locator('#quizFeedback').waitFor({state:'visible'});
+     await page.locator('#quizActions button').last().click();
+   }
+   await page.locator('#quizActions button',{hasText:'Done'}).click();
+   await page.locator('#practiceOpen').click();await page.locator('#practiceModes button').first().click();
+   const pad=await page.locator('#writingCanvas').boundingBox();assert.ok(pad);
+   await page.mouse.move(pad.x+pad.width*.3,pad.y+pad.height*.3);await page.mouse.down();await page.mouse.move(pad.x+pad.width*.6,pad.y+pad.height*.6,{steps:5});await page.mouse.up();
+   await page.locator('#practiceActions button',{hasText:'Done drawing'}).click();assert.match(await page.locator('#practiceFeedback').textContent(),/Compare/);
+   await page.locator('#practiceClose').click();
+   await page.locator('#shopOpen').click();await page.locator('#shopItems [data-item=chest] button').click();assert.equal(await page.locator('#revealDetails').isVisible(),false);
+   await page.locator('#chestOpen').click();await page.locator('#revealEquip').click();assert.match(await page.locator('#collectionCount').textContent(),/1 \/ 20/);await page.locator('#shopClose').click();
+   await page.locator('#statisticsOpen').click();assert.equal(await page.locator('#journeyCalendar .journey-day').count(),14);await page.locator('#statisticsClose').click();
+   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('#equippedItem').isVisible(),true);await fit('restored home');
+   assert.deepEqual(errors,[],'Browser exceptions');await context.close();console.log('Chromium viewport '+width+' passed');
+  }
+ }finally{await browser?.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});
