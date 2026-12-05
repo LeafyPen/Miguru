@@ -147,14 +147,15 @@ async function runDesktopSmoke(win){
  await run("document.querySelector('#desktopCollapse').click()");await waitMode('icon');
  await run("miguruDesktop.resetPosition()");await waitViewport();const recovered=win.getBounds();assert.ok(recovered.x>=area.x&&recovered.y>=area.y&&recovered.x+recovered.width<=area.x+area.width&&recovered.y+recovered.height<=area.y+area.height);
  await win.loadURL(wc.getURL());await ready();await waitMode('icon');await iconFit();
- // Seed a committed invitation in the isolated smoke save, then exercise the real startup invitation lifecycle.
- win.show();wc.setBackgroundThrottling(false);
- // Seed before module initialization so a visibility-change save from the departing renderer cannot overwrite the fixture.
- wc.debugger.attach('1.3');
- const seed=await wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument',{source:"(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));s.rewards.pending={id:'smoke-pending',deadline:Date.now()+600000};localStorage.setItem('miguru-v1',JSON.stringify(s))})()"});
- await win.loadURL(wc.getURL());await ready();await waitMode('icon');
- await wc.debugger.sendCommand('Page.removeScriptToEvaluateOnNewDocument',{identifier:seed.identifier});wc.debugger.detach();
- for(let i=0;i<60;i++){if((await run("miguruDesktop.getState()")).quizAlert)break;await new Promise(r=>setTimeout(r,100))}
+ // Exercise the real scheduling UI and commitment check with a controlled renderer clock.
+ win.show();
+ await run("document.querySelector('#pet').click()");await waitMode('horizontal');await run("document.querySelector('#desktopExpand').click()");await waitMode('full');
+ await run("(()=>{const target=new Date(Date.now()+120000);window.__smokeQuizTime=target.getTime();document.querySelector('#settings').click();document.querySelector('#commitTime').value=String(target.getHours()).padStart(2,'0')+':'+String(target.getMinutes()).padStart(2,'0');document.querySelector('#addCommit').click();document.querySelector('#settingsClose').click()})()");
+ assert.ok(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.times.length>0"));
+ await run("document.querySelector('#desktopFloat').click()");await waitMode('horizontal');await run("document.querySelector('#desktopCollapse').click()");await waitMode('icon');
+ await run("(()=>{const RealDate=Date,target=window.__smokeQuizTime;window.__smokeRealDate=RealDate;window.Date=class extends RealDate{constructor(...args){super(...(args.length?args:[target]))}static now(){return target}}})()");
+ win.hide();await new Promise(r=>setTimeout(r,300));win.show();
+ for(let i=0;i<350;i++){if((await run("miguruDesktop.getState()")).quizAlert)break;await new Promise(r=>setTimeout(r,100))}
  assert.equal((await run("miguruDesktop.getState()")).quizAlert,true,await run("JSON.stringify({hidden:document.hidden,save:JSON.parse(localStorage.getItem('miguru-v1')).rewards.pending,focus:JSON.parse(localStorage.getItem('miguru-v1')).focus.active,quiet:JSON.parse(localStorage.getItem('miguru-v1')).quiet,invite:document.querySelector('#quizCard').className})"));
  if(process.platform==='win32')assert.equal((await run("miguruDesktop.getState()")).overlayApplied,true,'Windows accepted native overlay call');
  assert.equal(await run("document.querySelector('#tinyQuizDot').hidden"),false);
@@ -164,7 +165,7 @@ async function runDesktopSmoke(win){
  assert.equal(await run("document.querySelector('#desktopStudy').textContent"),'Quiz ready');
  await run("document.querySelector('#desktopStudy').click()");await waitMode('full');
  assert.equal(await run("document.querySelector('#quizCard').classList.contains('invitation')"),true);
- await run("Array.from(document.querySelector('#quizActions').children).find(b=>b.textContent==='Maybe later').click()");
+ await run("Array.from(document.querySelector('#quizActions').children).find(b=>b.textContent==='Maybe later').click();window.Date=window.__smokeRealDate;delete window.__smokeRealDate;delete window.__smokeQuizTime");
  for(let i=0;i<30;i++){if(!(await run("miguruDesktop.getState()")).quizAlert)break;await new Promise(r=>setTimeout(r,100))}
  assert.equal((await run("miguruDesktop.getState()")).quizAlert,false);assert.equal((await run("miguruDesktop.getState()")).overlayApplied,false);
  assert.equal(await run("document.querySelector('#tinyQuizDot').hidden"),true);
