@@ -1,4 +1,4 @@
-import {CONVERSATION_SCENARIOS,conversationScenario,conversationChoices,conversationFeedback} from './conversation.js?v=0927';
+import {CONVERSATION_SCENARIOS,conversationScenario,conversationChoices,conversationFeedback} from './conversation.js?v=0928';
 export function mountConversation(audio,showModes){
  const el=id=>document.getElementById(id);
  let scenario=null,index=0,answered=false,hint=false,playing=false,generation=0,firstCorrect=0,attempted=false;
