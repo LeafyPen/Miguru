@@ -159,6 +159,27 @@ const assert=require('node:assert/strict');
     const suppressed=await page.evaluate(()=>{const pet=document.getElementById('pet'),original=pet.animate;let calls=0;try{pet.animate=()=>{calls++;return {cancel(){}}};pet.click();return calls}finally{pet.animate=original}});
     assert.equal(suppressed,0);await page.emulateMedia({reducedMotion:'no-preference'});
    }
+   if(width===390){
+    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();
+    await page.locator('#modFile').setInputFiles('examples/garden-study.json');await page.locator('#modList [data-pack="miguru.garden"]').waitFor();await page.locator('#settingsClose').click();
+    await page.locator('#profileOpen').click();await page.locator('#roomPack').selectOption('miguru.garden:little-garden');await page.locator('#profileSave').click();
+    await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
+    assert.equal(await page.locator('#roomDecor').isVisible(),true);
+    const roomBox=await page.locator('#roomDecor').boundingBox(),petBox=await page.locator('#pet').boundingBox();
+    assert.ok(roomBox.width>0&&roomBox.y<petBox.y+petBox.height&&roomBox.y+roomBox.height>petBox.y,'Room scene overlaps companion row');
+    const snapshot=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,friendship:s.friendship,statistics:s.statistics,milestones:s.milestones}});
+    const before=await snapshot();await page.locator('#practiceOpen').click();await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').click();
+    assert.equal(await page.locator('#communityJapanese').textContent(),'花');assert.equal(await page.locator('#communityAnswer').isVisible(),false);
+    await page.locator('#communityReveal').click();assert.equal(await page.locator('#communityEnglish').textContent(),'flower');
+    for(let i=0;i<8;i++){if(i>0)await page.locator('#communityReveal').click();await page.locator('#communityNext').click()}
+    assert.equal(await page.locator('#communityCount').textContent(),'Deck complete');assert.deepEqual(await snapshot(),before);await page.locator('#practiceClose').click();
+    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
+    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();
+    await page.locator('#modSafeMode').check();await page.locator('#settingsClose').click();assert.equal(await page.locator('#roomDecor').isVisible(),false);
+    await page.locator('#practiceOpen').click();assert.equal(await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').count(),0);await page.locator('#practiceClose').click();
+    await page.locator('#profileOpen').click();assert.equal(await page.locator('#roomPack').inputValue(),'miguru.garden:little-garden');assert.match(await page.locator('#roomPack option:checked').textContent(),/Unavailable/);await page.locator('#profileClose').click();
+    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();await page.locator('#modSafeMode').uncheck();await page.locator('#settingsClose').click();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);await fit('community room');
+   }
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
    assert.equal(saved.profile.id,originalProfile.id);assert.equal(saved.profile.createdDay,originalProfile.createdDay);assert.equal(saved.profile.customGender,'Star spirit');assert.equal(saved.profile.personality,'core:custom');assert.equal(saved.profile.traits.stubbornness,91);
    assert.match(saved.profile.id,/^[a-f0-9]{32}$/);assert.equal(saved.profile.ageBasis,'recorded');
