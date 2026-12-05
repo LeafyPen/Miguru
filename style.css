@@ -194,7 +194,9 @@ dialog{max-height:90dvh;max-width:calc(100vw - 16px);overscroll-behavior:contain
 
 /* Phase 3: personality editor in the existing visual style. */
 #personalityDescription,#personalitySample{font-size:12px;line-height:1.5;margin:3px 0;color:#557087}#personalitySample{background:#edf3fa;border-radius:10px;padding:10px;min-height:44px;overflow-wrap:anywhere}#profileTraits{grid-template-columns:1fr;gap:11px;margin:12px 0}#profileTraits input[type=range]{width:100%;accent-color:#8eafd0}#profileTraits label{font-size:13px;font-weight:600}#profileTraits small{color:#5d7589;line-height:1.4;font-size:11px}.profile-personality summary{cursor:pointer;font-size:13px}
-.pet[data-focus=""]{animation-duration:calc(3.4s * var(--personality-pace,1))}
-.pet[data-focus=""][data-ambient=hungry]{animation-duration:calc(4.2s * var(--personality-pace,1))}
-.pet[data-focus=""][data-ambient=gentle]{animation-duration:calc(5.5s * var(--personality-pace,1))}
+.pet[data-focus=""]{animation-duration:calc(3s * var(--personality-pace,1))}
+.pet[data-focus=""][data-ambient=hungry]{animation-duration:calc(4.5s * var(--personality-pace,1))}
+.pet[data-focus=""][data-ambient=gentle]{animation-duration:calc(5s * var(--personality-pace,1))}
 @media(prefers-reduced-motion:reduce){.pet{animation:none!important}}
+
+.pet[data-focus=""][data-ambient=content]{animation-duration:calc(2.7s * var(--personality-pace,1))}
