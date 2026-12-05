@@ -57,7 +57,7 @@ export function studyQuestions(s,buildKana,now=Date.now()){
  const size=Math.max(1,Math.min(20,Math.floor(s.quizLength??5))),share=s.progressionPreset==='custom'?s.wordShare:20;
  const limit=share===0?0:share===100?size:size===1?(Math.random()<share/100?1:0):Math.min(size-1,Math.max(1,Math.round(size*share/100)));
  const words=chooseWordQuestions(s,limit,now);
- const chars=words.length<size?buildKana(s,now,size-words.length):[];
+ const chars=words.length<size&&!(share===100&&words.length)?buildKana(s,now,size-words.length):[];
  return shuffle([...chars,...words]);
 }
 export function gradeWord(s,w,correct,now=Date.now()){gradeRecord(s.wordLearning[w.char],correct,now)}
