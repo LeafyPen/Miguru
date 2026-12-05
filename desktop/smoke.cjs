@@ -120,6 +120,52 @@ async function runDesktopSmoke(win){
  assert.equal(await run("document.querySelector('#desktopSidebar').hidden"),false);
  await run("document.querySelector('#focusOpen').click();document.querySelector('#focusEnd').click();document.querySelector('#focusClose').click()");
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length"),1);
+ // Icon-only Tiny mode: restore preferred compact, preserve artwork ratio and earned progress.
+ await run("document.querySelector('#desktopFloat').click()");await waitMode('horizontal');
+ const prior=await run("JSON.parse(localStorage.getItem('miguru-v1'))");
+ await run("document.querySelector('#desktopCollapse').click()");await waitMode('icon');
+ assert.ok(win.getBounds().width<=80&&win.getBounds().height<=80,'Icon footprint');
+ assert.equal(win.isAlwaysOnTop(),true);assert.equal(win.isResizable(),false);
+ assert.equal(await run("getComputedStyle(document.querySelector('#desktopChrome')).display"),'none');
+ assert.equal(await run("getComputedStyle(document.querySelector('#stats')).display"),'none');
+ assert.equal(await run("getComputedStyle(document.querySelector('.bubble')).display"),'none');
+ assert.equal(await run("getComputedStyle(document.body).backgroundColor"),'rgba(0, 0, 0, 0)');
+ async function iconFit(){
+  const fit=await run("(()=>{const art=document.querySelector('#petArt'),r=art.getBoundingClientRect();return {w:r.width,h:r.height,x:r.x,y:r.y,right:r.right,bottom:r.bottom,viewportW:innerWidth,viewportH:innerHeight,source:art.getAttribute('src')}})()");
+  assert.ok(Math.abs(fit.w/fit.h-4/3)<.04,'Preserved artwork ratio: '+JSON.stringify(fit));
+  assert.ok(fit.x>=-1&&fit.y>=-1&&fit.right<=fit.viewportW+1&&fit.bottom<=fit.viewportH+1,'Icon artwork fits: '+JSON.stringify(fit));
+  assert.equal(fit.source,'assets/cat.svg');
+ }
+ await iconFit();
+ for(const scale of [75,85,115,125,150,100]){await run("miguruDesktop.setScale("+scale+")");await waitViewport();await iconFit()}
+ await run("miguruDesktop.setPinned(false)");assert.equal(win.isAlwaysOnTop(),false);await run("miguruDesktop.setPinned(true)");assert.equal(win.isAlwaysOnTop(),true);
+ win.setPosition(area.x+40,area.y+40);await new Promise(r=>setTimeout(r,450));
+ const iconBounds=win.getBounds();assert.equal(iconBounds.x,area.x+40);assert.equal(iconBounds.y,area.y+40);
+ await run("document.querySelector('#pet').click()");await waitMode('horizontal');
+ assert.equal(win.getBounds().x,iconBounds.x);assert.equal(win.getBounds().y,iconBounds.y);
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).affection"),prior.affection);
+ await run("document.querySelector('#desktopCollapse').click()");await waitMode('icon');
+ await run("miguruDesktop.resetPosition()");await waitViewport();const recovered=win.getBounds();assert.ok(recovered.x>=area.x&&recovered.y>=area.y&&recovered.x+recovered.width<=area.x+area.width&&recovered.y+recovered.height<=area.y+area.height);
+ await win.loadURL(wc.getURL());await ready();await waitMode('icon');await iconFit();
+ // Seed a committed invitation in the isolated smoke save, then exercise the real startup invitation lifecycle.
+ win.show();await run("(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));s.rewards.pending={id:'smoke-pending',deadline:Date.now()+600000};localStorage.setItem('miguru-v1',JSON.stringify(s))})()");
+ await win.loadURL(wc.getURL());await ready();await waitMode('icon');
+ for(let i=0;i<60;i++){if((await run("miguruDesktop.getState()")).quizAlert)break;await new Promise(r=>setTimeout(r,100))}
+ assert.equal((await run("miguruDesktop.getState()")).quizAlert,true);
+ if(process.platform==='win32')assert.equal((await run("miguruDesktop.getState()")).overlayApplied,true,'Windows accepted native overlay call');
+ assert.equal(await run("document.querySelector('#tinyQuizDot').hidden"),false);
+ assert.match(await run("document.querySelector('#pet').getAttribute('aria-label')"),/quiz invitation pending/);
+ assert.equal((await run("miguruDesktop.getState()")).mode,'icon','Invitation does not expand icon');
+ await run("document.querySelector('#pet').click()");await waitMode('horizontal');
+ assert.equal(await run("document.querySelector('#desktopStudy').textContent"),'Quiz ready');
+ await run("document.querySelector('#desktopStudy').click()");await waitMode('full');
+ assert.equal(await run("document.querySelector('#quizCard').classList.contains('invitation')"),true);
+ await run("Array.from(document.querySelector('#quizActions').children).find(b=>b.textContent==='Maybe later').click()");
+ for(let i=0;i<30;i++){if(!(await run("miguruDesktop.getState()")).quizAlert)break;await new Promise(r=>setTimeout(r,100))}
+ assert.equal((await run("miguruDesktop.getState()")).quizAlert,false);assert.equal((await run("miguruDesktop.getState()")).overlayApplied,false);
+ assert.equal(await run("document.querySelector('#tinyQuizDot').hidden"),true);
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length"),prior.rewards.owned.length);
+ console.log('Icon geometry, aspect ratio, collapse/restore, pin, position, reload and quiz alert lifecycle passed');
  const native=await run("miguruDesktop.getState()");
  assert.equal(native.startupAvailable,false,'Smoke profile cannot change Windows startup');
  if(native.trayAvailable){await run("miguruDesktop.setCloseToTray(true)");assert.equal((await run("miguruDesktop.getState()")).closeToTray,true);win.show();win.close();assert.equal(win.isDestroyed(),false);assert.equal(win.isVisible(),false);win.show();await run("miguruDesktop.setCloseToTray(false)")}
