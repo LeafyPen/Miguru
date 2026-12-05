@@ -277,39 +277,39 @@ body[data-desktop-mode]:not([data-desktop-mode=full]) #stats .stat-ja,body[data-
 body[data-desktop-mode]:not([data-desktop-mode=full]) #stats progress{height:6px;margin-top:4px}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .pet-expression{top:100px}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .friend-toast,body[data-desktop-mode]:not([data-desktop-mode=full]) .milestone-toast{top:85px;max-width:95%;font-size:10px}
-body[data-desktop-mode=horizontal] #homeLayout{grid-template-columns:144px minmax(0,1fr);grid-template-areas:"pet pet" "care care";padding:4px 6px}
-body[data-desktop-mode=horizontal] #homeLayout>.stage{grid-template-columns:144px minmax(0,1fr);grid-template-rows:78px 24px 32px;grid-template-areas:"pet bubble" "pet mood" "tools tools";gap:3px 7px}
-body[data-desktop-mode=horizontal] .bubble{grid-area:bubble}
-body[data-desktop-mode=horizontal] .bubble:after{left:-6px;bottom:calc(50% - 7px);transform:rotate(135deg);width:12px;height:12px}
-body[data-desktop-mode=horizontal] .pet{grid-area:pet;width:137px}
-body[data-desktop-mode=horizontal] .pet-under{grid-area:mood;width:100%}
-body[data-desktop-mode=horizontal] #desktopCompactTools{grid-area:tools}
-body[data-desktop-mode=horizontal] .pet-expression{top:25px;left:110px}
-body[data-desktop-mode=tiny] .desktop-drag small{display:none}
-body[data-desktop-mode=tiny] .desktop-chrome{gap:2px;padding:2px 3px;height:28px}
-body[data-desktop-mode=tiny] .desktop-chrome button{width:21px;height:22px;font-size:12px}
-body[data-desktop-mode=tiny] #homeLayout{padding:3px 4px;grid-template-areas:"pet"}
-body[data-desktop-mode=tiny] #homeLayout>#stats{display:none}
-body[data-desktop-mode=tiny] #homeLayout>.stage{grid-template-rows:65px 88px 20px 26px;gap:2px;padding:2px 0}
-body[data-desktop-mode=tiny] .bubble{min-height:48px;max-height:65px;padding:13px 13px 5px}
-body[data-desktop-mode=tiny] .bubble strong{font-size:11px}
-body[data-desktop-mode=tiny] .bubble span{font-size:8px}
-body[data-desktop-mode=tiny] .bubble #romaji{display:none}
-body[data-desktop-mode=tiny] .pet{width:112px}
-body[data-desktop-mode=tiny] #desktopFocus,body[data-desktop-mode=tiny] #desktopProfile{display:none}
-body[data-desktop-mode=tiny] #desktopCompactTools button{font-size:10px;min-height:25px;padding:3px}
-body[data-desktop-mode=tiny] .pet-expression{top:67px}
+body[data-desktop-mode=horizontal][data-desktop-mode] #homeLayout{grid-template-columns:144px minmax(0,1fr);grid-template-areas:"pet pet" "care care";padding:4px 6px}
+body[data-desktop-mode=horizontal][data-desktop-mode] #homeLayout>.stage{grid-template-columns:144px minmax(0,1fr);grid-template-rows:78px 24px 32px;grid-template-areas:"pet bubble" "pet mood" "tools tools";gap:3px 7px}
+body[data-desktop-mode=horizontal][data-desktop-mode] .bubble{grid-area:bubble}
+body[data-desktop-mode=horizontal][data-desktop-mode] .bubble:after{left:-6px;bottom:calc(50% - 7px);transform:rotate(135deg);width:12px;height:12px}
+body[data-desktop-mode=horizontal][data-desktop-mode] .pet{grid-area:pet;width:137px}
+body[data-desktop-mode=horizontal][data-desktop-mode] .pet-under{grid-area:mood;width:100%}
+body[data-desktop-mode=horizontal][data-desktop-mode] #desktopCompactTools{grid-area:tools}
+body[data-desktop-mode=horizontal][data-desktop-mode] .pet-expression{top:25px;left:110px}
+body[data-desktop-mode=tiny][data-desktop-mode] .desktop-drag small{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] .desktop-chrome{gap:2px;padding:2px 3px;height:28px}
+body[data-desktop-mode=tiny][data-desktop-mode] .desktop-chrome button{width:21px;height:22px;font-size:12px}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout{padding:3px 4px;grid-template-areas:"pet"}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>#stats{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-rows:65px 88px 20px 26px;gap:2px;padding:2px 0}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble{min-height:48px;max-height:65px;padding:13px 13px 5px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble strong{font-size:11px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble span{font-size:8px}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble #romaji{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] .pet{width:112px}
+body[data-desktop-mode=tiny][data-desktop-mode] #desktopFocus,body[data-desktop-mode=tiny][data-desktop-mode] #desktopProfile{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] #desktopCompactTools button{font-size:10px;min-height:25px;padding:3px}
+body[data-desktop-mode=tiny][data-desktop-mode] .pet-expression{top:67px}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble strong,body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble #romaji{font-size:9px}
-body[data-desktop-mode=tiny] .bubble #romaji{display:none}
+body[data-desktop-mode=tiny][data-desktop-mode] .bubble #romaji{display:none}
 @media(prefers-reduced-motion:reduce){.pet{animation:none!important}}
 
 /* Explicit slots prevent hidden/transient elements from generating implicit rows. */
-body[data-desktop-mode=compact] #homeLayout>.stage,body[data-desktop-mode=tiny] #homeLayout>.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"bubble" "pet" "mood" "tools"}
+body[data-desktop-mode=compact][data-desktop-mode] #homeLayout>.stage,body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"bubble" "pet" "mood" "tools"}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.bubble{grid-area:bubble;min-width:0;max-width:100%}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet{grid-area:pet;max-width:100%;max-height:100%;min-height:0}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-under{grid-area:mood}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>#desktopCompactTools{grid-area:tools}
 body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-reactions,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.study-reward,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-expression,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.milestone-toast,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.friend-toast{position:absolute}
-body[data-desktop-mode=tiny] #homeLayout>.stage{grid-template-rows:60px 83px 20px 26px}
+body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-rows:60px 83px 20px 26px}
 body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>.stage{align-self:start}
