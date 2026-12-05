@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.16 — Cosmetic mods (Phase 7C)
+- Install local JSON skin and accessory packs with bounded transparent raster art and validated anchor/slot metadata. Star Sprout sample and authoring guide included.
+- Free visual accessory overrides preserve the original reward economy. Missing/disabled packs retain saved references and fall back safely across all portraits; reinstall restores selections. Theme packs remain compatible.
+- Native beta, animated assets and actual Steam Workshop connectivity remain separate future work.
 ## 0.9.15 — Local theme mods (Phase 7A/B)
 - Mods & Workshop panel: install bounded data-only theme JSON packs, enable/disable, replace, remove, safe mode and recovery. Selected unavailable palettes fall back to Light without losing the saved reference.
 - Isolated local mod storage, strict manifest/token validation and quota/write-failure checks. Moon Garden example included. No executable mod code, assets, actual Workshop connectivity or sync yet. Verified Windows Beta 3 remains separate.
