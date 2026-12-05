@@ -841,7 +841,7 @@ function showDesktopState(value){
  $('homeLayout').dataset.desktopMode=value.mode;document.body.dataset.desktopMode=value.mode;
  document.body.dataset.desktopTransparent=String(value.transparent);
  $('desktopCompactTools').hidden=value.mode==='full';$('desktopFloat').hidden=value.mode!=='full';$('desktopSidebar').hidden=value.mode!=='full';
- $('desktopPinned').checked=value.pinned;$('desktopPin').setAttribute('aria-pressed',String(value.pinned));$('desktopPin').hidden=value.mode==='full';$('desktopCollapse').hidden=!['compact','horizontal','tiny'].includes(value.mode);
+ $('desktopPinned').checked=value.pinned;$('desktopPin').setAttribute('aria-pressed',String(value.pinned));$('desktopPin').hidden=value.mode==='full';$('desktopCollapse').hidden=!['compact','horizontal'].includes(value.mode);
  $('desktopTransparent').checked=value.transparent;$('desktopScale').value=String(value.scale);
  $('desktopCloseTray').checked=value.closeToTray;$('desktopCloseTray').disabled=!value.trayAvailable;
  $('desktopStartup').checked=value.startup;$('desktopStartup').disabled=!value.startupAvailable;
