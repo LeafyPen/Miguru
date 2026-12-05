@@ -1,3 +1,4 @@
+import {activeModEntries} from './workshop-packaging.js?v=0920';
 // Bounded RGBA8 raster assets. The game constructs a PNG itself; it never parses
 // third-party compressed images, SVG, HTML, URLs, or filesystem paths.
 export const COSMETIC_SLOTS=Object.freeze(['head','face','neck','charm']);
@@ -38,7 +39,7 @@ export function validateCosmeticPayload(raw,kind){
  if(!COSMETIC_SLOTS.includes(raw.slot)||!Number.isFinite(raw.size)||raw.size<5||raw.size>45)throw Error('Invalid accessory slot or size');
  return {...base,slot:raw.slot,size:raw.size};
 }
-export function activeCosmetics(library,kind){if(library.safeMode)return [];const field=kind==='form'?'forms':'accessories';return library.packs.filter(p=>p.enabled).flatMap(({pack})=>(pack[field]||[]).map(x=>({...x,id:pack.manifest.id+':'+x.id,packName:pack.name,asset:rasterPng(x.image),alt:x.name+' Miguru'})))}
+export function activeCosmetics(library,kind){if(library.safeMode)return [];const field=kind==='form'?'forms':'accessories';return activeModEntries(library).flatMap(({pack})=>(pack[field]||[]).map(x=>({...x,id:pack.manifest.id+':'+x.id,packName:pack.name,asset:rasterPng(x.image),alt:x.name+' Miguru'})))}
 export function visualEquipment(core,selected,accessories){
  return COSMETIC_SLOTS.map(slot=>accessories.find(a=>a.slot===slot&&a.id===selected?.[slot])||core.find(i=>i.slot===slot)).filter(Boolean);
 }

@@ -1,5 +1,6 @@
+import {activeModEntries} from './workshop-packaging.js?v=0920';
 // Declarative companion behaviour packs. All phrases are plain text, not instructions or quiz data.
-import {TRAIT_DEFAULTS} from './profile.js?v=0919';
+import {TRAIT_DEFAULTS} from './profile.js?v=0920';
 export const DIALOGUE_EVENTS=Object.freeze(['pet','chatter','arrival','correct','encourage']);
 const behaviorKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(value,k));
 function behaviorText(value,max){
@@ -23,7 +24,7 @@ export function validateBehaviorPayload(raw,kind){
 export function activeBehaviorPacks(library,kind){
  if(library.safeMode)return [];
  const key=kind==='personality'?'personalities':kind==='dialogue'?'dialogues':null;if(!key)return [];
- return library.packs.filter(x=>x.enabled).flatMap(x=>(x.pack[key]||[]).map(t=>({...t,id:x.pack.manifest.id+':'+t.id,packName:x.pack.name})));
+ return activeModEntries(library).flatMap(x=>(x.pack[key]||[]).map(t=>({...t,id:x.pack.manifest.id+':'+t.id,packName:x.pack.name})));
 }
 export function modDialogueLine(profile,event,base,library,{random=Math.random,previous='',force=false}={}){
  if(!profile||profile.version!==1||!DIALOGUE_EVENTS.includes(event))return base;

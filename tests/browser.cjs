@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.19/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.20/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -179,6 +179,25 @@ const assert=require('node:assert/strict');
     await page.locator('#practiceOpen').click();assert.equal(await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').count(),0);await page.locator('#practiceClose').click();
     await page.locator('#profileOpen').click();assert.equal(await page.locator('#roomPack').inputValue(),'miguru.garden:little-garden');assert.match(await page.locator('#roomPack option:checked').textContent(),/Unavailable/);await page.locator('#profileClose').click();
     await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();await page.locator('#modSafeMode').uncheck();await page.locator('#settingsClose').click();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);await fit('community room');
+   }
+   if(width===390){
+    const fs=require('node:fs'),pack=JSON.parse(fs.readFileSync('examples/workshop-garden.json','utf8')),dependency=JSON.parse(fs.readFileSync('examples/moon-garden.json','utf8'));
+    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();
+    const upload=async obj=>{await page.locator('#modFile').setInputFiles({name:'pack.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await page.waitForFunction(()=>!document.querySelector('#modFile').disabled)};
+    const row=page.locator('#modList [data-pack="miguru.workshop-garden"]'),required=page.locator('#modList [data-pack="miguru.example"]');
+    await upload(pack);await row.waitFor();assert.equal(await row.getAttribute('data-active'),'false');assert.match(await row.locator('.mod-availability').textContent(),/Missing or incompatible/);
+    await upload(dependency);await required.waitFor();assert.equal(await row.getAttribute('data-active'),'true');
+    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
+    await theme('miguru.workshop-garden:moon-garden');
+    await required.locator('.mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
+    assert.equal(await row.getAttribute('data-active'),'false');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).themePreferences.palette),'miguru.workshop-garden:moon-garden');
+    await required.locator('.mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.workshop-garden:moon-garden');
+    const download=page.waitForEvent('download');await row.locator('.mod-export').click();const file=await download;assert.equal(file.suggestedFilename(),'miguru.workshop-garden-v1.0.0.json');const exported=JSON.parse(fs.readFileSync(await file.path(),'utf8'));assert.deepEqual(exported.workshop,pack.workshop);
+    const downgrade=page.waitForEvent('dialog').then(async d=>{assert.match(d.message(),/Downgrade/);await d.accept()});
+    await Promise.all([downgrade,upload({...dependency,manifest:{...dependency.manifest,version:'0.9.0'}})]);assert.equal(await row.getAttribute('data-active'),'false');
+    const upgrade=page.waitForEvent('dialog').then(d=>d.accept());await Promise.all([upgrade,upload(dependency)]);assert.equal(await row.getAttribute('data-active'),'true');
+    await page.locator('#settingsClose').click();await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.workshop-garden:moon-garden');
+    await page.locator('#settings').click();if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();await theme('core:dark');await page.locator('#settingsClose').click();await fit('portable mod manager');
    }
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
    assert.equal(saved.profile.id,originalProfile.id);assert.equal(saved.profile.createdDay,originalProfile.createdDay);assert.equal(saved.profile.customGender,'Star spirit');assert.equal(saved.profile.personality,'core:custom');assert.equal(saved.profile.traits.stubbornness,91);

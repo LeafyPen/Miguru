@@ -1,3 +1,4 @@
+import {activeModEntries} from './workshop-packaging.js?v=0920';
 // Data-only media: bounded synthesized notes, raw mono PCM and scale keyframes.
 export const MEDIA_KINDS=Object.freeze(['sound','voice','animation']);
 export const MEDIA_CUES=Object.freeze(['pet','correct','gentle','mastery','mastered','discovery','complete','achievement','chest','reveal']);
@@ -31,7 +32,7 @@ export function validateMediaPayload(raw,kind){
 export function activeMedia(library,kind){
  if(library.safeMode||!MEDIA_KINDS.includes(kind))return [];
  const field={sound:'sounds',voice:'voices',animation:'animations'}[kind];
- return library.packs.filter(x=>x.enabled).flatMap(x=>(x.pack[field]||[]).map(v=>({...v,id:x.pack.manifest.id+':'+v.id,packName:x.pack.name})));
+ return activeModEntries(library).flatMap(x=>(x.pack[field]||[]).map(v=>({...v,id:x.pack.manifest.id+':'+v.id,packName:x.pack.name})));
 }
 export function selectedMedia(library,profile,kind){
  if(profile?.version!==1)return undefined;

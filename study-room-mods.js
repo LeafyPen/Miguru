@@ -1,5 +1,6 @@
+import {activeModEntries} from './workshop-packaging.js?v=0920';
 // Community flashcards and static room artwork; never part of graded study.
-import {validateRaster,rasterPng} from './cosmetic-assets.js?v=0916';
+import {validateRaster,rasterPng} from './cosmetic-assets.js?v=0920';
 const roomKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
 function roomText(s,max){if(typeof s!=='string'||!s.trim()||Array.from(s).length>max||/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069<>]/.test(s))throw Error('Invalid community text');return s.trim()}
 export function validateStudyRoomPayload(raw,kind){
@@ -19,7 +20,7 @@ export function validateStudyRoomPayload(raw,kind){
 export function activeStudyRoom(library,kind){
  if(library.safeMode||!['learning','room'].includes(kind))return [];
  const field=kind==='learning'?'decks':'rooms';
- return library.packs.filter(x=>x.enabled).flatMap(({pack})=>(pack[field]||[]).map(item=>({...item,id:pack.manifest.id+':'+item.id,packName:pack.name})));
+ return activeModEntries(library).flatMap(({pack})=>(pack[field]||[]).map(item=>({...item,id:pack.manifest.id+':'+item.id,packName:pack.name})));
 }
 export function selectedRoom(library,profile){
  if(profile?.version!==1)return undefined;

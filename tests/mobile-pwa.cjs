@@ -63,6 +63,13 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#roomPack').selectOption('miguru.garden:little-garden');await page.locator('#profileSave').tap();
    await page.reload();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
    await page.locator('#practiceOpen').tap();await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').tap();await page.locator('#communityReveal').tap();assert.equal(await page.locator('#communityEnglish').textContent(),'flower');await page.locator('#practiceClose').tap();
+   await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).tap();
+   assert.equal(await page.evaluate(async()=>{const r=await fetch('examples/workshop-garden.json');return r.ok&&(await r.json()).workshop.formatVersion}),1);
+   await page.locator('#modFile').setInputFiles('examples/workshop-garden.json');await page.locator('#modList [data-pack="miguru.workshop-garden"]').waitFor();
+   assert.equal(await page.locator('#modList [data-pack="miguru.workshop-garden"]').getAttribute('data-active'),'true');
+   await page.locator('#modList [data-pack="miguru.example"] .mod-toggle').tap();assert.equal(await page.locator('#modList [data-pack="miguru.workshop-garden"]').getAttribute('data-active'),'false');
+   await page.locator('#modList [data-pack="miguru.example"] .mod-toggle').tap();await page.locator('#settingsClose').tap();await page.reload();
+   await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).tap();assert.equal(await page.locator('#modList [data-pack="miguru.workshop-garden"]').getAttribute('data-active'),'true');await page.locator('#settingsClose').tap();
    await ctx.setOffline(false);
    assert.deepEqual(errors,[]);await ctx.close();console.log('Mobile subpath install manifest, complete cache, offline navigation, study, treasure persistence and touch checks passed');
  }finally{await browser?.close();server.kill();fs.rmSync(dir,{recursive:true,force:true})}

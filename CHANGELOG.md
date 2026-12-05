@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.20 — Portable mod packaging (Phase 7G)
+- Optional creator metadata, tags, inclusive app and dependency version ranges, and safe activation resolution across every existing mod type. Missing, disabled, incompatible and cyclic dependencies remain inactive without deleting saved selections.
+- Export individual validated packs, confirmation for replacement/downgrade, and local creator staging utility. Workshop Garden example and packaging guide. Legacy packs remain compatible with this version.
+- 1,958 automated checks, three Chromium viewport tests and offline mobile QA passed in Actions run 47516160137. No actual Steam connection, automatic download, publishing, subscription or payment gating. Windows Beta 3 unchanged.
 ## 0.9.19 — Community learning and room mods (Phase 7F)
 - Install optional Japanese flashcard decks and static room scenes. Garden Study includes eight nature vocabulary cards and an original transparent garden decoration.
 - Practice studio reveal/advance review is isolated from graded study, mastery, rewards, care and statistics. Profile room references survive safe mode, disable, removal and reinstall. Creator translations are not automatically verified.
