@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.18 — Sound, voice and motion mods (Phase 7E)
+- Install bounded data-only media packs; choose sound, recorded pet voice and reaction motion independently in Profile. Soft Sparkle includes original synthesized chimes and scale motion; creator guide describes PCM voice format.
+- Existing effects, speech and expressive behavior settings, reduced motion, fallback, save references and isolated local mod storage retained. No gameplay changes. No arbitrary compressed audio, animated sprites, or native integration yet.
+- Regression, Chromium and offline mobile verification passed in Actions run 47514739926. Physical audio review still pending; Windows Beta 3 remains separate.
 ## 0.9.17 — Personality and dialogue mods (Phase 7D)
 - Install declarative personality and dialogue packs through the existing mod manager. Independent profile selection, twelve-trait archetypes, five supported event types and text previews. Starlight Friend example.
 - Saved namespaced references survive removal and safe mode; no changes to Japanese learning, rewards or scheduler. Strict bounded plain-text validation. Creator-provided translations are not verified curriculum.

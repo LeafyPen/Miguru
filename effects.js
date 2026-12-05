@@ -21,8 +21,8 @@ export function createEffectsPlayer(Context,clock=()=>Date.now()){
    generation++;for(const node of active){try{node.stop()}catch{}try{node.disconnect();node.effectGain?.disconnect()}catch{}}
    active=[];priority=0;until=0;
  }
- function play(name,volume){
-   const cue=SOUND_CUES[name],now=clock();
+ function play(name,volume,customNotes){
+   const original=SOUND_CUES[name],cue=original&&customNotes?{...original,notes:customNotes}:original,now=clock();
    if(!Context||!cue||!Number.isFinite(volume)||volume<=0)return false;
    if(name==='pet'&&now-lastPet<180)return false;
    if(now<until&&cue.priority<priority)return false;
@@ -36,7 +36,7 @@ export function createEffectsPlayer(Context,clock=()=>Date.now()){
        for(const [offset,hz,duration] of cue.notes){
          const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+offset;
          osc.type='sine';osc.frequency.setValueAtTime(hz,t);
-         gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.min(1,volume)*.075,t+.012);
+         gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.min(1,volume)*(customNotes?Math.min(.075,.225/cue.notes.length):.075),t+.012);
          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
          osc.effectGain=gain;active.push(osc);osc.connect(gain);gain.connect(ctx.destination);
          osc.onended=()=>{active=active.filter(n=>n!==osc);try{osc.disconnect();gain.disconnect()}catch{}};

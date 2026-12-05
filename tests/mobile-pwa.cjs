@@ -52,6 +52,11 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#profilePersonality').selectOption('miguru.starlight:dreamer');await page.locator('#profileDialogue').selectOption('miguru.starlight:stargazer');
    await page.locator('#profilePreviewEvent').selectOption('encourage');await page.locator('#personalityPreview').tap();assert.match(await page.locator('#personalitySample').textContent(),/ひとつずつでいいよ/);
    await page.locator('#profileSave').tap();await page.reload();await page.locator('#profileOpen').tap();assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileClose').tap();
+   await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).tap();
+   const mediaExample=await page.evaluate(async()=>{const r=await fetch('examples/soft-sparkle.json');return r.ok&&(await r.json()).name});assert.equal(mediaExample,'Soft Sparkle');
+   await page.locator('#modFile').setInputFiles('examples/soft-sparkle.json');await page.locator('#modList [data-pack="miguru.sparkle"]').waitFor();
+   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#soundPack').selectOption('miguru.sparkle:soft-chimes');await page.locator('#animationPack').selectOption('miguru.sparkle:soft-bounce');await page.locator('#profileSave').tap();
+   await page.reload();await page.locator('#profileOpen').tap();assert.equal(await page.locator('#animationPack').inputValue(),'miguru.sparkle:soft-bounce');await page.locator('#profileClose').tap();
    await ctx.setOffline(false);
    assert.deepEqual(errors,[]);await ctx.close();console.log('Mobile subpath install manifest, complete cache, offline navigation, study, treasure persistence and touch checks passed');
  }finally{await browser?.close();server.kill();fs.rmSync(dir,{recursive:true,force:true})}

@@ -1,8 +1,9 @@
 // Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
-import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0917';
+import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0918';
 import {validateThemeTokens} from './themes.js?v=0915';
 import {validateCosmeticPayload} from './cosmetic-assets.js?v=0916';
-import {validateBehaviorPayload} from './behavior-mods.js?v=0917';
+import {validateBehaviorPayload} from './behavior-mods.js?v=0918';
+import {validateMediaPayload} from './media-mods.js?v=0918';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
 export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,behaviorBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
 const modKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
@@ -25,6 +26,14 @@ export function parseThemePack(raw){
 }
 export function validateModPack(raw){
  if(modKeys(raw,['manifest','name','themes']))return validateThemePack(raw);
+ if(modKeys(raw,['manifest','name','sounds','voices','animations'])){
+  if(!modName(raw.name))throw Error('Invalid media pack name');
+  const m=validatePackManifest(raw.manifest),fields={sound:'sounds',voice:'voices',animation:'animations'};
+  if(Object.values(fields).some(k=>!Array.isArray(raw[k])||raw[k].length>2)||Object.values(fields).reduce((n,k)=>n+raw[k].length,0)!==m.content.length||m.content.some(d=>!Object.hasOwn(fields,d.kind)))throw Error('Use up to two sets of each media kind');
+  const result={manifest:{apiVersion:m.apiVersion,id:m.id,version:m.version,content:m.content.map(({kind,id})=>({kind,id}))},name:raw.name.trim()};
+  for(const [kind,field] of Object.entries(fields)){const seen=new Set();result[field]=raw[field].map(item=>{if(!item||!m.content.some(d=>d.kind===kind&&d.id===item.id)||seen.has(item.id))throw Error('Undeclared or duplicate media ID');seen.add(item.id);return validateMediaPayload(item,kind)})}
+  if(modSize(JSON.stringify(result))>MOD_LIMITS.fileBytes)throw Error('Media pack exceeds 512 KiB');return result;
+ }
  if(modKeys(raw,['manifest','name','personalities','dialogues'])){
   if(!modName(raw.name))throw Error('Invalid behavior pack name');
   const m=validatePackManifest(raw.manifest);
