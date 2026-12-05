@@ -50,18 +50,19 @@ const assert=require('node:assert/strict');
    assert.match(saved.profile.id,/^[a-f0-9]{32}$/);assert.equal(saved.profile.ageBasis,'recorded');
    const backup={format:'miguru',version:1,state:{...saved,profile:{...saved.profile,name:'ルナ',gender:'nonbinary',pronouns:'they/them'}}};
    await page.locator('#settings').click();await page.getByText('Save data',{exact:true}).first().click();
-   page.once('dialog',d=>d.accept());await page.locator('#importSave').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+   const confirmImport=page.waitForEvent('dialog').then(async d=>{assert.equal(d.type(),'confirm');await d.accept()});
+   await Promise.all([confirmImport,page.locator('#importSave').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))})]);
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile?.name==='ルナ'||document.getElementById('notice').textContent.includes('Import failed'),{},{timeout:8000}).catch(async e=>{throw Error('Import timeout: '+await page.locator('#notice').textContent()+'; browser errors '+errors.join('; '))});
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile?.name),'ルナ',await page.locator('#notice').textContent());
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
    assert.equal(restored.profile.id,saved.profile.id);assert.equal(restored.profile.createdDay,saved.profile.createdDay);assert.equal(restored.profile.pronouns,'they/them');assert.equal(restored.rewards.balance,saved.rewards.balance);assert.deepEqual(restored.rewards.owned,saved.rewards.owned);
    if(width===390){
-    await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));delete s.profile;s.statistics.started='2026-01-01';localStorage.setItem('miguru-v1',JSON.stringify(s))});
+    await page.addInitScript(()=>{if(sessionStorage.getItem('seed-legacy'))return;sessionStorage.setItem('seed-legacy','yes');const s=JSON.parse(localStorage.getItem('miguru-v1'));delete s.profile;s.statistics.started='2026-01-01';localStorage.setItem('miguru-v1',JSON.stringify(s))});
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
     const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
     assert.equal(migrated.profile.ageBasis,'estimated');assert.equal(migrated.profile.createdDay,'2026-01-01');assert.deepEqual(migrated.rewards.owned,saved.rewards.owned);
-    await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));s.profile={version:2,futureField:'keep'};localStorage.setItem('miguru-v1',JSON.stringify(s))});
+    await page.addInitScript(()=>{if(sessionStorage.getItem('seed-future'))return;sessionStorage.setItem('seed-future','yes');const s=JSON.parse(localStorage.getItem('miguru-v1'));s.profile={version:2,futureField:'keep'};localStorage.setItem('miguru-v1',JSON.stringify(s))});
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile),{version:2,futureField:'keep'});
    }
