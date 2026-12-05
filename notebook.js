@@ -145,7 +145,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
  el('personalTab').onclick=()=>{if(editing()&&!confirm('Discard unsaved quiz selection changes?'))return;draft=null;draftExcluded=null;grammarMode=false;kanjiMode=false;personalMode=true;personal.reset();render()};
  el('vocabTab').onclick=()=>{grammarMode=false;kanjiMode=false;personalMode=false;vocab=true;render()};
  el('notebookShowAll').onclick=()=>{showAllTabs=true;render()};
- el('openNotebook').onclick=()=>{showAllTabs=false;draft=null;draftExcluded=null;grammarMode=false;kanjiMode=false;personalMode=false;personal.reset();kanjiView.reset();grammarView.reset();vocab=!studyFocusView(state().studyFocus).tabs.includes('hiraTab');script=0;render();dialog.showModal()};
+ el('openNotebook').onclick=()=>{showAllTabs=false;draft=null;draftExcluded=null;grammarMode=false;kanjiMode=false;personalMode=false;personal.reset();kanjiView.reset();grammarView.reset();vocab=!studyFocusView(state().studyFocus).tabs.includes('hiraTab');render();dialog.showModal()};
  el('hiraTab').onclick=()=>{grammarMode=false;kanjiMode=false;personalMode=false;script=0;vocab=false;selected=null;render()};
  el('kataTab').onclick=()=>{grammarMode=false;kanjiMode=false;personalMode=false;script=1;vocab=false;selected=null;render()};
  el('closeNotebook').onclick=close;
