@@ -1,5 +1,5 @@
 const path=require('node:path');
-const PUBLIC_FILES=new Set(['index.html','style.css','app.js','dialogue.js','learning.js','words.js','notebook.js','rewards.js','friendship.js','behavior.js','statistics.js','achievements.js','appearance.js','effects.js','practice.js','storage.js','focus.js','assets/miguru.svg','assets/cat.svg','assets/chibi.svg']);
+const PUBLIC_FILES=new Set(['index.html','style.css','app.js','dialogue.js','learning.js','words.js','notebook.js','rewards.js','friendship.js','behavior.js','statistics.js','achievements.js','appearance.js','effects.js','practice.js','storage.js','focus.js','profile.js','personality.js','themes.js','content-registry.js','platform-state.js','assets/miguru.svg','assets/cat.svg','assets/chibi.svg']);
 const APP_URL='miguru://app/index.html';
 function resolveAsset(url,root){
  try{const u=new URL(url);if(u.protocol!=='miguru:'||u.host!=='app'||u.username||u.password)return null;
