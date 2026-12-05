@@ -23,6 +23,8 @@ jobs:
       - if: runner.os == 'Windows'
         run: npm install --no-audit --no-fund
       - if: runner.os == 'Windows'
+        run: npm run test:desktop
+      - if: runner.os == 'Windows'
         run: npm run build:win
       - if: runner.os == 'Windows'
         name: Generate preview from actual portable package (fixture IDs only)
