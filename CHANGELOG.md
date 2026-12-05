@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.9 — Quality and platform preparation
+- Standard multiple-choice quizzes support number keys 1–4 and R for available pronunciation replay; focus follows question/answer transitions. Ignore repeated/modifier keys, text-entry fields and modal dialogs. Stale answer handlers cannot affect later questions.
+- Manual notebook practice no longer triggers wrong-answer/abandon tallies or reload-abandon tracking. Flexible quiz layout, visible keyboard focus and narrow-screen dialog sizing.
+- Local storage behind a small adapter with the unchanged miguru-v1 key and version-1 export format, preparing native storage without requiring a new account or backend. No sync implementation yet.
+- 1,271 simulated checks passed (39 added). Added real Chromium integration tests at 320, 390 and 1280px and a GitHub Actions workflow. Actual run status tracked in repository Actions.
 ## 0.9.8 — Optional practice studio
 - Explore practice modes from the home study card: writing, focused listening, word building and weakness training. Separate ungraded rounds, progress and completion; no points, fullness, friendship, mastery, statistics, streak or tally changes from these activities.
 - Writing pad supports mouse/touch/pen strokes, optional glyph guide, undo, clear, skip and self-comparison. No automated handwriting or stroke-order grading. Listening uses introduced selected kana and available Japanese speech, excludes ambiguous o/wo alternatives; disabled without audio or during quiet mode. Word building uses unlocked included multi-kana words with independently selectable repeated letters. Weakness training prioritises last mistakes, error rate and lower mastery among introduced selected kana.
