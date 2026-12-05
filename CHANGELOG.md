@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.23 — My words (Phase 9B)
+- Personal vocabulary tab, up to 250 entries, add/edit/remove/search, and save from Word of the Day.
+- Optional independent spaced reviews with Again or Remembered, no effects on graded learning, points or achievements.
+- Personal words and review schedules included in validated save backup/import. Offline mobile support. No automatic translation or cloud sync.
 ## 0.9.22 — Word of the Day (Phase 9A)
 - Optional daily vocabulary card from Study together with 32 curated everyday words, written form and kana reading, revealable English meaning and example with kana reading and translation.
 - Deterministic local calendar day rotation, stable across reload and offline; repeats after 32 days. Explicit speech buttons use existing device Japanese speech and respect quiet/focus mode; no automatic daily notification.
