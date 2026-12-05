@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.7 — Study satisfaction and discoveries
+- New kana and short words get an unscored introduction card with reading, meaning when relevant, optional audio and Ready; saved discovery flags prevent repeat previews. Existing answered items are treated as familiar.
+- Subtle temporary fullness reward beside Miguru reflects actual capped gain. Mastery feedback displays actual progress, reinforcement, or mastery milestone; manual practice does not display earned mastery. Gentle wrong-answer feedback and a quiz completion summary.
+- Fixed feedback area for the study card, reduced-motion support and progress-bar transitions. No change to reward amounts, mastery intervals or daily achievements.
+- 364 simulated checks passed across three startup scenarios, including 45 added study-reward checks; live browser rendering and audio remain unverified.
 ## 0.6.6 — Classic/custom quiz formats and vocabulary
 - Classic mixes written character match, replayable Japanese listening, and English/romaji-to-Japanese match; Custom selects one or more formats. Japanese voice required for listening; fallback to available visual formats if no voice or zero volume.
 - Classic short words unlock per alphabet after the first five rows reach 50%; vocabulary uses only eligible kana at 50% or higher. Target 20% words, normally one per five questions. Custom allows 0–11 prerequisite rows, enable/disable, and 0–100% target vocabulary. A 100% vocabulary setting makes shorter word-only quizzes if necessary and falls back to kana when no word review is available.
