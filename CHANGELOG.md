@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.5 — Flashcard-speed mastery
+- Eleven mastery levels (0–100% in ten-point steps), 30-second to 20-minute advancement intervals, 61.5-minute theoretical minimum, 60-minute maintenance. Wrong answers lose ten points and retry in 30 seconds; early correct answers do not advance.
+- Rolling unfamiliar kana pool (default five, configurable 1–20), new slots open at 50%; no daily introduction limit. Due reviews prioritise last wrong answers, reserve a new slot when available, mastered kana appear only when due.
+- Automatic Katakana unlocks when all Hiragana reach at least 50%; custom pool bypasses curriculum restrictions. Existing percentage, history and counts preserved by schema migration; remaining old deadlines capped at new intervals. Adaptive typed recall still starts at 40%.
+- 236 simulated checks passed across three startup scenarios, including 105 learning checks; live browser testing pending.
 ## 0.6.4 — Notebook selection editor
 - Dedicated edit mode with toggleable characters, standard kana rows, mixed row states and alphabet-wide select/clear.
 - Draft selections span both alphabets; Save commits, Cancel/Close/Escape discard. Empty custom pools cannot be saved. Automatic curriculum remains available.
