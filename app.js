@@ -29,6 +29,7 @@ function question(){
  const r=(isWord?state.wordLearning:state.learning)[k.char]||{level:0};
  const mode=state.difficulty,audioAvailable=!!synth&&voices().length>0&&state.volume>0;
  const format=session.manual?'character':chooseFormat(state,session.index,audioAvailable);
+ prompt.classList.toggle('word-english',isWord&&format==='english');
  $('quizCount').textContent='Question '+(session.index+1)+' of '+session.questions.length;
  const instruction=$('quizInstruction');
  function choose(labels,correct){for(const label of labels)optionButton(label,label===correct)}
