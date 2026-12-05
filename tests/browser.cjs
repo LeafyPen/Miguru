@@ -40,6 +40,10 @@ const assert=require('node:assert/strict');
    assert.deepEqual(await dailyProgress(),beforeDaily);
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    await page.locator('#dailyWordOpen').click();assert.equal(await page.locator('#dailyWordWritten').textContent(),dailyWritten);assert.equal(await page.locator('#dailyWordAnswer').isVisible(),false);await page.locator('#dailyWordClose').click();
+   await page.locator('#openNotebook').click();await page.locator('#personalTab').click();assert.equal(await page.locator('#personalList .personal-word-row').count(),2);assert.match(await page.locator('#personalCount').textContent(),/0 due/);
+   const personalExam=page.locator('#personalList .personal-word-row').filter({hasText:'試験'});await personalExam.getByRole('button',{name:'Edit',exact:true}).click();await page.locator('#personalNote').fill('Exam practice');await page.locator('#personalSave').click();assert.match(await personalExam.textContent(),/Exam practice/);assert.match(await page.locator('#personalCount').textContent(),/0 due/);
+   await page.locator('#closeNotebook').click();
+
    
    await page.locator('#settings').click();
    assert.equal(await page.locator('#modManager').evaluate(e=>e.open),false);
@@ -251,6 +255,7 @@ const assert=require('node:assert/strict');
    await page.locator('#settings').click();await page.getByText('Save data',{exact:true}).first().click();
    const confirmImport=page.waitForEvent('dialog').then(async d=>{assert.equal(d.type(),'confirm');await d.accept()});
    await Promise.all([confirmImport,page.locator('#importSave').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))})]);
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile.name==='ルナ');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).personalWords),backup.state.personalWords);
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile?.name==='ルナ'||document.getElementById('notice').textContent.includes('Import failed'),{},{timeout:8000}).catch(async e=>{throw Error('Import timeout: '+await page.locator('#notice').textContent()+'; browser errors '+errors.join('; '))});
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile?.name),'ルナ',await page.locator('#notice').textContent());
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
