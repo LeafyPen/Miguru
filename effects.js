@@ -36,7 +36,7 @@ export function createEffectsPlayer(Context,clock=()=>Date.now()){
        for(const [offset,hz,duration] of cue.notes){
          const osc=ctx.createOscillator(),gain=ctx.createGain(),t=start+offset;
          osc.type='sine';osc.frequency.setValueAtTime(hz,t);
-         gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.min(1,volume)*Math.min(.075,.225/cue.notes.length),t+.012);
+         gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.min(1,volume)*(customNotes?Math.min(.075,.225/cue.notes.length):.075),t+.012);
          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
          osc.effectGain=gain;active.push(osc);osc.connect(gain);gain.connect(ctx.destination);
          osc.onended=()=>{active=active.filter(n=>n!==osc);try{osc.disconnect();gain.disconnect()}catch{}};
