@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.27/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.28/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -27,6 +27,11 @@ const assert=require('node:assert/strict');
  
    const dailyProgress=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,friendship:s.friendship,statistics:s.statistics,milestones:s.milestones}});
    const beforeDaily=await dailyProgress();
+   await page.locator('#learningPathOpen').click();assert.equal(await page.locator('#pathMetrics [data-goal]').count(),5);assert.match(await page.locator('#pathCoverage').textContent(),/additional study/);assert.match(await page.locator('#pathMetrics [data-goal="hiragana"]').textContent(),/46 mastered/);
+   for(const level of ['N4','N3','N2','N1']){await page.locator('#pathLevel').selectOption(level);assert.equal(await page.locator('#pathStarter').isVisible(),false);assert.equal(await page.locator('#pathFuture').isVisible(),true)}
+   await page.locator('#pathLevel').selectOption('N5');await fit('learning paths');await page.locator('#pathMetrics [data-goal="grammar"] button').click();assert.equal(await page.locator('#grammarNotebook').isVisible(),true);await page.locator('#closeNotebook').click();
+   await page.locator('#learningPathOpen').click();await page.locator('#pathPractice').click();assert.equal(await page.locator('#practiceMenu').isVisible(),true);await page.locator('#practiceClose').click();assert.deepEqual(await dailyProgress(),beforeDaily);
+ 
    await page.locator('#practiceOpen').click();await page.locator('#conversationSelect').selectOption('cafe');await page.locator('#conversationStart').click();
    assert.match(await page.locator('#conversationCount').textContent(),/Ordering at a café/);assert.equal(await page.locator('#conversationHintText').isVisible(),false);
    await page.locator('#conversationHint').click();assert.ok(await page.locator('#conversationMeaning').textContent());assert.equal(await page.locator('#conversationHintText').isVisible(),true);

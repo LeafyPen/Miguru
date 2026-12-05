@@ -1,4 +1,4 @@
-import {activeModEntries} from './workshop-packaging.js?v=0927';
+import {activeModEntries} from './workshop-packaging.js?v=0928';
 // Bounded RGBA8 raster assets. The game constructs a PNG itself; it never parses
 // third-party compressed images, SVG, HTML, URLs, or filesystem paths.
 export const COSMETIC_SLOTS=Object.freeze(['head','face','neck','charm']);
