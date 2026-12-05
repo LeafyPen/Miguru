@@ -1,4 +1,5 @@
-import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=065';
+import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
+import {shortWords,eligibleWords} from './words.js?v=066';
 // Standard kana table, including the gaps in the Y and W rows.
 const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
 export function mountNotebook(state,play,practice,save){
@@ -31,7 +32,7 @@ export function mountNotebook(state,play,practice,save){
  function render(){
    const isEdit=editing(),items=list(),records=state().learning,now=Date.now();
    el('poolEdit').hidden=isEdit;el('poolEditor').hidden=!isEdit;el('poolActions').hidden=!isEdit;
-   el('kanaLegend').hidden=isEdit;detail.hidden=isEdit;
+   el('kanaLegend').hidden=isEdit;detail.hidden=isEdit;el('wordNotebook').hidden=isEdit;
    el('hiraTab').setAttribute('aria-pressed',String(script===0));el('kataTab').setAttribute('aria-pressed',String(script===1));
    el('poolStatus').textContent=isEdit?'Editing quiz selection':state().poolMode==='custom'?(state().activeKana||[]).length+' kana selected for quizzes':'Automatic curriculum';
    el('poolMode').value=isEdit?draftMode:state().poolMode;
@@ -70,7 +71,14 @@ export function mountNotebook(state,play,practice,save){
      }
      grid.append(row);
    }
-   if(!isEdit)showDetail();
+   if(!isEdit){showDetail();showWords()}
+ }
+ function showWords(){
+   const st=state(),available=eligibleWords(st),records=st.wordLearning||{},introduced=shortWords.filter(w=>records[w.char]);
+   el('wordNotebookSummary').textContent=available.length+' available · '+introduced.length+' introduced · '+introduced.filter(w=>records[w.char].level===MASTERY_MAX).length+' mastered';
+   const list=el('wordNotebookList');list.replaceChildren();
+   if(!introduced.length){list.textContent=available.length?'Short words will appear in upcoming quizzes.':'Short words unlock as you learn the required kana.';return}
+   for(const w of introduced){const r=records[w.char],line=document.createElement('div');line.className='word-entry';const name=document.createElement('strong');name.textContent=w.char;const gloss=document.createElement('span');gloss.textContent=w.sound+' · '+w.meaning;const level=document.createElement('small');level.textContent=mastery[r.level]+'%'+(available.some(x=>x.char===w.char)?'':' · inactive');const hear=document.createElement('button');hear.type='button';hear.textContent='Listen';hear.onclick=()=>play(w.char);line.append(name,gloss,level,hear);list.append(line)}
  }
  function showDetail(){
    detail.replaceChildren();if(!selected){detail.textContent='Select a character to hear it and view its progress.';return}
