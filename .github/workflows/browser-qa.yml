@@ -1,7 +1,7 @@
 name: Browser QA
 on:
   push:
-    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, main]
+    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, main]
   workflow_dispatch:
 permissions:
   contents: read
