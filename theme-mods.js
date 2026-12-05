@@ -1,9 +1,10 @@
 // Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
-import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0915';
+import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0917';
 import {validateThemeTokens} from './themes.js?v=0915';
 import {validateCosmeticPayload} from './cosmetic-assets.js?v=0916';
+import {validateBehaviorPayload} from './behavior-mods.js?v=0917';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
-export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
+export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,behaviorBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
 const modKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
 const modSize=s=>new TextEncoder().encode(s).length;
 const modName=s=>typeof s==='string'&&s.trim().length>0&&Array.from(s).length<=60&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s);
@@ -24,6 +25,14 @@ export function parseThemePack(raw){
 }
 export function validateModPack(raw){
  if(modKeys(raw,['manifest','name','themes']))return validateThemePack(raw);
+ if(modKeys(raw,['manifest','name','personalities','dialogues'])){
+  if(!modName(raw.name))throw Error('Invalid behavior pack name');
+  const m=validatePackManifest(raw.manifest);
+  if(!Array.isArray(raw.personalities)||!Array.isArray(raw.dialogues)||raw.personalities.length>4||raw.dialogues.length>4||raw.personalities.length+raw.dialogues.length!==m.content.length||m.content.some(d=>!['personality','dialogue'].includes(d.kind)))throw Error('Use up to 4 personalities and 4 dialogue sets');
+  const validate=(list,kind)=>{const seen=new Set();return list.map(item=>{if(!item||!m.content.some(d=>d.kind===kind&&d.id===item.id)||seen.has(item.id))throw Error('Undeclared or duplicate behavior ID');seen.add(item.id);return validateBehaviorPayload(item,kind)})};
+  const result={manifest:{apiVersion:m.apiVersion,id:m.id,version:m.version,content:m.content.map(({kind,id})=>({kind,id}))},name:raw.name.trim(),personalities:validate(raw.personalities,'personality'),dialogues:validate(raw.dialogues,'dialogue')};
+  if(modSize(JSON.stringify(result))>MOD_LIMITS.behaviorBytes)throw Error('Behavior pack exceeds 64 KiB');return result;
+ }
  if(!modKeys(raw,['manifest','name','forms','accessories'])||!modName(raw.name))throw Error('Invalid cosmetic pack');
  const m=validatePackManifest(raw.manifest);
  if(!Array.isArray(raw.forms)||!Array.isArray(raw.accessories)||raw.forms.length>2||raw.accessories.length>4||raw.forms.length+raw.accessories.length!==m.content.length||m.content.some(d=>!['form','accessory'].includes(d.kind)))throw Error('Only up to 2 forms and 4 accessories are supported');
@@ -36,6 +45,7 @@ export function parseModPack(raw){
  if(typeof raw!=='string'||modSize(raw)>MOD_LIMITS.fileBytes)throw Error('Mod pack exceeds 512 KiB');
  const obj=JSON.parse(raw);
  if(modKeys(obj,['manifest','name','themes']))return parseThemePack(raw);
+ if(modKeys(obj,['manifest','name','personalities','dialogues'])&&modSize(raw)>MOD_LIMITS.behaviorBytes)throw Error('Behavior pack exceeds 64 KiB');
  return validateModPack(obj);
 }
 export function emptyModLibrary(){return {version:1,safeMode:false,packs:[]}}
