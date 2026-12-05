@@ -1,4 +1,9 @@
 # Changelog
+## 0.7 — Permanent friendship progression
+- Five friendship milestones at 0/50/150/350/700 bond XP. Permanent; no decay, punishment or daily requirement. Existing saves get a one-time starting credit up to 50 XP based on affection and historical answers.
+- Petting +1 per 30 seconds (10/day), manual Talk +2 per 5 minutes (10/day), completed standard quizzes +2 per question regardless of score (40/day). No XP from automatic chatter, test credit, abandoned quizzes or manual single-kana practice. Total daily maximum 60 XP. Economy and mastery unchanged.
+- Small heart/level below Miguru, friendship detail dialog with milestone unlocks, transient level-up toast, actual earned bond on completion. Higher levels add pet, welcome-back, chatter and study phrases; personalised chatter from level 3. Backup import preserves friendship.
+- 523 simulated checks passed, including 87 new friendship checks. Live browser/audio testing pending; new artwork and independent overlapping audio are future work.
 ## 0.6.8 — Treasure reveals and collection gallery
 - Three shop tabs: Shop, Collection and Achievements. Cosmetics displayed as tiles; collection shows owned, locked and equipped items, collection count, progress and pet accessory preview.
 - Mystery chest has a brief 850 ms opening sequence with sparkles, item reveal and optional skip; direct purchases reveal immediately. Equip now or Continue to collection. Reduced-motion preference bypasses opening and animation.
