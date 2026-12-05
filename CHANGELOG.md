@@ -1,4 +1,7 @@
 # Changelog
+## 0.9.15 — Local theme mods (Phase 7A/B)
+- Mods & Workshop panel: install bounded data-only theme JSON packs, enable/disable, replace, remove, safe mode and recovery. Selected unavailable palettes fall back to Light without losing the saved reference.
+- Isolated local mod storage, strict manifest/token validation and quota/write-failure checks. Moon Garden example included. No executable mod code, assets, actual Workshop connectivity or sync yet. Verified Windows Beta 3 remains separate.
 ## 0.9.14 — Theme Studio (Phase 4)
 - Eight light/dark/colour palettes plus automatic system mode and four independent UI styles. Live changes, reset and local persistence; importing a save retains this device's selection. Existing layout and artwork unchanged.
 - Semantic colours and radius tokens across existing UI, dark-theme canvas ink, stable palette IDs and strict declarative theme-token validation. No actual mod installation yet.
