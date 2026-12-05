@@ -14,10 +14,18 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.29/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.30/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
+   assert.equal(await page.locator('#studyFocusSelect').inputValue(),'kana');assert.equal(await page.locator('#dailyWordOpen').isVisible(),false);assert.equal(await page.locator('#learningPathOpen').isVisible(),false);
+   const core=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,activeKana:s.activeKana,poolMode:s.poolMode,quizTypes:s.quizTypes,shortWordsEnabled:s.shortWordsEnabled}});
+   const initialCore=await core();
+   await page.locator('#openNotebook').click();assert.equal(await page.locator('#hiraTab').isVisible(),true);assert.equal(await page.locator('#grammarTab').isVisible(),false);await page.locator('#notebookShowAll').click();assert.equal(await page.locator('#grammarTab').isVisible(),true);await page.locator('#closeNotebook').click();
+   await page.locator('#practiceOpen').click();assert.equal(await page.locator('#studioListeningMenu').isVisible(),false);assert.equal(await page.locator('#studioConversationMenu').isVisible(),false);await page.locator('#practiceClose').click();
+   await page.locator('#studyFocusSelect').selectOption('N3');assert.match(await page.locator('#studyFocusNotice').textContent(),/future curriculum/);await page.locator('#openNotebook').click();assert.equal(await page.locator('#hiraTab').isVisible(),false);assert.equal(await page.locator('#grammarTab').isVisible(),true);assert.equal(await page.locator('#wordNotebook').isVisible(),true);await page.locator('#closeNotebook').click();
+   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});assert.equal(await page.locator('#studyFocusSelect').inputValue(),'N3');await page.locator('#studyFocusAll').click();assert.equal(await page.locator('#studyFocusSelect').inputValue(),'all');assert.deepEqual(await core(),initialCore);
+ 
    // Default headless browser has no local Japanese speech; no score without audio.
    await page.locator('#practiceOpen').click();await page.locator('#challengeWords').click();
    assert.equal(await page.locator('#challengeJapanese').textContent(),'');
@@ -323,7 +331,7 @@ const assert=require('node:assert/strict');
   });
   const speechPage=await speechContext.newPage();await speechPage.goto('http://127.0.0.1:8765/');
   await speechPage.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-  await speechPage.locator('#practiceOpen').click();await speechPage.locator('#challengeWords').click();
+  await speechPage.locator('#studyFocusAll').click();await speechPage.locator('#practiceOpen').click();await speechPage.locator('#challengeWords').click();
   assert.equal(await speechPage.locator('#challengePlay').isEnabled(),true);
   await speechPage.locator('#challengeSlow').click();assert.equal(await speechPage.evaluate(()=>window.__lastSpeech.rate),.75);
   assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),0);

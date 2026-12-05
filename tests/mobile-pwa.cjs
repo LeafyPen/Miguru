@@ -22,6 +22,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).affection);
    await ctx.setOffline(true);await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.match(await page.locator('#mobileOfflineStatus').textContent(),/Offline · playing/);
+   assert.equal(await page.locator('#studyFocusSelect').inputValue(),'kana');await page.locator('#studyFocusSelect').selectOption('N5');await page.locator('#openNotebook').tap();assert.equal(await page.locator('#hiraTab').isVisible(),false);await page.locator('#notebookShowAll').tap();assert.equal(await page.locator('#hiraTab').isVisible(),true);await page.locator('#closeNotebook').tap();await page.locator('#studyFocusAll').tap();
+ 
    await page.locator('#statisticsOpen').tap();assert.equal(await page.locator('#weeklyCalendar .journey-day').count(),7);assert.ok(await page.locator('#weeklyMessage').textContent());await page.locator('#statisticsClose').tap();
  
    await page.locator('#learningPathOpen').tap();assert.equal(await page.locator('#pathMetrics [data-goal]').count(),5);await page.locator('#pathLevel').selectOption('N2');assert.equal(await page.locator('#pathFuture').isVisible(),true);await page.locator('#pathLevel').selectOption('N5');await page.locator('#pathDaily').tap();assert.ok(await page.locator('#dailyWordWritten').textContent());await page.locator('#dailyWordClose').tap();

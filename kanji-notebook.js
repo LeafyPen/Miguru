@@ -1,4 +1,4 @@
-import {STARTER_KANJI,KANJI_GROUPS,normalizeKanjiProgress,kanjiUnlocked,kanjiDue,kanjiQuestion,gradeKanji,kanjiSummary} from './kanji.js?v=0929';
+import {STARTER_KANJI,KANJI_GROUPS,normalizeKanjiProgress,kanjiUnlocked,kanjiDue,kanjiQuestion,gradeKanji,kanjiSummary} from './kanji.js?v=0930';
 export function mountKanji(get,commit,play,canPlay){
  const el=id=>document.getElementById(id);
  let group=0,queue=[],index=0,question=null,answered=false;

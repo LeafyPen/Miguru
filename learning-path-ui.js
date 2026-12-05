@@ -1,4 +1,4 @@
-import {PATH_LEVELS,learningPathSnapshot,pathSuggestion} from './learning-path.js?v=0929';
+import {PATH_LEVELS,learningPathSnapshot,pathSuggestion} from './learning-path.js?v=0930';
 export function mountLearningPath(get,canOpen,openStudy){
  const el=id=>document.getElementById(id),dialog=el('learningPathDialog');
  let level='N5';
