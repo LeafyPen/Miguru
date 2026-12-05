@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.14 — Theme Studio (Phase 4)
+- Eight light/dark/colour palettes plus automatic system mode and four independent UI styles. Live changes, reset and local persistence; importing a save retains this device's selection. Existing layout and artwork unchanged.
+- Semantic colours and radius tokens across existing UI, dark-theme canvas ink, stable palette IDs and strict declarative theme-token validation. No actual mod installation yet.
+- Contrast and browser/offline tests tracked in Actions; native beta remains separate. Next phase: visual layout approval before desktop redesign.
 ## 0.9.13 — Personality engine (Phase 3)
 - Eleven archetype choices including Classic and Custom, twelve editable traits, free preview and explicit profile save/cancel. Stable core IDs and unavailable-mod fallback.
 - Trait-weighted original Japanese dialogue and motion for nonclassic personalities, with supportive study reactions and friendship-aware shy dialogue. Classic, focus, quiet, care, rewards and learning rules retained. No new art or desktop redesign.
