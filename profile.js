@@ -28,7 +28,7 @@ export function normalizeProfile(raw,saved={},now=Date.now(),makeId=createProfil
  const gender=PROFILE_GENDERS.includes(raw?.gender)?raw.gender:'unspecified';
  const pronouns=PROFILE_PRONOUNS.includes(raw?.pronouns)?raw.pronouns:'it/its';
  const traits=Object.fromEntries(Object.entries(TRAIT_DEFAULTS).map(([key,value])=>[key,Number.isFinite(raw?.traits?.[key])?Math.max(0,Math.min(100,Math.round(raw.traits[key]))):value]));
- const mediaRefs=Object.fromEntries(['sound','voice','animation'].map(k=>[k+'Pack',typeof raw?.[k+'Pack']==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw[k+'Pack'])?raw[k+'Pack']:'core:default']));
+ const mediaRefs=Object.fromEntries(['sound','voice','animation','room'].map(k=>[k+'Pack',typeof raw?.[k+'Pack']==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw[k+'Pack'])?raw[k+'Pack']:'core:default']));
  return {...mediaRefs,version:PROFILE_SCHEMA,id:typeof raw?.id==='string'&&identityPattern.test(raw.id)?raw.id:makeId(),name:shortText(raw?.name,40,'Miguru'),createdDay,ageBasis,gender,customGender:gender==='custom'?shortText(raw.customGender,40):'',pronouns,customPronouns:pronouns==='custom'?shortText(raw.customPronouns,60):'',personality:typeof raw?.personality==='string'&&/^(?:core|[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}):[a-z][a-z0-9-]{0,47}$/.test(raw.personality)?raw.personality:'core:classic',dialoguePack:typeof raw?.dialoguePack==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw.dialoguePack)?raw.dialoguePack:'core:default',traits};
 }
 export function profileAge(profile,now=Date.now()){return Math.max(0,civilNumber(civilDay(now))-civilNumber(profile.createdDay))||0}

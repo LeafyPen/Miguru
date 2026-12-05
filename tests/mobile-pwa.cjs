@@ -57,6 +57,12 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#modFile').setInputFiles('examples/soft-sparkle.json');await page.locator('#modList [data-pack="miguru.sparkle"]').waitFor();
    await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#soundPack').selectOption('miguru.sparkle:soft-chimes');await page.locator('#animationPack').selectOption('miguru.sparkle:soft-bounce');await page.locator('#profileSave').tap();
    await page.reload();await page.locator('#profileOpen').tap();assert.equal(await page.locator('#animationPack').inputValue(),'miguru.sparkle:soft-bounce');await page.locator('#profileClose').tap();
+   await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).tap();
+   assert.equal(await page.evaluate(async()=>{const r=await fetch('examples/garden-study.json');return r.ok&&(await r.json()).name}),'Garden Study');
+   await page.locator('#modFile').setInputFiles('examples/garden-study.json');await page.locator('#modList [data-pack="miguru.garden"]').waitFor();
+   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#roomPack').selectOption('miguru.garden:little-garden');await page.locator('#profileSave').tap();
+   await page.reload();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
+   await page.locator('#practiceOpen').tap();await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').tap();await page.locator('#communityReveal').tap();assert.equal(await page.locator('#communityEnglish').textContent(),'flower');await page.locator('#practiceClose').tap();
    await ctx.setOffline(false);
    assert.deepEqual(errors,[]);await ctx.close();console.log('Mobile subpath install manifest, complete cache, offline navigation, study, treasure persistence and touch checks passed');
  }finally{await browser?.close();server.kill();fs.rmSync(dir,{recursive:true,force:true})}

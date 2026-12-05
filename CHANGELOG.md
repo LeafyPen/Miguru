@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.19 — Community learning and room mods (Phase 7F)
+- Install optional Japanese flashcard decks and static room scenes. Garden Study includes eight nature vocabulary cards and an original transparent garden decoration.
+- Practice studio reveal/advance review is isolated from graded study, mastery, rewards, care and statistics. Profile room references survive safe mode, disable, removal and reinstall. Creator translations are not automatically verified.
+- Regression, Chromium and offline mobile verification passed in Actions run 47515490710 (1,874 automated checks). Fixed room layer only; no furniture placement editor or native integration. Windows Beta 3 remains separate.
 ## 0.9.18 — Sound, voice and motion mods (Phase 7E)
 - Install bounded data-only media packs; choose sound, recorded pet voice and reaction motion independently in Profile. Soft Sparkle includes original synthesized chimes and scale motion; creator guide describes PCM voice format.
 - Existing effects, speech and expressive behavior settings, reduced motion, fallback, save references and isolated local mod storage retained. No gameplay changes. No arbitrary compressed audio, animated sprites, or native integration yet.
