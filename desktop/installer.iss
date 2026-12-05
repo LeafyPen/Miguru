@@ -1,5 +1,5 @@
 #define AppName "Miguru"
-#define AppVersion "1.0.0-beta.3"
+#define AppVersion "1.0.0-beta.4"
 [Setup]
 AppId={{870BE43A-BB29-4F77-A09A-1CD696949A26}
 AppName={#AppName}
@@ -11,7 +11,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=Miguru-1.0.0-beta.3-Setup-x64
+OutputBaseFilename=Miguru-1.0.0-beta.4-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
