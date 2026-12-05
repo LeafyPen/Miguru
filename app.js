@@ -378,7 +378,7 @@ function normalizeBehavior(s){
 function renderMood(){
  const mood=state.expressiveBehavior?ambientMood(state):'calm';
  $('pet').dataset.ambient=mood;
- $('petMood').textContent=!state.expressiveBehavior?'Click '+companionName()+' to pet':({hungry:'A little hungry · click to pet',gentle:'Taking it easy · click to pet',content:'Feeling content · click to pet',calm:'Click Miguru to pet him'})[mood];
+ $('petMood').textContent=!state.expressiveBehavior?'Click '+companionName()+' to pet':({hungry:'A little hungry · click to pet',gentle:'Taking it easy · click to pet',content:'Feeling content · click to pet',calm:'Click '+companionName()+' to pet'})[mood];
 }
 function showExpression(kind){
  if(!state.expressiveBehavior)return;
@@ -779,7 +779,7 @@ function initProfile(){
  $('profileOpen').onclick=openProfile;$('profileClose').onclick=$('profileCancel').onclick=closeProfile;
  $('profileGender').onchange=$('profilePronouns').onchange=updateProfileCustomFields;
  $('profileForm').onsubmit=e=>{
-   e.preventDefault();if(!$('profileDialog').open||!profileVersionSupported(state.profile)||!state.profile)return;
+   e.preventDefault();if(replacingSave||!$('profileDialog').open||!profileVersionSupported(state.profile)||!state.profile)return;
    if(($('profileGender').value==='custom'&&!$('profileGenderCustom').value.trim())||($('profilePronouns').value==='custom'&&!$('profilePronounsCustom').value.trim())){$('profileNotice').textContent='Enter a custom label or choose another option.';return}
    const next=normalizeProfile({...state.profile,name:$('profileName').value,gender:$('profileGender').value,customGender:$('profileGenderCustom').value,pronouns:$('profilePronouns').value,customPronouns:$('profilePronounsCustom').value});
    const candidate={...state,profile:next};
