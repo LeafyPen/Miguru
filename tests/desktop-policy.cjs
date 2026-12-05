@@ -10,7 +10,15 @@ console.log('Desktop resource and external-navigation policy checks passed');
 const {normalizePrefs,clampBounds}=require('../desktop/preferences.cjs');
 assert.equal(normalizePrefs({mode:'bad',pinned:false,closeToTray:true}).mode,'full');
 assert.equal(normalizePrefs({mode:'compact',full:{x:NaN,y:0,width:500,height:600}}).full,null);
-assert.deepEqual(clampBounds({x:9999,y:-500,width:300,height:300},{x:0,y:0,width:1280,height:720},'compact'),{x:960,y:0,width:320,height:370});
-assert.deepEqual(clampBounds({x:-1900,y:10,width:520,height:840},{x:-1920,y:0,width:1920,height:1080},'full'),{x:-1900,y:10,width:520,height:840});
+assert.deepEqual(clampBounds({x:9999,y:-500,width:300,height:300},{x:0,y:0,width:1280,height:720},'compact'),{x:920,y:0,width:360,height:420});
+assert.deepEqual(clampBounds({x:-1900,y:10,width:520,height:840},{x:-1920,y:0,width:1920,height:1080},'full'),{x:-1900,y:10,width:540,height:840});
 assert.deepEqual(clampBounds(null,{x:0,y:0,width:280,height:350},'compact'),{x:0,y:0,width:280,height:350});
 console.log('Desktop preferences and monitor-clamping checks passed');
+
+const migrated=normalizePrefs({mode:'compact',full:{x:30,y:40,width:520,height:840},compact:{x:10,y:20,width:320,height:370},pinned:false});
+assert.equal(migrated.version,2);assert.equal(migrated.preferredCompact,'compact');assert.equal(migrated.pinned,false);assert.deepEqual(migrated.full,{x:30,y:40,width:900,height:650});assert.equal(migrated.compact.x,10);
+assert.deepEqual(clampBounds(null,{x:0,y:0,width:1920,height:1080},'tiny'),{x:1716,y:806,width:180,height:250});
+assert.deepEqual(clampBounds({x:100,y:100,width:420,height:250},{x:0,y:0,width:1920,height:1080},'horizontal',150),{x:100,y:100,width:630,height:375});
+assert.equal(normalizePrefs({version:2,mode:'horizontal',scale:999,preferredCompact:'horizontal'}).scale,100);
+assert.equal(normalizePrefs({version:2,mode:'tiny',transparent:false}).transparent,false);
+console.log('Four-mode layout migration and scaling checks passed');
