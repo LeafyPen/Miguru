@@ -1,4 +1,4 @@
-import {lines,greeting,chatter,petLines,returnLines,pick,period,openingGreeting} from './dialogue.js?v=092';import {buildQuiz,grade,options,matches,kana,migrateLearning,MASTERY_MAX,LEARNING_SCHEMA,eligibleKana} from './learning.js?v=066';import {mountNotebook} from './notebook.js?v=091';import {shortWords,QUIZ_TYPES,normalizeStudyPreferences,eligibleWords,wordOptions,chooseFormat,studyQuestions,gradeWord} from './words.js?v=091';import {DAILY_CAP,POINTS_PER_CORRECT,STRIKE_LIMIT,GRACE_MINUTES,CHEST_PRICE,ITEMS,normalizeRewards,rollover,award,strike,buy,dueCommitment,markHandled,prepareRewards,grantTestCredit,purchaseReward,finishReveal,openPurchasedChest,EQUIPMENT_SLOTS,equippedItems,equipItem,chestOdds} from './rewards.js?v=097';import {FRIEND_LEVELS,normalizeFriendship,friendshipLevel,earnFriendship,friendshipPool} from './friendship.js?v=0910';import {ambientMood,contextualChatter,normalizeReactionClips,createReactionPlayer} from './behavior.js?v=080';import {normalizeStatistics,recordCompletedQuiz,statisticsSnapshot,studyStreaks} from './statistics.js?v=097';import {MILESTONES,normalizeMilestones,unlockMilestones,milestoneProgress} from './achievements.js?v=0910';import {FORMS,normalizeAppearance,companionForm,accessoryAnchor} from './appearance.js?v=097';import {normalizeEffects,createEffectsPlayer} from './effects.js?v=096';import {PRACTICE_MODES,practicePool,practiceRound,listeningChoices,wordTiles,pointOnPad} from './practice.js?v=098';import {createLocalSaveStore} from './storage.js?v=099';import {normalizeFocus,startFocus,stopFocus,focusRemaining,finishFocus} from './focus.js?v=0910';import {normalizeProfile,profileVersionSupported,profileAge,TRAIT_DEFAULTS} from './profile.js?v=0911';import {createContentRegistry} from './content-registry.js?v=0914';import {PERSONALITIES,TRAIT_INFO,personalityPreset,personalityLine,personalityMotion} from './personality.js?v=0913';import {THEMES,UI_STYLES,normalizeThemePrefs,resolveTheme,applyTheme} from './themes.js?v=0914';const $=id=>document.getElementById(id);const saveStore=createLocalSaveStore(()=>localStorage);const defaults={appearance:'slime',expressiveBehavior:true,reactionVoiceMode:'responsive',reactionClips:{},quizPreset:'classic',quizTypes:['character','sound','english'],progressionPreset:'classic',shortWordsEnabled:true,wordRows:5,wordShare:20,wordLearning:{},testChatter:false,ownerName:'',ownerPronunciation:'',autoDismiss:true,bubbleSeconds:3,showJapanese:true,rate:.95,pitch:1.2,poolMode:'auto',activeKana:[],quiet:false,greetingsEnabled:true,welcomeEnabled:true,idleMinutes:15,showRomaji:true,showEnglish:true,fullness:80,happiness:70,affection:0,last:Date.now(),auto:true,volume:.6,learning:{},introDay:'',introCount:0,difficulty:'adaptive',quizLength:5,learningPoolSize:5,inviteInterval:120,pronounce:true,interval:60,voice:''};const originalSave=saveStore.read();let state={...defaults,...originalSave};state.themePreferences=normalizeThemePrefs(originalSave.themePreferences);const contentRegistry=createContentRegistry();state.profile=profileVersionSupported(originalSave.profile)?normalizeProfile(originalSave.profile,originalSave):originalSave.profile;if(!Array.isArray(state.activeKana))state.activeKana=[];if(!state.voiceV05){state.rate=.95;state.pitch=1.2;state.voiceV05=true}state.rewards=prepareRewards(state.rewards);migrateLearning(state);normalizeStudyPreferences(state);state.friendship=normalizeFriendship(state.friendship,state);state.statistics=normalizeStatistics(state.statistics,state);state.milestones=normalizeMilestones(state.milestones,state);state.appearance=normalizeAppearance(state.appearance);normalizeEffects(state);state.focus=normalizeFocus(state.focus);const effectsPlayer=createEffectsPlayer(window.AudioContext||window.webkitAudioContext);let friendToastTimer=0,expressionTimer=0,milestoneTimer=0;const clipPhrases=[...new Set([...friendshipPool({xp:700},'pet',petLines).map(l=>l[0]),...Object.values(TRAIT_INFO).filter(t=>t.pet).map(t=>t.pet[0]),'えへへ、ありがとう。'])];normalizeBehavior(state);const reactionPlayer=createReactionPlayer(window.Audio);reactionPlayer.preload(state.reactionClips);const clamp=x=>Math.max(0,Math.min(100,x));let replacingSave=false;function save(){if(replacingSave)return;if(!saveStore.write(state))$('notice').textContent='Saving unavailable in this browser.'}function tick(){const now=Date.now();state.fullness=clamp(state.fullness-Math.max(0,now-state.last)/3600000*4);state.last=now;rollover(state.rewards);render();renderRewards();save()}function render(){for(const k of ['fullness','happiness','affection']){$(k).value=state[k];$(k+'Value').textContent=Math.round(state[k])+'%'}renderFriendship();renderMood();renderStudyHome();renderStatistics();renderProfileAge()}let current=lines.together,unlocked=false,startupGreeting=null;let hideTimer=0,speechGeneration=0,speechWatchdog=0;let session=null;const synth=window.speechSynthesis;function voices(){return synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')):[]}function loadVoices(){const select=$('voice');select.replaceChildren(new Option('Automatic Japanese voice',''));for(const v of voices())select.add(new Option(v.name,v.voiceURI));select.value=state.voice;if(select.selectedIndex<0)select.selectedIndex=0}function speak(text=current[0],force=false,onStart=null,onEnd=null,queue=false){
+import {lines,greeting,chatter,petLines,returnLines,pick,period,openingGreeting} from './dialogue.js?v=092';import {buildQuiz,grade,options,matches,kana,migrateLearning,MASTERY_MAX,LEARNING_SCHEMA,eligibleKana} from './learning.js?v=066';import {mountNotebook} from './notebook.js?v=091';import {shortWords,QUIZ_TYPES,normalizeStudyPreferences,eligibleWords,wordOptions,chooseFormat,studyQuestions,gradeWord} from './words.js?v=091';import {DAILY_CAP,POINTS_PER_CORRECT,STRIKE_LIMIT,GRACE_MINUTES,CHEST_PRICE,ITEMS,normalizeRewards,rollover,award,strike,buy,dueCommitment,markHandled,prepareRewards,grantTestCredit,purchaseReward,finishReveal,openPurchasedChest,EQUIPMENT_SLOTS,equippedItems,equipItem,chestOdds} from './rewards.js?v=097';import {FRIEND_LEVELS,normalizeFriendship,friendshipLevel,earnFriendship,friendshipPool} from './friendship.js?v=0910';import {ambientMood,contextualChatter,normalizeReactionClips,createReactionPlayer} from './behavior.js?v=080';import {normalizeStatistics,recordCompletedQuiz,statisticsSnapshot,studyStreaks} from './statistics.js?v=097';import {MILESTONES,normalizeMilestones,unlockMilestones,milestoneProgress} from './achievements.js?v=0910';import {FORMS,normalizeAppearance,companionForm,accessoryAnchor} from './appearance.js?v=097';import {normalizeEffects,createEffectsPlayer} from './effects.js?v=096';import {PRACTICE_MODES,practicePool,practiceRound,listeningChoices,wordTiles,pointOnPad} from './practice.js?v=098';import {createLocalSaveStore} from './storage.js?v=099';import {normalizeFocus,startFocus,stopFocus,focusRemaining,finishFocus} from './focus.js?v=0910';import {normalizeProfile,profileVersionSupported,profileAge,TRAIT_DEFAULTS} from './profile.js?v=0911';import {createContentRegistry} from './content-registry.js?v=0915';import {PERSONALITIES,TRAIT_INFO,personalityPreset,personalityLine,personalityMotion} from './personality.js?v=0913';import {THEMES,UI_STYLES,normalizeThemePrefs,resolveTheme,applyTheme} from './themes.js?v=0915';import {MOD_LIMITS,parseThemePack,emptyModLibrary,installThemePack,changeModLibrary,enabledModThemes,createModStore} from './theme-mods.js?v=0915';const $=id=>document.getElementById(id);const modStore=createModStore(()=>localStorage);let modRecord=modStore.read();const saveStore=createLocalSaveStore(()=>localStorage);const defaults={appearance:'slime',expressiveBehavior:true,reactionVoiceMode:'responsive',reactionClips:{},quizPreset:'classic',quizTypes:['character','sound','english'],progressionPreset:'classic',shortWordsEnabled:true,wordRows:5,wordShare:20,wordLearning:{},testChatter:false,ownerName:'',ownerPronunciation:'',autoDismiss:true,bubbleSeconds:3,showJapanese:true,rate:.95,pitch:1.2,poolMode:'auto',activeKana:[],quiet:false,greetingsEnabled:true,welcomeEnabled:true,idleMinutes:15,showRomaji:true,showEnglish:true,fullness:80,happiness:70,affection:0,last:Date.now(),auto:true,volume:.6,learning:{},introDay:'',introCount:0,difficulty:'adaptive',quizLength:5,learningPoolSize:5,inviteInterval:120,pronounce:true,interval:60,voice:''};const originalSave=saveStore.read();let state={...defaults,...originalSave};state.themePreferences=normalizeThemePrefs(originalSave.themePreferences);const contentRegistry=createContentRegistry();state.profile=profileVersionSupported(originalSave.profile)?normalizeProfile(originalSave.profile,originalSave):originalSave.profile;if(!Array.isArray(state.activeKana))state.activeKana=[];if(!state.voiceV05){state.rate=.95;state.pitch=1.2;state.voiceV05=true}state.rewards=prepareRewards(state.rewards);migrateLearning(state);normalizeStudyPreferences(state);state.friendship=normalizeFriendship(state.friendship,state);state.statistics=normalizeStatistics(state.statistics,state);state.milestones=normalizeMilestones(state.milestones,state);state.appearance=normalizeAppearance(state.appearance);normalizeEffects(state);state.focus=normalizeFocus(state.focus);const effectsPlayer=createEffectsPlayer(window.AudioContext||window.webkitAudioContext);let friendToastTimer=0,expressionTimer=0,milestoneTimer=0;const clipPhrases=[...new Set([...friendshipPool({xp:700},'pet',petLines).map(l=>l[0]),...Object.values(TRAIT_INFO).filter(t=>t.pet).map(t=>t.pet[0]),'えへへ、ありがとう。'])];normalizeBehavior(state);const reactionPlayer=createReactionPlayer(window.Audio);reactionPlayer.preload(state.reactionClips);const clamp=x=>Math.max(0,Math.min(100,x));let replacingSave=false;function save(){if(replacingSave)return;if(!saveStore.write(state))$('notice').textContent='Saving unavailable in this browser.'}function tick(){const now=Date.now();state.fullness=clamp(state.fullness-Math.max(0,now-state.last)/3600000*4);state.last=now;rollover(state.rewards);render();renderRewards();save()}function render(){for(const k of ['fullness','happiness','affection']){$(k).value=state[k];$(k+'Value').textContent=Math.round(state[k])+'%'}renderFriendship();renderMood();renderStudyHome();renderStatistics();renderProfileAge()}let current=lines.together,unlocked=false,startupGreeting=null;let hideTimer=0,speechGeneration=0,speechWatchdog=0;let session=null;const synth=window.speechSynthesis;function voices(){return synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')):[]}function loadVoices(){const select=$('voice');select.replaceChildren(new Option('Automatic Japanese voice',''));for(const v of voices())select.add(new Option(v.name,v.voiceURI));select.value=state.voice;if(select.selectedIndex<0)select.selectedIndex=0}function speak(text=current[0],force=false,onStart=null,onEnd=null,queue=false){
  if(typeof text!=='string')text=current[0];
  if(state.quiet&&!force||!synth||!voices().length||state.volume===0){onStart?.();onEnd?.();if(!state.quiet&&state.volume>0&&(!synth||!voices().length))$('notice').textContent='No Japanese voice found. Install a Japanese speech voice in Windows or try another browser.';return}
  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=voices().find(v=>v.voiceURI===state.voice)||voices()[0];u.volume=state.volume;const isKana=kana.some(k=>k.char===text);u.rate=isKana?1:state.rate;u.pitch=isKana?1:state.pitch;
@@ -656,7 +656,7 @@ function updateWritingGuide(){
 }
 function drawWriting(){
  const canvas=$('writingCanvas'),ctx=canvas.getContext?.('2d');if(!ctx)return;
- const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const ink=resolveTheme(state.themePreferences,systemTheme.matches).tokens.text;ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const ink=resolveTheme(state.themePreferences,systemTheme.matches,enabledModThemes(modRecord.library)).tokens.text;ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
  for(const stroke of writingStrokes){
    if(!stroke.length)continue;ctx.beginPath();ctx.moveTo(stroke[0].x*w,stroke[0].y*h);
    for(const p of stroke.slice(1))ctx.lineTo(p.x*w,p.y*h);
@@ -796,11 +796,11 @@ function renderPersonalityDraft(){const preset=personalityPreset($('profilePerso
 /* Phase 4: appearance preferences belong to this device, not the companion identity. */
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
 function renderTheme(){
- const prefs=state.themePreferences,theme=applyTheme(document.documentElement,prefs,systemTheme.matches);
+ const prefs=state.themePreferences,theme=applyTheme(document.documentElement,prefs,systemTheme.matches,enabledModThemes(modRecord.library));
  for(const tile of $('themeChoices').children)tile.setAttribute('aria-pressed',String(tile.dataset.palette===prefs.palette));
  for(const tile of $('styleChoices').children)tile.setAttribute('aria-pressed',String(tile.dataset.style===prefs.style));
  const style=UI_STYLES.find(x=>x.id===prefs.style);
- const missing=prefs.palette!=='system'&&!THEMES.some(t=>t.id===prefs.palette);
+ const missing=prefs.palette!=='system'&&![...THEMES,...enabledModThemes(modRecord.library)].some(t=>t.id===prefs.palette);
  $('themeSummary').textContent=(missing?'Unavailable theme (using Light)':prefs.palette==='system'?'System · '+theme.name:theme.name)+' · '+style.name;
 }
 function selectTheme(changes){
@@ -809,15 +809,68 @@ function selectTheme(changes){
  if(!saveStore.write({...state,themePreferences:next})){$('themeNotice').textContent='Saving unavailable. Your theme is unchanged.';return false}
  state.themePreferences=next;$('themeNotice').textContent='Theme saved on this device.';renderTheme();return true
 }
-function initThemes(){
- const list=$('themeChoices'),styles=$('styleChoices');
- for(const t of [{id:'system',name:'System (automatic)',tokens:resolveTheme({palette:'system'},systemTheme.matches).tokens},...THEMES]){
+function renderPaletteChoices(){
+ const list=$('themeChoices');list.replaceChildren();
+ for(const t of [{id:'system',name:'System (automatic)',tokens:resolveTheme({palette:'system'},systemTheme.matches).tokens},...THEMES,...enabledModThemes(modRecord.library)]){
    const tile=document.createElement('button'),swatches=document.createElement('span'),label=document.createElement('strong');tile.type='button';tile.className='theme-choice';tile.dataset.palette=t.id;
-   swatches.className='theme-swatches';swatches.setAttribute('aria-hidden','true');for(const k of ['bg-start','surface','accent','text']){const dot=document.createElement('span');dot.style.setProperty('background',t.tokens[k]);swatches.append(dot)}label.textContent=t.name;tile.append(swatches,label);tile.onclick=()=>selectTheme({palette:t.id});list.append(tile);
+   swatches.className='theme-swatches';swatches.setAttribute('aria-hidden','true');for(const k of ['bg-start','surface','accent','text']){const dot=document.createElement('span');dot.style.setProperty('background',t.tokens[k]);swatches.append(dot)}label.textContent=t.name+(t.packName?' · '+t.packName:'');tile.append(swatches,label);tile.onclick=()=>selectTheme({palette:t.id});list.append(tile);
  }
+}
+function initThemes(){
+ renderPaletteChoices();const styles=$('styleChoices');
  for(const style of UI_STYLES){const tile=document.createElement('button');tile.type='button';tile.className='ui-style-choice';tile.dataset.style=style.id;tile.textContent=style.name;tile.style.setProperty('border-radius',Math.round(16*style.radius)+'px');tile.onclick=()=>selectTheme({style:style.id});styles.append(tile)}
  $('themeReset').onclick=()=>selectTheme({palette:'core:light',style:'cute'});
  systemTheme.addEventListener?.('change',()=>{if(state.themePreferences.palette==='system')renderTheme()});
  renderTheme();
 }
 initThemes();
+
+/* Phase 7A: separate device-local library; imported gameplay saves never install mods. */
+function renderMods(){
+ const list=$('modList');list.replaceChildren();
+ $('modSafeMode').checked=modRecord.library.safeMode;$('modSafeMode').disabled=!!modRecord.error;
+ $('modFile').disabled=!!modRecord.error;
+ $('modRecovery').hidden=!modRecord.error;
+ $('modCount').textContent=modRecord.library.packs.length+' / '+MOD_LIMITS.packs+' packs installed';
+ $('modStatus').textContent=modRecord.error||(modRecord.library.safeMode?'Safe mode: all installed packs are inactive.':'Install a theme pack or manage your existing packs.');
+ for(const entry of modRecord.library.packs){
+  const row=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('small'),actions=document.createElement('div'),toggle=document.createElement('button'),remove=document.createElement('button');
+  row.className='mod-entry';row.dataset.pack=entry.pack.manifest.id;title.textContent=entry.pack.name;
+  info.textContent=entry.pack.manifest.id+' · v'+entry.pack.manifest.version+' · '+entry.pack.themes.length+' theme(s)';
+  actions.className='mod-actions';toggle.type=remove.type='button';toggle.className='mod-toggle';remove.className='mod-remove';toggle.textContent=entry.enabled?'Disable':'Enable';toggle.setAttribute('aria-pressed',String(entry.enabled));remove.textContent='Remove';
+  toggle.onclick=()=>modifyMods('enable',entry.pack.manifest.id,!entry.enabled);
+  remove.onclick=()=>{if(confirm('Remove '+entry.pack.name+' from this device? Your companion progress will not change.'))modifyMods('remove',entry.pack.manifest.id)};
+  actions.append(toggle,remove);row.append(title,info,actions);list.append(row);
+ }
+ renderPaletteChoices();renderTheme();
+}
+function commitMods(next){
+ const result=modStore.write(next,modRecord.raw);
+ if(!result.ok){$('modStatus').textContent=result.error;$('modSafeMode').checked=modRecord.library.safeMode;return false}
+ modRecord=result;renderMods();$('modStatus').textContent=next.safeMode?'Safe mode enabled. Installed packs are preserved.':'Mod library saved.';return true;
+}
+function modifyMods(action,id,value){
+ if(modRecord.error)return false;
+ try{return commitMods(changeModLibrary(modRecord.library,action,id,value))}catch(e){$('modStatus').textContent=e.message;return false}
+}
+let modImporting=false;
+async function importThemeMod(){
+ const input=$('modFile'),file=input.files?.[0];if(!file||modImporting)return;
+ modImporting=true;input.disabled=true;
+ try{
+  if(file.size>MOD_LIMITS.fileBytes)throw Error('Theme pack exceeds 64 KiB');
+  const pack=parseThemePack(await file.text()),found=modRecord.library.packs.find(x=>x.pack.manifest.id===pack.manifest.id);
+  if(modRecord.error)throw Error(modRecord.error);
+  if(found&&!confirm('Replace '+found.pack.name+' v'+found.pack.manifest.version+' with v'+pack.manifest.version+'?')){$('modStatus').textContent='Replacement cancelled.';return}
+  if(commitMods(installThemePack(modRecord.library,pack,{replace:!!found})))$('modStatus').textContent='Installed '+pack.name+'. Choose its palette in Theme Studio.';
+ }catch(e){$('modStatus').textContent='Installation rejected: '+e.message}
+ finally{modImporting=false;input.value='';input.disabled=!!modRecord.error}
+}
+function initMods(){
+ $('modFile').onchange=importThemeMod;
+ $('modSafeMode').onchange=()=>modifyMods('safe',null,$('modSafeMode').checked);
+ $('modRecovery').onclick=()=>{if(confirm('Discard the invalid mod library? This does not delete your companion save.'))commitMods(emptyModLibrary())};
+ window.addEventListener('storage',event=>{if(event.key==='miguru-mods-v1'||event.key===null){modRecord=modStore.read();renderMods()}});
+ renderMods();
+}
+initMods();
