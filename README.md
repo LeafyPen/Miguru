@@ -2,9 +2,9 @@
 Japanese learning desktop companion.
 
 ## Web edition
-[Open Miguru](https://leafypen.github.io/Miguru/). Stable web release: v0.9.10.
+[Open Miguru](https://leafypen.github.io/Miguru/). Stable web release: v0.9.14.
 
-## Desktop edition — 1.0.0-beta.2
+## Desktop edition — 1.0.0-beta.3
 Windows x64 beta development branch. Includes full app, transparent floating companion, native drag strip, remembered per-mode window position, always-on-top option for floating mode, system tray, optional close-to-tray and opt-in Windows login launch. The floating window uses a transparent background but its rectangular native window still receives mouse events; it is not a click-through overlay. Core gameplay uses one renderer and one local save across both views.
 
 ### Installation and usage
@@ -27,3 +27,6 @@ Compile desktop/installer.iss with Inno Setup 6 to generate a per-user installer
 
 ### Save migration
 Export browser progress through Settings > Save data and import the JSON file in the desktop app. Existing desktop alpha saves use the same application origin and user-data directory. Export a backup before installing. Desktop settings live in a separate local preferences file and are not in shared study saves. No automatic browser/mobile sync, Steam SDK, account or backend yet. Core app works offline; Japanese speech depends on installed voices. Final character artwork, signing and manual physical Windows/audio testing remain outstanding.
+
+## Beta 3 desktop layouts and customisation
+Use the title bar layout button to choose Tiny, Portrait, Horizontal or Dashboard. Float opens your most recently selected compact arrangement (portrait initially). Drag the title strip, pin floating windows, or change transparency and scale in Settings > Desktop companion. Profile, personality and Theme Studio are included; existing profile and gameplay saves remain in the same native storage location. Back up before installing a beta; older desktop versions can drop newer profile data if importing backups. The desktop redesign keeps placeholder character art and the original learning/care logic. The app is unsigned, not a Steam release; true click-through, mods, cloud sync and manual native QA remain outstanding.
