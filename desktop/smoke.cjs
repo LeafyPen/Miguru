@@ -30,7 +30,22 @@ async function runDesktopSmoke(win){
  assert.equal(await run("fetch('miguru://app/desktop/preload.cjs').then(r=>r.status)"),404);
  await run("document.querySelector('#shopClose').click()");
  const fullBounds=win.getBounds();
- async function waitMode(mode){for(let i=0;i<50;i++){if(await run("document.querySelector('#homeLayout').dataset.desktopMode")==mode)return;await new Promise(r=>setTimeout(r,100))}throw Error('Mode did not change: '+mode)}
+ async function waitViewport(){
+  let details;
+  for(let i=0;i<60;i++){
+   const [width,height]=win.getContentSize(),zoom=wc.getZoomFactor();
+   const viewport=await run("({width:innerWidth,height:innerHeight})");
+   details={width,height,zoom,viewport};
+   if(Math.abs(viewport.width-width/zoom)<=2&&Math.abs(viewport.height-height/zoom)<=2){
+    await new Promise(r=>setTimeout(r,80));
+    const again=await run("({width:innerWidth,height:innerHeight})");
+    if(again.width===viewport.width&&again.height===viewport.height)return;
+   }
+   await new Promise(r=>setTimeout(r,80));
+  }
+  throw Error('Renderer viewport did not settle: '+JSON.stringify(details));
+ }
+ async function waitMode(mode){for(let i=0;i<60;i++){if(await run("document.querySelector('#homeLayout').dataset.desktopMode")==mode){await waitViewport();return}await new Promise(r=>setTimeout(r,100))}throw Error('Mode did not change: '+mode)}
  await run("document.querySelector('#desktopFloat').click()");await waitMode('compact');
  assert.equal(win.isAlwaysOnTop(),true,'Floating defaults pinned');
  assert.equal(win.isResizable(),false);
@@ -82,7 +97,8 @@ async function runDesktopSmoke(win){
  await run("document.querySelector('#focusOpen').click();document.querySelector('#focusQuiet').click();document.querySelector('#focusClose').click()");
  async function choose(id,mode){await run("document.querySelector('#desktopModeMenu').click();document.querySelector('#"+id+"').click()");await waitMode(mode)}
  async function fit(mode){
-  const result=await run("(()=>{const a=document.querySelector('#desktopCompactTools').getBoundingClientRect();return {width:document.documentElement.scrollWidth,viewport:innerWidth,bottom:a.bottom,height:innerHeight}})()");
+  await waitViewport();
+  const result=await run("(()=>{const a=document.querySelector('#desktopCompactTools').getBoundingClientRect();const care=document.querySelector('#stats');const c=care.getBoundingClientRect();return {width:document.documentElement.scrollWidth,viewport:innerWidth,bottom:Math.max(a.bottom,getComputedStyle(care).display==='none'?0:c.bottom),height:innerHeight}})()");
   assert.ok(result.width<=result.viewport+1,mode+' horizontal overflow '+JSON.stringify(result));assert.ok(result.bottom<=result.height+1,mode+' controls clipped '+JSON.stringify(result));
  }
  for(const [id,mode,w,h] of [['desktopTiny','tiny',180,250],['desktopPortrait','compact',360,420],['desktopHorizontal','horizontal',420,250]]){
@@ -94,8 +110,8 @@ async function runDesktopSmoke(win){
  }
  await run("miguruDesktop.setTransparent(false)");assert.notEqual(await run("getComputedStyle(document.body).backgroundColor"),'rgba(0, 0, 0, 0)');
  await run("miguruDesktop.setTransparent(true)");assert.equal(await run("getComputedStyle(document.body).backgroundColor"),'rgba(0, 0, 0, 0)');
- await run("miguruDesktop.setScale(125)");assert.ok(win.getBounds().width<=525);await fit('scaled horizontal');
- await run("miguruDesktop.setScale(100)");
+ await run("miguruDesktop.setScale(125)");await waitViewport();assert.ok(win.getBounds().width<=525);await fit('scaled horizontal');
+ await run("miguruDesktop.setScale(100)");await waitViewport();
  await win.loadURL(wc.getURL());await ready();await waitMode('horizontal');
  assert.equal(await run("document.documentElement.dataset.theme"),'core:night-sky');
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).profile.name"),'Hoshi');
