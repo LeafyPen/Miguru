@@ -18,7 +18,7 @@ export function normalizeEffects(s){
 export function createEffectsPlayer(Context,clock=()=>Date.now()){
  let ctx=null,active=[],priority=0,until=0,generation=0,lastPet=-Infinity;
  function stop(){
-   generation++;for(const node of active){try{node.stop()}catch{}try{node.disconnect()}catch{}}
+   generation++;for(const node of active){try{node.stop()}catch{}try{node.disconnect();node.effectGain?.disconnect()}catch{}}
    active=[];priority=0;until=0;
  }
  function play(name,volume){
@@ -38,7 +38,7 @@ export function createEffectsPlayer(Context,clock=()=>Date.now()){
          osc.type='sine';osc.frequency.setValueAtTime(hz,t);
          gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.min(1,volume)*.075,t+.012);
          gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-         osc.connect(gain);gain.connect(ctx.destination);active.push(osc);
+         osc.effectGain=gain;active.push(osc);osc.connect(gain);gain.connect(ctx.destination);
          osc.onended=()=>{active=active.filter(n=>n!==osc);try{osc.disconnect();gain.disconnect()}catch{}};
          osc.start(t);osc.stop(t+duration+.01);
        }
