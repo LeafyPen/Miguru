@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.27 — Guided conversation practice (Phase 9F)
+- Four everyday situations and 12 guided exchanges, contextual response selection, optional reading/meaning hints, model replies and retries.
+- Optional on-device Japanese speech, offline text practice and first-attempt session summary. No new network service, microphone or reward changes.
+- Original starter dialogue content; owner language review and improved voices remain outstanding.
 ## 0.9.26 — Listening challenges (Phase 9E)
 - Optional six-word and six-sentence listening rounds with normal/slow local Japanese speech, meaning choices, reveal/skip and session results.
 - Replaceable audio boundary, callback cancellation and completion gating. Unscored offline text fallback when device speech is unavailable. No changes to quiz rewards or saved mastery.
