@@ -1,8 +1,8 @@
 // Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
-import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0917';
+import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0918';
 import {validateThemeTokens} from './themes.js?v=0915';
 import {validateCosmeticPayload} from './cosmetic-assets.js?v=0916';
-import {validateBehaviorPayload} from './behavior-mods.js?v=0917';
+import {validateBehaviorPayload} from './behavior-mods.js?v=0918';
 import {validateMediaPayload} from './media-mods.js?v=0918';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
 export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,behaviorBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
