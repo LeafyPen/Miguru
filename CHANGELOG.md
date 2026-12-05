@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.29 — Weekly learning recap (Phase 9H)
+- Rolling seven-day completed standard quiz summary in Stats, recorded answers, accuracy and comparison when history supports it.
+- Unknown and estimated history explicitly marked; optional activities not tracked by date. No new save schema, rewards or pressure.
+- Rename Learning paths to JLPT learning paths. Adaptive study focus saved as a future idea.
 ## 0.9.28 — Learning paths (Phase 9G)
 - N5-oriented starter study dashboard with existing mastery/progress counts and links to notebook, practice studio and daily words.
 - N4–N1 planning previews, with explicit coverage limitations. No official JLPT curriculum or exam readiness estimate.
