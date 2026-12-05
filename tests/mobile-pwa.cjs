@@ -37,6 +37,10 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.goto(base+'index.html');await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   await page.locator('#settings').tap();await page.getByText('Theme Studio',{exact:true}).tap();
+   await page.locator('#themeChoices button[data-palette="core:peach"]').tap();await page.locator('#styleChoices button[data-style="cozy"]').tap();await page.locator('#settingsClose').tap();
+   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'core:peach');assert.equal(await page.locator('html').getAttribute('data-ui-style'),'cozy');
    await ctx.setOffline(false);
    assert.deepEqual(errors,[]);await ctx.close();console.log('Mobile subpath install manifest, complete cache, offline navigation, study, treasure persistence and touch checks passed');
  }finally{await browser?.close();server.kill();fs.rmSync(dir,{recursive:true,force:true})}
