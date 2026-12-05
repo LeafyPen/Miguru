@@ -2,8 +2,8 @@
 // A complete cache is installed atomically. Waiting updates activate only after old clients close.
 const ROOT=new URL(self.registration.scope);
 const PREFIX='miguru-shell:'+ROOT.pathname+':';
-const CACHE=PREFIX+'mobile-6';
-const SHELL=['index.html','style.css?v=0914','app.js?v=0914','dialogue.js?v=092','learning.js?v=066','notebook.js?v=091','words.js?v=091','rewards.js?v=097','rewards.js?v=068','friendship.js?v=0910','behavior.js?v=080','statistics.js?v=097','achievements.js?v=0910','appearance.js?v=097','effects.js?v=096','practice.js?v=098','storage.js?v=099','focus.js?v=0910','profile.js?v=0911','personality.js?v=0913','themes.js?v=0914','content-registry.js?v=0914','platform-state.js?v=0914','pwa.js?v=1','manifest.webmanifest','assets/miguru.svg','assets/cat.svg','assets/chibi.svg','assets/app-icon.svg'];
+const CACHE=PREFIX+'mobile-7';
+const SHELL=['index.html','style.css?v=0915','app.js?v=0915','dialogue.js?v=092','learning.js?v=066','notebook.js?v=091','words.js?v=091','rewards.js?v=097','rewards.js?v=068','friendship.js?v=0910','behavior.js?v=080','statistics.js?v=097','achievements.js?v=0910','appearance.js?v=097','effects.js?v=096','practice.js?v=098','storage.js?v=099','focus.js?v=0910','profile.js?v=0911','personality.js?v=0913','themes.js?v=0915','theme-mods.js?v=0915','examples/moon-garden.json','content-registry.js?v=0915','platform-state.js?v=0914','pwa.js?v=1','manifest.webmanifest','assets/miguru.svg','assets/cat.svg','assets/chibi.svg','assets/app-icon.svg'];
 const urls=SHELL.map(file=>new URL(file,ROOT).href);
 const known=new Set(urls),index=new URL('index.html',ROOT).href;
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))}catch(error){await caches.delete(CACHE);throw error}})())});
