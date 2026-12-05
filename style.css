@@ -303,3 +303,13 @@ body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble strong,body[data-d
 body[data-desktop-mode]:not([data-desktop-mode=full]) .bubble #romaji{font-size:9px}
 body[data-desktop-mode=tiny] .bubble #romaji{display:none}
 @media(prefers-reduced-motion:reduce){.pet{animation:none!important}}
+
+/* Explicit slots prevent hidden/transient elements from generating implicit rows. */
+body[data-desktop-mode=compact] #homeLayout>.stage,body[data-desktop-mode=tiny] #homeLayout>.stage{grid-template-columns:minmax(0,1fr);grid-template-areas:"bubble" "pet" "mood" "tools"}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.bubble{grid-area:bubble;min-width:0;max-width:100%}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet{grid-area:pet;max-width:100%;max-height:100%;min-height:0}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-under{grid-area:mood}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>#desktopCompactTools{grid-area:tools}
+body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-reactions,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.study-reward,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-expression,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.milestone-toast,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.friend-toast{position:absolute}
+body[data-desktop-mode=tiny] #homeLayout>.stage{grid-template-rows:60px 83px 20px 26px}
+body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>.stage{align-self:start}
