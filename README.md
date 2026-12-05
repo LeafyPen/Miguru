@@ -1,15 +1,17 @@
 # Miguru
-A cute Japanese learning virtual pet with adaptive quizzes, spoken dialogue and daily companionship.
+Japanese learning desktop companion.
 
 ## Web edition
-[Open Miguru](https://leafypen.github.io/Miguru/). Stable web version: v0.9.9.
+[Open Miguru](https://leafypen.github.io/Miguru/). Stable web release: v0.9.9.
 
-## Desktop edition — 1.0.0-alpha.1 (development branch)
-This first Electron alpha runs the same learning companion in a conventional Windows window, without a browser tab or internet connection for the core gameplay. No floating window, tray, startup integration, Steam SDK, mobile sync or installer yet.
+## Desktop edition — 1.0.0-beta.1
+Windows x64 beta development branch. Includes full app, transparent floating companion, native drag strip, remembered per-mode window position, always-on-top option for floating mode, system tray, optional close-to-tray and opt-in Windows login launch. The floating window uses a transparent background but its rectangular native window still receives mouse events; it is not a click-through overlay. Core gameplay uses one renderer and one local save across both views.
 
-### Build and test from source (Windows x64)
-Install Node.js 22 or later, then run in the repository folder:
+### Installation and usage
+Download the successful Windows desktop beta Actions artifact. Extract the outer artifact ZIP and either run the setup executable or extract the portable ZIP and run Miguru.exe from its entire folder. The beta is unsigned and is not a Steam release. Only use files from the project repository. In the full view, click Float. Drag the small title bar to reposition, toggle Pin to enable/disable always-on-top, and click Open for full management or Study to begin a quiz in the full view. Active quizzes/dialogs must be closed before switching to floating mode; study invitations may expand it. System tray offers Open, Floating companion, pin, Hide and Quit. Under Settings > Desktop companion, enable close-to-tray and Windows startup if desired. Both default off; floating pin defaults on. Use Quit to fully close the app.
 
+### Build and test (Windows x64)
+Install Node.js 22 or later.
 ```sh
 npm install
 npm test
@@ -18,11 +20,7 @@ npm start
 npm run test:desktop
 npm run build:win
 ```
-
-Normal startup does not grant test credit. Use `npm start -- --test-mode` on a disposable test profile if you want the existing test-mode behavior; test mode changes that profile. Automated desktop smoke tests create an isolated temporary profile. The Windows build is a portable folder at `dist/Miguru-win-x64`; keep all files together and launch Miguru.exe. It is unsigned. GitHub Actions builds and smoke-tests the source and packaged executable and uploads a ZIP only on success.
+Compile desktop/installer.iss with Inno Setup 6 to generate a per-user installer. The automated Windows workflow smoke-tests source, portable build, and installed executable, then uninstalls the test installation before publishing the temporary ZIP artifact.
 
 ### Save migration
-Export your browser save in Settings > Save data, then import the JSON file into the desktop app using the corresponding Import control. Desktop uses persistent Chromium storage under its own user-data folder, not the browser's profile. Export a backup before testing. Separate browser and desktop saves do not sync automatically. Japanese TTS depends on installed voices and native engine support; absence of a voice must not prevent core gameplay.
-
-### Security and architecture
-The packaged renderer uses a restricted local application origin, context isolation, sandboxing, disabled Node integration, CSP and an explicit public resource allowlist. External Ask links are limited to the intended HTTPS destination and opened via the OS browser. No network account or backend. Windows/Steam-specific services and future mobile sync belong behind platform boundaries, not in the study logic. See SPECIFICATION.md for planned platform work.
+Export browser progress through Settings > Save data and import the JSON file in the desktop app. Existing desktop alpha saves use the same application origin and user-data directory. Export a backup before installing. Desktop settings live in a separate local preferences file and are not in shared study saves. No automatic browser/mobile sync, Steam SDK, account or backend yet. Core app works offline; Japanese speech depends on installed voices. Final character artwork, signing and manual physical Windows/audio testing remain outstanding.
