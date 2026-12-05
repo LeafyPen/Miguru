@@ -46,6 +46,12 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).tap();
    await page.locator('#themeChoices button[data-palette="miguru.example:moon-garden"]').tap();await page.locator('#settingsClose').tap();
    await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
+   await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).tap();
+   await page.locator('#modFile').setInputFiles('examples/starlight-friend.json');await page.locator('#modList [data-pack="miguru.starlight"]').waitFor();
+   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();
+   await page.locator('#profilePersonality').selectOption('miguru.starlight:dreamer');await page.locator('#profileDialogue').selectOption('miguru.starlight:stargazer');
+   await page.locator('#profilePreviewEvent').selectOption('encourage');await page.locator('#personalityPreview').tap();assert.match(await page.locator('#personalitySample').textContent(),/ひとつずつでいいよ/);
+   await page.locator('#profileSave').tap();await page.reload();await page.locator('#profileOpen').tap();assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileClose').tap();
    await ctx.setOffline(false);
    assert.deepEqual(errors,[]);await ctx.close();console.log('Mobile subpath install manifest, complete cache, offline navigation, study, treasure persistence and touch checks passed');
  }finally{await browser?.close();server.kill();fs.rmSync(dir,{recursive:true,force:true})}
