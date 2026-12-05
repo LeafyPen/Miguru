@@ -1,6 +1,6 @@
-import {activeModEntries} from './workshop-packaging.js?v=0921';
+import {activeModEntries} from './workshop-packaging.js?v=0922';
 // Declarative companion behaviour packs. All phrases are plain text, not instructions or quiz data.
-import {TRAIT_DEFAULTS} from './profile.js?v=0921';
+import {TRAIT_DEFAULTS} from './profile.js?v=0922';
 export const DIALOGUE_EVENTS=Object.freeze(['pet','chatter','arrival','correct','encourage']);
 const behaviorKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(value,k));
 function behaviorText(value,max){
