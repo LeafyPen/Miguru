@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.6 — Classic/custom quiz formats and vocabulary
+- Classic mixes written character match, replayable Japanese listening, and English/romaji-to-Japanese match; Custom selects one or more formats. Japanese voice required for listening; fallback to available visual formats if no voice or zero volume.
+- Classic short words unlock per alphabet after the first five rows reach 50%; vocabulary uses only eligible kana at 50% or higher. Target 20% words, normally one per five questions. Custom allows 0–11 prerequisite rows, enable/disable, and 0–100% target vocabulary. A 100% vocabulary setting makes shorter word-only quizzes if necessary and falls back to kana when no word review is available.
+- Independent vocabulary review records, same minute-based mastery, up to three unfamiliar words at once. Notebook vocabulary list with pronunciation, mastery and gloss; save/restore validated. No kana mastery inflation from word practice.
+- 319 simulated checks passed across three scenarios (83 added). Live browser and actual audio verification pending.
 ## 0.6.5 — Flashcard-speed mastery
 - Eleven mastery levels (0–100% in ten-point steps), 30-second to 20-minute advancement intervals, 61.5-minute theoretical minimum, 60-minute maintenance. Wrong answers lose ten points and retry in 30 seconds; early correct answers do not advance.
 - Rolling unfamiliar kana pool (default five, configurable 1–20), new slots open at 50%; no daily introduction limit. Due reviews prioritise last wrong answers, reserve a new slot when available, mastered kana appear only when due.
