@@ -148,10 +148,14 @@ async function runDesktopSmoke(win){
  await run("miguruDesktop.resetPosition()");await waitViewport();const recovered=win.getBounds();assert.ok(recovered.x>=area.x&&recovered.y>=area.y&&recovered.x+recovered.width<=area.x+area.width&&recovered.y+recovered.height<=area.y+area.height);
  await win.loadURL(wc.getURL());await ready();await waitMode('icon');await iconFit();
  // Seed a committed invitation in the isolated smoke save, then exercise the real startup invitation lifecycle.
- win.show();await run("(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));s.rewards.pending={id:'smoke-pending',deadline:Date.now()+600000};localStorage.setItem('miguru-v1',JSON.stringify(s))})()");
+ win.show();wc.setBackgroundThrottling(false);
+ // Seed before module initialization so a visibility-change save from the departing renderer cannot overwrite the fixture.
+ wc.debugger.attach('1.3');
+ const seed=await wc.debugger.sendCommand('Page.addScriptToEvaluateOnNewDocument',{source:"(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));s.rewards.pending={id:'smoke-pending',deadline:Date.now()+600000};localStorage.setItem('miguru-v1',JSON.stringify(s))})()"});
  await win.loadURL(wc.getURL());await ready();await waitMode('icon');
+ await wc.debugger.sendCommand('Page.removeScriptToEvaluateOnNewDocument',{identifier:seed.identifier});wc.debugger.detach();
  for(let i=0;i<60;i++){if((await run("miguruDesktop.getState()")).quizAlert)break;await new Promise(r=>setTimeout(r,100))}
- assert.equal((await run("miguruDesktop.getState()")).quizAlert,true);
+ assert.equal((await run("miguruDesktop.getState()")).quizAlert,true,await run("JSON.stringify({hidden:document.hidden,save:JSON.parse(localStorage.getItem('miguru-v1')).rewards.pending,focus:JSON.parse(localStorage.getItem('miguru-v1')).focus.active,quiet:JSON.parse(localStorage.getItem('miguru-v1')).quiet,invite:document.querySelector('#quizCard').className})"));
  if(process.platform==='win32')assert.equal((await run("miguruDesktop.getState()")).overlayApplied,true,'Windows accepted native overlay call');
  assert.equal(await run("document.querySelector('#tinyQuizDot').hidden"),false);
  assert.match(await run("document.querySelector('#pet').getAttribute('aria-label')"),/quiz invitation pending/);
