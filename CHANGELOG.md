@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.30 — Adaptive study focus (Phase 9I)
+- Reversible home study focus with kana-first new-player navigation, JLPT-oriented views and all activities.
+- Temporary notebook Show all tabs and persistent home Show all activities. Existing saves default to all; validated preference in backups.
+- Navigation only: no quiz eligibility, mastery, rewards or entitlement changes. N4–N1 still future curriculum goals.
 ## 0.9.29 — Weekly learning recap (Phase 9H)
 - Rolling seven-day completed standard quiz summary in Stats, recorded answers, accuracy and comparison when history supports it.
 - Unknown and estimated history explicitly marked; optional activities not tracked by date. No new save schema, rewards or pressure.
