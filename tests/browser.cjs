@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.26/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.27/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -27,6 +27,15 @@ const assert=require('node:assert/strict');
  
    const dailyProgress=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,friendship:s.friendship,statistics:s.statistics,milestones:s.milestones}});
    const beforeDaily=await dailyProgress();
+   await page.locator('#practiceOpen').click();await page.locator('#conversationSelect').selectOption('cafe');await page.locator('#conversationStart').click();
+   assert.match(await page.locator('#conversationCount').textContent(),/Ordering at a café/);assert.equal(await page.locator('#conversationHintText').isVisible(),false);
+   await page.locator('#conversationHint').click();assert.ok(await page.locator('#conversationMeaning').textContent());assert.equal(await page.locator('#conversationHintText').isVisible(),true);
+   await page.locator('#conversationChoices button[data-response="response-1"]').click();assert.match(await page.locator('#conversationResult').textContent(),/different/);
+   await page.locator('#conversationRetry').click();await page.locator('#conversationChoices button[data-response="response-0"]').click();assert.match(await page.locator('#conversationResult').textContent(),/Good response/);await page.locator('#conversationNext').click();
+   for(let i=0;i<2;i++){await page.locator('#conversationChoices button[data-response="response-0"]').click();await page.locator('#conversationNext').click()}
+   assert.match(await page.locator('#conversationSummary').textContent(),/2 \/ 3 correct on the first attempt/);await fit('conversation practice');
+   await page.locator('#conversationBack').click();await page.locator('#conversationSelect').selectOption('directions');await page.locator('#conversationStart').click();assert.equal(await page.locator('#conversationHintText').isVisible(),false);await page.locator('#practiceClose').click();assert.deepEqual(await dailyProgress(),beforeDaily);
+ 
    await page.locator('#dailyWordOpen').click();
    const dailyWritten=await page.locator('#dailyWordWritten').textContent(),dailyDate=await page.locator('#dailyWordDate').textContent();
    assert.ok(dailyWritten);assert.match(dailyDate,/^\d{4}-\d{2}-\d{2}$/);
