@@ -1,4 +1,4 @@
-import {lines,greeting,chatter,petLines,returnLines,pick,period} from './dialogue.js?v=04';import {buildQuiz,grade,options,matches,kana,migrateLearning,MASTERY_MAX,LEARNING_SCHEMA,eligibleKana} from './learning.js?v=066';import {mountNotebook} from './notebook.js?v=066';import {shortWords,QUIZ_TYPES,normalizeStudyPreferences,eligibleWords,wordOptions,chooseFormat,studyQuestions,gradeWord} from './words.js?v=066';import {DAILY_CAP,POINTS_PER_CORRECT,STRIKE_LIMIT,GRACE_MINUTES,CHEST_PRICE,ITEMS,normalizeRewards,rollover,award,strike,buy,dueCommitment,markHandled,prepareRewards,grantTestCredit} from './rewards.js?v=063';const $=id=>document.getElementById(id);const key='miguru-v1';const defaults={quizPreset:'classic',quizTypes:['character','sound','english'],progressionPreset:'classic',shortWordsEnabled:true,wordRows:5,wordShare:20,wordLearning:{},testChatter:false,ownerName:'',ownerPronunciation:'',autoDismiss:true,bubbleSeconds:3,showJapanese:true,rate:.95,pitch:1.2,poolMode:'auto',activeKana:[],quiet:false,greetingsEnabled:true,welcomeEnabled:true,idleMinutes:15,showRomaji:true,showEnglish:true,fullness:80,happiness:70,affection:0,last:Date.now(),auto:true,volume:.6,learning:{},introDay:'',introCount:0,difficulty:'adaptive',quizLength:5,learningPoolSize:5,inviteInterval:120,pronounce:true,interval:60,voice:''};let state={...defaults};try{state={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}if(!Array.isArray(state.activeKana))state.activeKana=[];if(!state.voiceV05){state.rate=.95;state.pitch=1.2;state.voiceV05=true}state.rewards=prepareRewards(state.rewards);migrateLearning(state);normalizeStudyPreferences(state);const clamp=x=>Math.max(0,Math.min(100,x));function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('notice').textContent='Saving unavailable in this browser.'}}function tick(){const now=Date.now();state.fullness=clamp(state.fullness-Math.max(0,now-state.last)/3600000*4);state.last=now;rollover(state.rewards);render();renderRewards();save()}function render(){for(const k of ['fullness','happiness','affection']){$(k).value=state[k];$(k+'Value').textContent=Math.round(state[k])+'%'}}let current=state.greetingsEnabled?greeting():lines.together,unlocked=false;let hideTimer=0,speechGeneration=0;let session=null;const synth=window.speechSynthesis;function voices(){return synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')):[]}function loadVoices(){const select=$('voice');select.replaceChildren(new Option('Automatic Japanese voice',''));for(const v of voices())select.add(new Option(v.name,v.voiceURI));select.value=state.voice;if(select.selectedIndex<0)select.selectedIndex=0}function speak(text=current[0],force=false,onStart=null,onEnd=null,queue=false){
+import {lines,greeting,chatter,petLines,returnLines,pick,period} from './dialogue.js?v=04';import {buildQuiz,grade,options,matches,kana,migrateLearning,MASTERY_MAX,LEARNING_SCHEMA,eligibleKana} from './learning.js?v=066';import {mountNotebook} from './notebook.js?v=066';import {shortWords,QUIZ_TYPES,normalizeStudyPreferences,eligibleWords,wordOptions,chooseFormat,studyQuestions,gradeWord} from './words.js?v=066';import {DAILY_CAP,POINTS_PER_CORRECT,STRIKE_LIMIT,GRACE_MINUTES,CHEST_PRICE,ITEMS,normalizeRewards,rollover,award,strike,buy,dueCommitment,markHandled,prepareRewards,grantTestCredit,purchaseReward,finishReveal} from './rewards.js?v=068';const $=id=>document.getElementById(id);const key='miguru-v1';const defaults={quizPreset:'classic',quizTypes:['character','sound','english'],progressionPreset:'classic',shortWordsEnabled:true,wordRows:5,wordShare:20,wordLearning:{},testChatter:false,ownerName:'',ownerPronunciation:'',autoDismiss:true,bubbleSeconds:3,showJapanese:true,rate:.95,pitch:1.2,poolMode:'auto',activeKana:[],quiet:false,greetingsEnabled:true,welcomeEnabled:true,idleMinutes:15,showRomaji:true,showEnglish:true,fullness:80,happiness:70,affection:0,last:Date.now(),auto:true,volume:.6,learning:{},introDay:'',introCount:0,difficulty:'adaptive',quizLength:5,learningPoolSize:5,inviteInterval:120,pronounce:true,interval:60,voice:''};let state={...defaults};try{state={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}if(!Array.isArray(state.activeKana))state.activeKana=[];if(!state.voiceV05){state.rate=.95;state.pitch=1.2;state.voiceV05=true}state.rewards=prepareRewards(state.rewards);migrateLearning(state);normalizeStudyPreferences(state);const clamp=x=>Math.max(0,Math.min(100,x));function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{$('notice').textContent='Saving unavailable in this browser.'}}function tick(){const now=Date.now();state.fullness=clamp(state.fullness-Math.max(0,now-state.last)/3600000*4);state.last=now;rollover(state.rewards);render();renderRewards();save()}function render(){for(const k of ['fullness','happiness','affection']){$(k).value=state[k];$(k+'Value').textContent=Math.round(state[k])+'%'}}let current=state.greetingsEnabled?greeting():lines.together,unlocked=false;let hideTimer=0,speechGeneration=0;let session=null;const synth=window.speechSynthesis;function voices(){return synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')):[]}function loadVoices(){const select=$('voice');select.replaceChildren(new Option('Automatic Japanese voice',''));for(const v of voices())select.add(new Option(v.name,v.voiceURI));select.value=state.voice;if(select.selectedIndex<0)select.selectedIndex=0}function speak(text=current[0],force=false,onStart=null,onEnd=null,queue=false){
  if(typeof text!=='string')text=current[0];
  if(state.quiet&&!force||!synth||!voices().length||state.volume===0){onStart?.();onEnd?.();if(!state.quiet&&state.volume>0&&(!synth||!voices().length))$('notice').textContent='No Japanese voice found. Install a Japanese speech voice in Windows or try another browser.';return}
  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=voices().find(v=>v.voiceURI===state.voice)||voices()[0];u.volume=state.volume;const isKana=kana.some(k=>k.char===text);u.rate=isKana?1:state.rate;u.pitch=isKana?1:state.pitch;
@@ -79,7 +79,7 @@ updateQuiet();applyTranslations();updateVoiceReadouts();
 function updateVoiceReadouts(){$('rateRead').textContent=Number(state.rate).toFixed(2)+'×';$('pitchRead').textContent=Number(state.pitch).toFixed(2)}
 
 function renderRewards(){
- const r=state.rewards;rollover(r);$('pointBalance').textContent=r.balance+' points';$('dailyPoints').textContent=r.earned+' / '+DAILY_CAP+' earned today';$('dailyProgress').value=r.earned;$('strikeDots').textContent='●'.repeat(r.strikes)+'○'.repeat(STRIKE_LIMIT-r.strikes);$('strikeDots').setAttribute('aria-label',r.strikes+' of '+STRIKE_LIMIT+' tallies');$('strikeCycles').textContent=r.cycles+' completed tally cycles';const item=ITEMS.find(i=>i.id===r.equipped);$('equippedItem').hidden=!item;$('equippedItem').textContent=item?.icon||'';renderAchievements();if($('shopDialog').open&&!$('shopPanel')?.hidden)renderShop();
+ const r=state.rewards;rollover(r);$('pointBalance').textContent=r.balance+' points';$('dailyPoints').textContent=r.earned+' / '+DAILY_CAP+' earned today';$('dailyProgress').value=r.earned;$('strikeDots').textContent='●'.repeat(r.strikes)+'○'.repeat(STRIKE_LIMIT-r.strikes);$('strikeDots').setAttribute('aria-label',r.strikes+' of '+STRIKE_LIMIT+' tallies');$('strikeCycles').textContent=r.cycles+' completed tally cycles';const item=ITEMS.find(i=>i.id===r.equipped);$('equippedItem').hidden=!item;$('equippedItem').textContent=item?.icon||'';renderAchievements();if($('shopDialog').open&&(!$('shopPanel').hidden||!$('collectionPanel').hidden))renderShop();
 }
 function recordStrike(reason){const result=strike(state.rewards,reason);if(result?.reset)$('notice').textContent='Five tallies reached. Counter reset — no consequence yet.';renderRewards();save()}
 function checkCommitments(){
@@ -92,14 +92,51 @@ function checkCommitments(){
 function renderCommitments(){const list=$('commitTimes');list.replaceChildren();for(const time of state.rewards.times){const b=document.createElement('button');b.type='button';b.textContent=time+' ×';b.title='Remove '+time;b.onclick=()=>{state.rewards.times=state.rewards.times.filter(t=>t!==time);if(state.rewards.pending?.id.endsWith(' '+time)){state.rewards.pending=null;if(session?.commitment){session.commitment=null; $('quizInstruction').textContent='Would you like to study?'}}save();renderCommitments()};list.append(b)}if(!state.rewards.times.length)list.textContent='No daily commitments selected.'}
 $('addCommit').onclick=()=>{const t=$('commitTime').value;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))return;state.rewards.times=[...new Set([...state.rewards.times,t])].sort().slice(0,24);save();renderCommitments()};
 for(const [id,k] of [['strikeWrong','wrong'],['strikeAbandon','abandon'],['strikeMissed','missed']]){$(id).checked=state.rewards[k];$(id).onchange=()=>{state.rewards[k]=$(id).checked;save()}}
-function renderShop(){const r=state.rewards;$('shopBalance').textContent=r.balance+' available points';const list=$('shopItems'),owned=$('ownedItems');list.replaceChildren();owned.replaceChildren();
- function row(parent,item,label,action,disabled){const el=document.createElement('div');el.className='shop-item';const icon=document.createElement('span');icon.textContent=item.icon;const name=document.createElement('strong');name.textContent=item.name;const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=action;el.append(icon,name,b);parent.append(el)}
- function purchase(id){const result=buy(r,id);$('shopNotice').textContent=result.error||'Unlocked '+result.item.name+'!';save();renderRewards()}
- for(const item of ITEMS)row(list,item,r.owned.includes(item.id)?'Owned':item.price+' pts',()=>purchase(item.id),r.owned.includes(item.id)||r.balance<item.price);
- row(list,{name:'Mystery chest · random unowned item',icon:'🎁'},CHEST_PRICE+' pts',()=>purchase('chest'),r.balance<CHEST_PRICE||r.owned.length===ITEMS.length);
- for(const item of ITEMS.filter(i=>r.owned.includes(i.id)))row(owned,item,r.equipped===item.id?'Remove':'Equip',()=>{r.equipped=r.equipped===item.id?'':item.id;save();renderRewards()},false);if(!r.owned.length)owned.textContent='Your collection is empty.';
+function renderShop(){
+ const r=state.rewards;const list=$('shopItems'),owned=$('ownedItems');
+ $('shopBalance').textContent=r.balance+' pts';
+ $('collectionCount').textContent=r.owned.length+' / '+ITEMS.length+' collected';
+ $('collectionProgress').max=ITEMS.length;$('collectionProgress').value=r.owned.length;
+ const equipped=ITEMS.find(i=>i.id===r.equipped);
+ $('collectionEquippedIcon').textContent=equipped?.icon||'';
+ $('collectionEquippedName').textContent=equipped?equipped.name+' · equipped':'No accessory equipped';
+ const signature=JSON.stringify([r.balance,r.owned,r.equipped,r.pendingReveal]);
+ if(list.dataset.signature===signature)return;list.dataset.signature=signature;
+ list.replaceChildren();owned.replaceChildren();
+ function tile(parent,item,label,action,disabled,classes=''){
+   const tile=document.createElement('div');tile.className='treasure-tile '+classes;
+   const icon=document.createElement('span');icon.className='treasure-icon';icon.textContent=item.icon;
+   const name=document.createElement('strong');name.textContent=item.name;
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.onclick=action;
+   tile.append(icon,name,b);parent.append(tile);return tile;
+ }
+ for(const item of ITEMS){
+   const has=r.owned.includes(item.id);
+   tile(list,item,has?'Collected':item.price+' pts',()=>purchaseShopItem(item.id),has||r.balance<item.price||!!r.pendingReveal,has?'collected':'');
+ }
+ const complete=r.owned.length===ITEMS.length;
+ const chest=tile(list,{name:'Mystery chest',icon:'🎁'},complete?'Collection complete':CHEST_PRICE+' pts',()=>purchaseShopItem('chest'),complete||r.balance<CHEST_PRICE||!!r.pendingReveal,'chest-tile');
+ const note=document.createElement('small');note.className='chest-note';note.textContent=complete?'All treasures collected!':'One random unowned item · no duplicates';chest.append(note);
+ for(const item of ITEMS){
+   const has=r.owned.includes(item.id),on=r.equipped===item.id;
+   tile(owned,item,!has?'Locked':on?'Remove':'Equip',()=>{
+     if(!r.owned.includes(item.id)||r.pendingReveal)return;
+     r.equipped=r.equipped===item.id?'':item.id;save();renderRewards();
+   },!has||!!r.pendingReveal,(!has?'locked':on?'equipped':'collected'));
+ }
 }
-$('shopOpen').onclick=()=>{$('shopDialog').showModal();shopView(false)};$('shopClose').onclick=()=>$('shopDialog').close();
+function purchaseShopItem(id){
+ if(state.rewards.pendingReveal)return;
+ const result=purchaseReward(state.rewards,id);
+ if(result.error){$('shopNotice').textContent=result.error;return}
+ // Commit the purchase and pending reveal together before animation starts.
+ save();$('shopNotice').textContent='';renderRewards();showShopReveal(id==='chest');
+}
+function openShop(){
+ if(!$('shopDialog').open)$('shopDialog').showModal();
+ if(state.rewards.pendingReveal)showShopReveal(false);else shopView(false);
+}
+$('shopOpen').onclick=openShop;$('shopClose').onclick=()=>{$('shopDialog').close();};
 if(state.rewards.active){state.rewards.active=false;recordStrike('abandon')}
 renderCommitments();renderRewards();checkCommitments();
 
@@ -135,15 +172,13 @@ function celebrateDaily(){
  toast.hidden=false;
  setTimeout(()=>{toast.hidden=true},3500);
 }
-function shopView(achievements){
- const panel=$('shopPanel');
- if(panel){
-   panel.hidden=achievements;
-   $('achievementPanel').hidden=!achievements;
-   $('shopTab').setAttribute('aria-pressed',String(!achievements));
-   $('achievementTab').setAttribute('aria-pressed',String(achievements));
- }
- if(achievements)renderAchievements();else renderShop();
+function shopView(view=false){
+ if(state.rewards.pendingReveal&&view!=='reveal'){showShopReveal(false);return}
+ const name=view===true?'achievement':view==='collection'?'collection':view==='reveal'?'reveal':'shop';
+ for(const [panel,type] of [['shopPanel','shop'],['collectionPanel','collection'],['achievementPanel','achievement'],['revealPanel','reveal']])$(panel).hidden=name!==type;
+ $('shopTabs').hidden=name==='reveal';
+ for(const [tab,type] of [['shopTab','shop'],['collectionTab','collection'],['achievementTab','achievement']])$(tab).setAttribute('aria-pressed',String(name===type));
+ if(name==='achievement')renderAchievements();else if(name!=='reveal')renderShop();
 }
 function initDevelopmentFeatures(){
  if($('dailyAchievement'))$('dailyAchievement').onclick=()=>{$('shopDialog').showModal();shopView(true)};
@@ -245,3 +280,36 @@ function showCompletion(){
  $('quizFeedback').textContent=session.food>0?'+'+Math.round(session.food*10)/10+' fullness for Miguru':'Miguru is full and happy!';
  $('endPractice').hidden=true;
 }
+
+/* A reveal can be resumed after closing or reloading; it never rolls a second item. */
+let revealTimer=0,revealGeneration=0;
+function showShopReveal(animate){
+ const p=state.rewards.pendingReveal,item=ITEMS.find(i=>i.id===p?.id);
+ if(!item){state.rewards.pendingReveal=null;save();shopView(false);return}
+ clearTimeout(revealTimer);const generation=++revealGeneration;
+ shopView('reveal');
+ const chest=p.source==='chest',motion=animate&&chest&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ $('revealStage').classList.remove('opening','revealed');
+ $('revealChest').hidden=!chest;$('revealItemIcon').hidden=true;$('revealDetails').hidden=true;$('revealSkip').hidden=!motion;
+ $('revealHeading').textContent=chest?'A little treasure...':'New item discovered!';
+ $('revealName').textContent=item.name;$('revealItemIcon').textContent=item.icon;
+ $('revealStatus').textContent=motion?'Opening mystery chest':'';
+ if(motion){$('revealStage').classList.add('opening');revealTimer=setTimeout(()=>{if(generation===revealGeneration)revealShopItem()},850)}
+ else revealShopItem();
+}
+function revealShopItem(){
+ const p=state.rewards.pendingReveal,item=ITEMS.find(i=>i.id===p?.id);if(!item)return;
+ clearTimeout(revealTimer);++revealGeneration;
+ $('revealStage').classList.remove('opening');$('revealStage').classList.add('revealed');
+ $('revealItemIcon').hidden=false;$('revealDetails').hidden=false;$('revealSkip').hidden=true;
+ $('revealHeading').textContent='New item discovered!';$('revealStatus').textContent=item.name+' added to your collection.';
+}
+function dismissShopReveal(equip){
+ if(!state.rewards.pendingReveal)return;
+ clearTimeout(revealTimer);++revealGeneration;finishReveal(state.rewards,equip);save();
+ renderRewards();shopView('collection');
+}
+$('collectionTab').onclick=()=>shopView('collection');
+$('revealSkip').onclick=revealShopItem;
+$('revealEquip').onclick=()=>dismissShopReveal(true);
+$('revealContinue').onclick=()=>dismissShopReveal(false);
