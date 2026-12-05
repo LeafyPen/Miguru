@@ -14,10 +14,17 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.25/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.26/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
+   // Default headless browser has no local Japanese speech; no score without audio.
+   await page.locator('#practiceOpen').click();await page.locator('#challengeWords').click();
+   assert.equal(await page.locator('#challengeJapanese').textContent(),'');
+   assert.equal(await page.locator('#challengeChoices button:enabled').count(),0);
+   await page.locator('#challengeReveal').click();assert.match(await page.locator('#challengeFeedback').textContent(),/not scored/);assert.ok(await page.locator('#challengeJapanese').textContent());
+   await page.locator('#challengeBack').click();await page.locator('#challengeSentences').click();assert.equal(await page.locator('#challengeAnswer').isVisible(),false);await fit('listening challenge');await page.locator('#practiceClose').click();
+ 
    const dailyProgress=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,friendship:s.friendship,statistics:s.statistics,milestones:s.milestones}});
    const beforeDaily=await dailyProgress();
    await page.locator('#dailyWordOpen').click();
