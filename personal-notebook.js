@@ -1,6 +1,6 @@
 
 // Personal notebook view controller: all mutations go through the app's transactional save callback.
-import {normalizePersonalWords,addPersonalWord,editPersonalWord,removePersonalWord,personalDue,ratePersonalWord,PERSONAL_WORD_LIMIT} from './personal-words.js?v=0926';
+import {normalizePersonalWords,addPersonalWord,editPersonalWord,removePersonalWord,personalDue,ratePersonalWord,PERSONAL_WORD_LIMIT} from './personal-words.js?v=0927';
 export function mountPersonalWords(get,commit,play,canPlay){
  const el=id=>document.getElementById(id);
  let editId=null,queue=[],reviewIndex=0,reviewCard=null;
