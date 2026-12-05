@@ -76,7 +76,7 @@ Ten original local Web Audio cues with low-amplitude sine envelopes. Separate ef
 
 ### Extended experience roadmap (approved direction; versions after v0.9.6 planned)
 - v0.9.6 implemented: reward sounds, animations and UI polish.
-- v0.9.7: expanded accessory catalogue, treasure economy and equipment slots, preserve existing inventory and avoid duplicates; use placeholder icons until final art.
+- v0.9.7 implemented: expanded accessory catalogue, treasure economy and equipment slots, preserve existing inventory and avoid duplicates; use placeholder icons until final art.
 - v0.9.8: optional writing, listening, word-building and weakness training; keep standard study rules and distinguish guided practice from graded mastery.
 - v0.9.9: browser playtesting, accessibility, layout and bug fixes before desktop release.
 - v1.0: Windows desktop companion (floating mode, always-on-top, drag, system tray, safe local save migration).
@@ -84,3 +84,6 @@ Ten original local Web Audio cues with low-amplitude sine envelopes. Separate ef
 - v1.2: optional personal room and decorations.
 - v1.3: richer friendship interactions, gifts and memories.
 - v1.4: expanded Japanese curriculum, including modified/combined kana and longer vocabulary; later grammar.
+
+## v0.9.7 expanded treasures
+20 accessories with placeholder icons; retain five original IDs/prices. Head, face, neck and charm slots support simultaneous equipment, one per slot. Replacing or removing affects only selected slot; migrate old single equipped ID and validate slot/ownership on import. All appearance previews use per-item/per-form anchors. Shop filters by slot; collection filters by slot/owned, shows equipment dashboard, rarity and collected count. Chest remains 60 points, no duplicates and deliberate opening with saved pending reward. Draw rarity among nonempty tiers with weights 60/30/10 common/uncommon/rare; choose uniformly among remaining items in drawn tier; display renormalized tier odds (rounded to one decimal). Rare item reveal gold glow. No real-money purchase; no changes to daily cap, rewards or care. Original five-item achievement preserved; new achievement for all 20, pending item not counted until acknowledged. 1,150 simulated checks passed. Live rendering, equipment placement and perceived reward balance require playtesting. Next v0.9.8 learning modes.
