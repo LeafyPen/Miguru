@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.8 — Optional practice studio
+- Explore practice modes from the home study card: writing, focused listening, word building and weakness training. Separate ungraded rounds, progress and completion; no points, fullness, friendship, mastery, statistics, streak or tally changes from these activities.
+- Writing pad supports mouse/touch/pen strokes, optional glyph guide, undo, clear, skip and self-comparison. No automated handwriting or stroke-order grading. Listening uses introduced selected kana and available Japanese speech, excludes ambiguous o/wo alternatives; disabled without audio or during quiet mode. Word building uses unlocked included multi-kana words with independently selectable repeated letters. Weakness training prioritises last mistakes, error rate and lower mastery among introduced selected kana.
+- Existing standard quiz, selection and progression rules unchanged; no new artwork or external services. 1,232 simulated checks passed (82 added). Actual drawing/rendering and audio remain unverified.
 ## 0.9.7 — Expanded treasures and equipment
 - Expand from five to 20 accessories using temporary icons; existing items and prices unchanged. Four compatible equipment slots (head, face, neck, charm), one item per slot; existing equipped item migrates automatically. Independent anchors for each form and item, shared inventory and all previews synchronized.
 - Shop/collection slot filters, owned-only collection view, equipped-slot dashboard, rarity labels and rare reveal glow. Mystery chest remains 60 points, explicitly opened, one unique item; initial tier odds common 60%, uncommon 30%, rare 10%, renormalized across remaining nonempty tiers and displayed in shop. No duplicates, no real-money purchases.
