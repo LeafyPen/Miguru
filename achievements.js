@@ -1,6 +1,6 @@
 import {statisticsSnapshot} from './statistics.js?v=097';
 import {ORIGINAL_ITEMS,ITEMS} from './rewards.js?v=097';
-import {friendshipLevel} from './friendship.js?v=070';
+import {friendshipLevel} from './friendship.js?v=0910';
 // Stable IDs for saved achievements. Unlocks are permanent, not recurring rewards.
 export const MILESTONES=[
  {id:'first-quiz',name:'First steps',description:'Complete your first standard quiz',group:'Study',icon:'✦',goal:1,metric:'quizzes'},
