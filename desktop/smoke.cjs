@@ -3,7 +3,7 @@ async function runDesktopSmoke(win){
  const wc=win.webContents;const {screen}=require('electron');const fs=require('node:fs'),path=require('node:path');
  const run=source=>wc.executeJavaScript(source,true);
  async function ready(){
-  for(let i=0;i<60;i++){if(await run("document.querySelectorAll('#appearanceChoices button').length===3"))return;await new Promise(r=>setTimeout(r,100))}
+  for(let i=0;i<60;i++){if(await run("document.querySelectorAll('#appearanceChoices button').length===3&&!!document.body.dataset.desktopMode&&document.querySelectorAll('#themeChoices button').length===9"))return;await new Promise(r=>setTimeout(r,100))}
   throw Error('Renderer startup did not complete');
  }
  await ready();
@@ -26,7 +26,7 @@ async function runDesktopSmoke(win){
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length"),1);
  assert.equal(await run("fetch('miguru://app/desktop/main.cjs').then(r=>r.status)"),404);
  assert.equal(await run("fetch('miguru://app/package.json').then(r=>r.status)"),404);
- assert.equal(await run("fetch('miguru://app/app.js?v=100b2').then(r=>r.status)"),200);
+ assert.equal(await run("fetch('miguru://app/app.js?v=100b3').then(r=>r.status)"),200);
  assert.equal(await run("fetch('miguru://app/desktop/preload.cjs').then(r=>r.status)"),404);
  await run("document.querySelector('#shopClose').click()");
  const fullBounds=win.getBounds();
@@ -35,10 +35,10 @@ async function runDesktopSmoke(win){
  assert.equal(win.isAlwaysOnTop(),true,'Floating defaults pinned');
  assert.equal(win.isResizable(),false);
  assert.equal(await run("getComputedStyle(document.body).backgroundColor"),'rgba(0, 0, 0, 0)');
- assert.equal(await run("getComputedStyle(document.querySelector('#stats')).display"),'none');
+ assert.equal(await run("getComputedStyle(document.querySelector('#stats')).display"),'grid');
  assert.equal(await run("getComputedStyle(document.querySelector('#desktopCompactTools')).display"),'flex');
  const compactBounds=win.getBounds();
- assert.ok(compactBounds.width<=320&&compactBounds.height<=370);
+ assert.ok(compactBounds.width<=360&&compactBounds.height<=420);
  const before=await run("JSON.parse(localStorage.getItem('miguru-v1')).affection");
  await run("document.querySelector('#pet').click()");
  assert.ok(await run("JSON.parse(localStorage.getItem('miguru-v1')).affection")>before);
@@ -70,6 +70,40 @@ async function runDesktopSmoke(win){
  assert.equal(await run("document.querySelector('#focusDialog').open"),true);
  await run("document.querySelector('#focusEnd').click();document.querySelector('#focusClose').click()");
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).focus.active"),null);
+
+ // Profile, personality and theme integration in the same native save.
+ const original=await run("JSON.parse(localStorage.getItem('miguru-v1')).profile");
+ await run("document.querySelector('#profileOpen').click();document.querySelector('#profileName').value='Hoshi';document.querySelector('#profilePersonality').value='core:genki';document.querySelector('#profilePersonality').dispatchEvent(new Event('change'));document.querySelector('#profileSave').click()");
+ assert.equal(await run("document.querySelector('#desktopName').textContent"),'Hoshi');
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).profile.id"),original.id);
+ await run("document.querySelector('#settings').click();document.querySelector('[data-palette=\"core:night-sky\"]').click();document.querySelector('[data-style=\"cozy\"]').click();document.querySelector('#settingsClose').click()");
+ assert.equal(await run("document.documentElement.dataset.theme"),'core:night-sky');
+ assert.equal(await run("document.documentElement.dataset.uiStyle"),'cozy');
+ await run("document.querySelector('#focusOpen').click();document.querySelector('#focusQuiet').click();document.querySelector('#focusClose').click()");
+ async function choose(id,mode){await run("document.querySelector('#desktopModeMenu').click();document.querySelector('#"+id+"').click()");await waitMode(mode)}
+ async function fit(mode){
+  const result=await run("(()=>{const a=document.querySelector('#desktopCompactTools').getBoundingClientRect();return {width:document.documentElement.scrollWidth,viewport:innerWidth,bottom:a.bottom,height:innerHeight}})()");
+  assert.ok(result.width<=result.viewport+1,mode+' horizontal overflow '+JSON.stringify(result));assert.ok(result.bottom<=result.height+1,mode+' controls clipped '+JSON.stringify(result));
+ }
+ for(const [id,mode,w,h] of [['desktopTiny','tiny',180,250],['desktopPortrait','compact',360,420],['desktopHorizontal','horizontal',420,250]]){
+  await choose(id,mode);assert.equal(win.isAlwaysOnTop(),true);assert.equal(win.isResizable(),false);
+  const bounds=win.getBounds();assert.ok(bounds.width<=w&&bounds.height<=h);
+  assert.equal(await run("document.querySelector('#focusMiniTime').textContent"),'∞');
+  assert.equal(await run("document.querySelector('#desktopName').textContent"),'Hoshi');
+  await fit(mode);
+ }
+ await run("miguruDesktop.setTransparent(false)");assert.notEqual(await run("getComputedStyle(document.body).backgroundColor"),'rgba(0, 0, 0, 0)');
+ await run("miguruDesktop.setTransparent(true)");assert.equal(await run("getComputedStyle(document.body).backgroundColor"),'rgba(0, 0, 0, 0)');
+ await run("miguruDesktop.setScale(125)");assert.ok(win.getBounds().width<=525);await fit('scaled horizontal');
+ await run("miguruDesktop.setScale(100)");
+ await win.loadURL(wc.getURL());await ready();await waitMode('horizontal');
+ assert.equal(await run("document.documentElement.dataset.theme"),'core:night-sky');
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).profile.name"),'Hoshi');
+ assert.equal(await run("document.querySelector('#focusMiniTime').textContent"),'∞');
+ await run("document.querySelector('#desktopExpand').click()");await waitMode('full');
+ assert.equal(await run("document.querySelector('#desktopSidebar').hidden"),false);
+ await run("document.querySelector('#focusOpen').click();document.querySelector('#focusEnd').click();document.querySelector('#focusClose').click()");
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length"),1);
  const native=await run("miguruDesktop.getState()");
  assert.equal(native.startupAvailable,false,'Smoke profile cannot change Windows startup');
  if(native.trayAvailable){await run("miguruDesktop.setCloseToTray(true)");assert.equal((await run("miguruDesktop.getState()")).closeToTray,true);win.show();win.close();assert.equal(win.isDestroyed(),false);assert.equal(win.isVisible(),false);win.show();await run("miguruDesktop.setCloseToTray(false)")}
