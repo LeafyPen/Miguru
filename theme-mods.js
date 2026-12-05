@@ -1,8 +1,9 @@
-// Theme-only data packs. No code, archives, paths, URLs or remote assets are accepted.
+// Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
 import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0915';
 import {validateThemeTokens} from './themes.js?v=0915';
+import {validateCosmeticPayload} from './cosmetic-assets.js?v=0916';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
-export const MOD_LIMITS=Object.freeze({fileBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
+export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
 const modKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
 const modSize=s=>new TextEncoder().encode(s).length;
 const modName=s=>typeof s==='string'&&s.trim().length>0&&Array.from(s).length<=60&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s);
@@ -18,24 +19,41 @@ export function validateThemePack(raw){
  return {manifest:{apiVersion:m.apiVersion,id:m.id,version:m.version,content:m.content.map(({kind,id})=>({kind,id}))},name:raw.name.trim(),themes};
 }
 export function parseThemePack(raw){
- if(typeof raw!=='string'||modSize(raw)>MOD_LIMITS.fileBytes)throw Error('Theme pack exceeds 64 KiB');
+ if(typeof raw!=='string'||modSize(raw)>MOD_LIMITS.themeBytes)throw Error('Theme pack exceeds 64 KiB');
  return validateThemePack(JSON.parse(raw));
+}
+export function validateModPack(raw){
+ if(modKeys(raw,['manifest','name','themes']))return validateThemePack(raw);
+ if(!modKeys(raw,['manifest','name','forms','accessories'])||!modName(raw.name))throw Error('Invalid cosmetic pack');
+ const m=validatePackManifest(raw.manifest);
+ if(!Array.isArray(raw.forms)||!Array.isArray(raw.accessories)||raw.forms.length>2||raw.accessories.length>4||raw.forms.length+raw.accessories.length!==m.content.length||m.content.some(d=>!['form','accessory'].includes(d.kind)))throw Error('Only up to 2 forms and 4 accessories are supported');
+ const validate=(list,kind)=>{const seen=new Set();return list.map(item=>{if(!item||!m.content.some(d=>d.kind===kind&&d.id===item.id)||seen.has(item.id))throw Error('Undeclared or duplicate cosmetic ID');seen.add(item.id);return validateCosmeticPayload(item,kind)})};
+ const result={manifest:{apiVersion:m.apiVersion,id:m.id,version:m.version,content:m.content.map(({kind,id})=>({kind,id}))},name:raw.name.trim(),forms:validate(raw.forms,'form'),accessories:validate(raw.accessories,'accessory')};
+ if(modSize(JSON.stringify(result))>MOD_LIMITS.fileBytes)throw Error('Cosmetic pack exceeds 512 KiB');
+ return result;
+}
+export function parseModPack(raw){
+ if(typeof raw!=='string'||modSize(raw)>MOD_LIMITS.fileBytes)throw Error('Mod pack exceeds 512 KiB');
+ const obj=JSON.parse(raw);
+ if(modKeys(obj,['manifest','name','themes']))return parseThemePack(raw);
+ return validateModPack(obj);
 }
 export function emptyModLibrary(){return {version:1,safeMode:false,packs:[]}}
 export function validateModLibrary(raw){
  if(!modKeys(raw,['version','safeMode','packs'])||raw.version!==1||typeof raw.safeMode!=='boolean'||!Array.isArray(raw.packs)||raw.packs.length>MOD_LIMITS.packs)throw Error('Invalid or unsupported mod library');
- const packs=raw.packs.map(entry=>{if(!modKeys(entry,['enabled','pack'])||typeof entry.enabled!=='boolean')throw Error('Invalid library entry');return {enabled:entry.enabled,pack:validateThemePack(entry.pack)}});
+ const packs=raw.packs.map(entry=>{if(!modKeys(entry,['enabled','pack'])||typeof entry.enabled!=='boolean')throw Error('Invalid library entry');return {enabled:entry.enabled,pack:validateModPack(entry.pack)}});
  createContentRegistry(packs.map(x=>x.pack.manifest));
  const result={version:1,safeMode:raw.safeMode,packs};
  if(modSize(JSON.stringify(result))>MOD_LIMITS.storageBytes)throw Error('Mod library storage limit reached');
  return result;
 }
-export function installThemePack(library,raw,{replace=false}={}){
- const pack=validateThemePack(raw),found=library.packs.find(x=>x.pack.manifest.id===pack.manifest.id);
+export function installModPack(library,raw,{replace=false}={}){
+ const pack=validateModPack(raw),found=library.packs.find(x=>x.pack.manifest.id===pack.manifest.id);
  if(found&&!replace)throw Error('Pack already installed; confirm replacement');
  const packs=found?library.packs.map(x=>x===found?{enabled:x.enabled,pack}:x):[...library.packs,{enabled:true,pack}];
  return validateModLibrary({...library,packs});
 }
+export function installThemePack(library,raw,options){return installModPack(library,validateThemePack(raw),options)}
 export function changeModLibrary(library,action,id,value){
  if(action==='safe'&&typeof value==='boolean')return validateModLibrary({...library,safeMode:value});
  if(!library.packs.some(x=>x.pack.manifest.id===id))throw Error('Unknown installed pack');
@@ -45,7 +63,7 @@ export function changeModLibrary(library,action,id,value){
 }
 export function enabledModThemes(library){
  if(library.safeMode)return [];
- return library.packs.filter(x=>x.enabled).flatMap(x=>x.pack.themes.map(t=>({...t,id:x.pack.manifest.id+':'+t.id,packName:x.pack.name})));
+ return library.packs.filter(x=>x.enabled).flatMap(x=>(x.pack.themes||[]).map(t=>({...t,id:x.pack.manifest.id+':'+t.id,packName:x.pack.name})));
 }
 export function createModStore(storage){
  return {
