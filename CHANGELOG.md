@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.26 — Listening challenges (Phase 9E)
+- Optional six-word and six-sentence listening rounds with normal/slow local Japanese speech, meaning choices, reveal/skip and session results.
+- Replaceable audio boundary, callback cancellation and completion gating. Unscored offline text fallback when device speech is unavailable. No changes to quiz rewards or saved mastery.
+- Voice quality and language review remain outstanding; no new premium or cloud speech service.
 ## 0.9.25 — Introductory grammar (Phase 9D)
 - Six grammar lessons in the notebook, with examples, readings, translations and 18 exercises including sentence tiles.
 - Progressive practice unlocks and independent validated save progress. No change to standard quiz rewards or mastery.
