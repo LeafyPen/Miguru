@@ -16,7 +16,7 @@ export function validateMediaPayload(raw,kind){
    seen.add(c.phrase);return {phrase:c.phrase,pcm:c.pcm};
   })};
  }
- const obj=raw[field];const allowed=kind==='sound'?MEDIA_CUES:['happy','gentle'];
+ const obj=raw[field];const allowed=kind==='sound'?MEDIA_CUES:['happy','sad','gentle'];
  if(!obj||typeof obj!=='object'||Array.isArray(obj)||!Object.keys(obj).length||Object.keys(obj).some(k=>!allowed.includes(k)))throw Error('Unknown media event');
  const entries=Object.entries(obj).map(([k,v])=>{
   if(kind==='sound'){
