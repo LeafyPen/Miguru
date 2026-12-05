@@ -50,6 +50,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#endPractice').tap();
    await page.locator('#shopOpen').tap();await page.locator('#shopItems [data-item=chest] button').tap();
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal.opened),false);
+   await page.waitForTimeout(1800);assert.equal(await page.locator('#revealDetails').isVisible(),false);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal.opened),false);
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    await page.locator('#shopOpen').tap();await page.locator('#chestOpen').tap();await page.locator('#revealContinue').tap();await page.locator('#shopClose').tap();
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
