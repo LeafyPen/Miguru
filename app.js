@@ -329,7 +329,7 @@ $('revealContinue').onclick=()=>dismissShopReveal(false);
 /* V0.7 — a quiet, permanent relationship milestone, not another care need. */
 function gainFriendship(source,amount){
  const result=earnFriendship(state.friendship,source,amount);
- if(result.gain){renderFriendship();checkMilestones()}
+ if(result.gain){renderFriendship();if(source!=='study')checkMilestones()}
  if(result.after>result.before){
    const toast=$('friendToast');clearTimeout(friendToastTimer);toast.textContent='♡ Friendship Lv. '+result.after+' — '+FRIEND_LEVELS[result.after-1].name;toast.hidden=false;
    friendToastTimer=setTimeout(()=>{toast.hidden=true},4500);
