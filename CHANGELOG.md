@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.5 — Interchangeable companion appearances
+- Settings > Appearance offers three free forms: classic slime, little cat, chibi girl. Keep original slime SVG and add simple temporary cat/chibi SVGs. Saved selection applies instantly to home, friendship, collection and appearance preview.
+- All forms share the same Miguru identity, voice, care, learning, friendship, stats, achievements and inventory. Per-form/per-accessory percentage anchors follow the artwork and movement. Invalid/old appearance values default to slime. Backup import preserves valid choice.
+- 952 simulated checks passed (66 added). Artwork is placeholder only; actual browser rendering and accessory placement need live review. Windows packaging not yet implemented.
 ## 0.9.4 — Permanent achievements
 - 19 permanent milestones across Study, Japanese, Streaks, Friendship and Collection, including first quiz, perfect quiz, 10/50 quizzes, mastery, vocabulary, 3/7/10/30-day streaks, friendship levels and collection goals. Earned badges never revoke during ordinary play.
 - Expanded Achievements tab with daily completion kept separate, collectible medal tiles, unlock dates, group headings, progress bars and all/unlocked/in-progress filters. Direct access from Stats and the daily circle. Gentle 4.5-second unlock toast; simultaneous study unlocks grouped. Collection milestone shown after acknowledging reward, without spoiling a sealed chest.
