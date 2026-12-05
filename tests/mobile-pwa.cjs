@@ -41,6 +41,11 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#themeChoices button[data-palette="core:peach"]').tap();await page.locator('#styleChoices button[data-style="cozy"]').tap();await page.locator('#settingsClose').tap();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('html').getAttribute('data-theme'),'core:peach');assert.equal(await page.locator('html').getAttribute('data-ui-style'),'cozy');
+   await page.locator('#settings').tap();await page.getByText('Mods & Workshop',{exact:true}).tap();
+   await page.locator('#modFile').setInputFiles('examples/moon-garden.json');await page.locator('#modList .mod-entry').waitFor();
+   if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).tap();
+   await page.locator('#themeChoices button[data-palette="miguru.example:moon-garden"]').tap();await page.locator('#settingsClose').tap();
+   await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
    await ctx.setOffline(false);
    assert.deepEqual(errors,[]);await ctx.close();console.log('Mobile subpath install manifest, complete cache, offline navigation, study, treasure persistence and touch checks passed');
  }finally{await browser?.close();server.kill();fs.rmSync(dir,{recursive:true,force:true})}
