@@ -16,3 +16,6 @@ Separate reward points from pet care and mastery. Fixed global build rules: 10 p
 
 ## v0.6.3 refinement (after rollback of v0.6.2)
 Daily achievement is earned on completing one standard quiz, independent of points/correctness, resets at local midnight. Small circle beneath care bars, green tick and transient completion message; shop has separate Achievements tab, points balance only in shop. Japanese care labels: 満腹度, 幸福度, 親愛度. All tally rules off by default and migrated once for existing saves; optional rule switches retained. Explicit temporary development link ?test=1 credits 1,000 points once per recorded save, enables 10-second chatter without changing normal interval; turn off in Settings. Development tests must precede promotion to main. Run node tests/smoke.cjs for repeatable simulated startup and interaction checks; real-browser verification still needed. Keep test-only features out of production.
+
+## v0.6.4 notebook selection
+Dedicated selection editor: green checked included characters, neutral excluded characters, row toggle (mixed row selects all), select/clear current alphabet, draft across Hiragana/Katakana tabs, explicit Save and Cancel, no empty custom pool. Closing discards unsaved edits. Normal browsing retains audio and progress. Automatic curriculum available. Preserve training pace and learning history.
