@@ -125,6 +125,8 @@ const assert=require('node:assert/strict');
     await page.locator('#profilePreviewEvent').selectOption('chatter');await page.locator('#personalityPreview').click();
     const preview=await page.locator('#personalitySample').textContent();assert.ok(pack.dialogues[0].events.chatter.some(l=>l.join(' · ')===preview));
     await page.locator('#profileSave').click();await page.locator('#profileDialog').waitFor({state:'hidden'});
+    await page.evaluate(()=>{const savedRandom=Math.random;try{Math.random=()=>0;document.querySelector('#pet').click()}finally{Math.random=savedRandom}});
+    const reaction=await page.locator('#petReactions .pet-reaction').last().textContent();assert.ok(pack.dialogues[0].events.pet.some(l=>reaction.includes(l[0])),'Live petting reaction uses installed dialogue');
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
     await page.locator('#profileOpen').click();assert.equal(await page.locator('#profilePersonality').inputValue(),'miguru.starlight:dreamer');assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileClose').click();
     await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();
