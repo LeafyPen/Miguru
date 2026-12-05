@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.11 — Customisation foundation (Phase 1)
+- Add versioned portable companion identity, age basis/birthday, name, inclusive gender/pronouns, personality reference and twelve bounded traits. Existing progress and save envelope preserved; legacy ages estimated only from recorded evidence. No visible profile editor or layout changes yet.
+- Immutable built-in content metadata registry and draft namespaced data-only mod manifest validation; no real mod loading or Steam Workshop integration. Explicit shared/device/mixed classification for future sync, no backend or save split. Preserve existing Windows beta.
+- Regression and Chromium backup migration/offline tests tracked in branch Actions.
 ## 0.9.10 — Focus companion
 - Timed focus, breaks and untimed quiet companionship. Custom durations, countdown, persisted deadline, mini timer and separate completed-work totals.
 - Suppress automatic chatter/greetings and new quiz invitations while active. Existing delivered commitments block starting focus. Early end has no penalty; completed work earns up to 2 friendship XP, 6/day. No mastery, points or study-streak rewards. Care decay unchanged.
