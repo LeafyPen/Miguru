@@ -1,10 +1,11 @@
 // Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
-import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0919';
+import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0920';
 import {validateThemeTokens} from './themes.js?v=0915';
-import {validateCosmeticPayload} from './cosmetic-assets.js?v=0916';
-import {validateBehaviorPayload} from './behavior-mods.js?v=0919';
-import {validateMediaPayload} from './media-mods.js?v=0919';
-import {validateStudyRoomPayload} from './study-room-mods.js?v=0919';
+import {validateCosmeticPayload} from './cosmetic-assets.js?v=0920';
+import {validateBehaviorPayload} from './behavior-mods.js?v=0920';
+import {validateMediaPayload} from './media-mods.js?v=0920';
+import {validateStudyRoomPayload} from './study-room-mods.js?v=0920';
+import {validateWorkshopMetadata,defaultWorkshopMetadata,activeModEntries} from './workshop-packaging.js?v=0920';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
 export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,behaviorBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
 const modKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
@@ -26,6 +27,12 @@ export function parseThemePack(raw){
  return validateThemePack(JSON.parse(raw));
 }
 export function validateModPack(raw){
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw)&&Object.hasOwn(raw,'workshop')){
+  const {workshop,...payload}=raw,pack=validateModPack(payload);
+  if(modSize(JSON.stringify(payload))>(pack.themes||pack.personalities?MOD_LIMITS.themeBytes:MOD_LIMITS.fileBytes))throw Error('Mod payload exceeds its size limit');
+  const result={...pack,workshop:validateWorkshopMetadata(workshop,pack.manifest.id)};
+  if(modSize(JSON.stringify(result))>MOD_LIMITS.fileBytes)throw Error('Pack with metadata exceeds 512 KiB');return result;
+ }
  if(modKeys(raw,['manifest','name','themes']))return validateThemePack(raw);
  if(modKeys(raw,['manifest','name','decks','rooms'])){
   if(!modName(raw.name))throw Error('Invalid study or room pack name');
@@ -66,6 +73,11 @@ export function parseModPack(raw){
  if(modKeys(obj,['manifest','name','personalities','dialogues'])&&modSize(raw)>MOD_LIMITS.behaviorBytes)throw Error('Behavior pack exceeds 64 KiB');
  return validateModPack(obj);
 }
+export function exportModPackage(raw){
+ const pack=validateModPack(raw);
+ const result=JSON.stringify(validateModPack({...pack,workshop:pack.workshop||defaultWorkshopMetadata(pack)}));
+ return result;
+}
 export function emptyModLibrary(){return {version:1,safeMode:false,packs:[]}}
 export function validateModLibrary(raw){
  if(!modKeys(raw,['version','safeMode','packs'])||raw.version!==1||typeof raw.safeMode!=='boolean'||!Array.isArray(raw.packs)||raw.packs.length>MOD_LIMITS.packs)throw Error('Invalid or unsupported mod library');
@@ -91,7 +103,7 @@ export function changeModLibrary(library,action,id,value){
 }
 export function enabledModThemes(library){
  if(library.safeMode)return [];
- return library.packs.filter(x=>x.enabled).flatMap(x=>(x.pack.themes||[]).map(t=>({...t,id:x.pack.manifest.id+':'+t.id,packName:x.pack.name})));
+ return activeModEntries(library).flatMap(x=>(x.pack.themes||[]).map(t=>({...t,id:x.pack.manifest.id+':'+t.id,packName:x.pack.name})));
 }
 export function createModStore(storage){
  return {
