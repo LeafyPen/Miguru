@@ -258,3 +258,5 @@ dialog::backdrop{background:#17233866}.writing-pad span{color:var(--ui-accent,#3
 #dailyWordExampleReading,#dailyWordAudioNote{color:var(--ui-muted);line-height:1.5}
 #dailyWordTranslation{margin:8px 0 12px}
 #dailyWordDialog button{min-height:36px;white-space:normal}
+
+#notebook .notebook-tabs{flex-wrap:wrap}#notebook .notebook-tabs button{min-width:0;flex:1 1 40%;overflow-wrap:anywhere}.personal-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.personal-actions button{flex:1 1 auto;min-height:36px;font-size:12px}#personalNotebook{min-width:0;overflow-wrap:anywhere}#personalNotebook input{width:100%;min-width:0;max-width:100%}.personal-word-row{border:1px solid var(--ui-border);background:var(--ui-panel);border-radius:calc(12px * var(--ui-radius-scale,1));padding:12px;margin:8px 0;display:grid;gap:5px;min-width:0}.personal-word-row p{margin:0}.personal-word-row small{color:var(--ui-muted)}#personalPrompt{font-size:32px}#personalForm label{display:grid;gap:4px;margin:10px 0}#dailyWordSave{margin-top:8px}#dailyWordSaveStatus{display:block}
