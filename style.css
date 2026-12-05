@@ -185,3 +185,25 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 dialog{max-height:90dvh;max-width:calc(100vw - 16px);overscroll-behavior:contain}dialog fieldset{min-width:0}dialog header{flex-wrap:wrap}dialog h2{overflow-wrap:anywhere}
 @media(max-width:360px){#homeLayout{padding:8px}.home-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.home-nav button{font-size:10px;padding:6px 2px}.quiz-card #quiz button{padding:8px 5px}.quiz-card #quizPrompt{font-size:36px}dialog{padding:13px}.quiz-key-help{display:none}}
 @media(pointer:coarse){.quiz-key-help{display:none}}
+
+/* Desktop beta: one frameless window; drag handle never intercepts interactive controls. */
+.desktop-chrome{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:5px;padding:5px 8px;background:#e8f1fa;border-bottom:1px solid #c8d9e9;height:38px;-webkit-app-region:drag;user-select:none}.desktop-drag{flex:1;font-size:12px;font-weight:650;padding-left:5px}.desktop-drag small{font-size:10px;font-weight:400;margin-left:5px}.desktop-chrome button{padding:4px 11px;min-width:30px;border-radius:8px;font-size:15px;line-height:1;-webkit-app-region:no-drag}.desktop-chrome button:last-child:hover{background:#f9dce3}
+body[data-desktop-mode=compact]{background:transparent!important;min-height:0;overflow:hidden}html:has(body[data-desktop-mode=compact]){background:transparent}
+body[data-desktop-mode=compact] .desktop-chrome{background:#edf4fbd9;border:1px solid #cbdceb;border-radius:12px;margin:3px 5px;height:32px;padding:3px 6px;position:relative}
+body[data-desktop-mode=compact] .desktop-drag small{display:none}
+#homeLayout[data-desktop-mode=compact]{display:block;max-width:none;width:100%;padding:3px 7px;min-height:0}
+#homeLayout[data-desktop-mode=compact]>:not(.stage){display:none!important}
+#homeLayout[data-desktop-mode=compact]>.stage{border:0;background:transparent;padding:0;display:grid;grid-template-rows:120px 138px 18px 38px;gap:2px;min-height:0;box-shadow:none}
+#homeLayout[data-desktop-mode=compact] .bubble{width:100%;min-height:80px;max-height:116px;border-radius:20px;padding:19px 22px 9px;gap:3px;overflow-wrap:anywhere}
+#homeLayout[data-desktop-mode=compact] .bubble strong{font-size:17px;line-height:1.25}
+#homeLayout[data-desktop-mode=compact] .bubble span{font-size:10px;line-height:1.25}
+#homeLayout[data-desktop-mode=compact] .bubble #speak,#homeLayout[data-desktop-mode=compact] .bubble #dismiss{top:3px;width:20px;height:20px;font-size:15px}
+#homeLayout[data-desktop-mode=compact] .pet{width:170px;align-self:center}
+#homeLayout[data-desktop-mode=compact] .pet-under{height:18px;min-height:0;background:#edf4fbe6;border-radius:9px;padding:1px 8px;justify-content:center}
+#homeLayout[data-desktop-mode=compact] .pet-under small{font-size:10px}#homeLayout[data-desktop-mode=compact] #friendOpen{display:none}
+.desktop-compact-tools{display:flex;gap:5px;align-items:center;justify-content:center;width:100%}
+.desktop-compact-tools button{border-radius:10px;padding:6px 9px;min-height:29px;font-size:11px;background:#f7fbfff2}
+.desktop-compact-tools #desktopPin[aria-pressed=true]{background:#e1f0e5;color:#4d775a}
+#homeLayout[data-desktop-mode=compact] .pet-expression{top:135px}#homeLayout[data-desktop-mode=compact] .pet-reactions{max-width:100%}
+#homeLayout[data-desktop-mode=compact] .friend-toast,#homeLayout[data-desktop-mode=compact] .milestone-toast{top:110px;max-width:95%}
+@media(prefers-reduced-motion:reduce){.desktop-chrome,.desktop-compact-tools{animation:none}}
