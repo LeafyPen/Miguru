@@ -1,5 +1,5 @@
 // Portable, platform-neutral metadata and dependency resolution. No Steam API or network access.
-export const MOD_APP_VERSION='0.9.23';
+export const MOD_APP_VERSION='0.9.24';
 export const WORKSHOP_FORMAT_VERSION=1;
 const workshopVersion=/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
 const workshopId=/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}$/;
