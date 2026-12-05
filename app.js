@@ -656,7 +656,7 @@ function updateWritingGuide(){
 }
 function drawWriting(){
  const canvas=$('writingCanvas'),ctx=canvas.getContext?.('2d');if(!ctx)return;
- const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#466782';ctx.fillStyle='#466782';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const ink=resolveTheme(state.themePreferences,systemTheme.matches).tokens.text;ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';
  for(const stroke of writingStrokes){
    if(!stroke.length)continue;ctx.beginPath();ctx.moveTo(stroke[0].x*w,stroke[0].y*h);
    for(const p of stroke.slice(1))ctx.lineTo(p.x*w,p.y*h);
