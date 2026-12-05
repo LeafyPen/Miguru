@@ -2,6 +2,7 @@
 import {FORMS} from './appearance.js?v=097';
 import {ITEMS} from './rewards.js?v=097';
 import {MILESTONES} from './achievements.js?v=0910';
+import {PERSONALITIES} from './personality.js?v=0913';
 export const CONTENT_API=1;
 export const CONTENT_KINDS=Object.freeze(['form','accessory','personality','theme','dialogue','voice','sound','learning','room','animation','widget','achievement']);
 const localId=/^[a-z][a-z0-9-]{0,47}$/;
@@ -10,7 +11,7 @@ const versionId=/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
 const exactKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(value,k));
 const descriptor=(namespace,kind,id)=>Object.freeze({namespace,kind,id,ref:namespace+':'+id});
 export function coreContent(){
- return Object.freeze([...FORMS.map(f=>descriptor('core','form',f.id)),...ITEMS.map(i=>descriptor('core','accessory',i.id)),...MILESTONES.map(m=>descriptor('core','achievement',m.id)),descriptor('core','personality','classic')]);
+ return Object.freeze([...FORMS.map(f=>descriptor('core','form',f.id)),...ITEMS.map(i=>descriptor('core','accessory',i.id)),...MILESTONES.map(m=>descriptor('core','achievement',m.id)),...PERSONALITIES.map(p=>descriptor('core','personality',p.id.slice(5)))]);
 }
 // A draft manifest contract. The importer must also validate assets and content payloads before use.
 export function validatePackManifest(raw){
