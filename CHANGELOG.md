@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.4 — Notebook selection editor
+- Dedicated edit mode with toggleable characters, standard kana rows, mixed row states and alphabet-wide select/clear.
+- Draft selections span both alphabets; Save commits, Cancel/Close/Escape discard. Empty custom pools cannot be saved. Automatic curriculum remains available.
+- Normal browsing retains pronunciation and mastery details. Selection never changes training intervals or records.
+- 131 simulated interaction checks passed, including 54 new notebook checks. Live browser verification pending.
 ## 0.6.3 — Rebuilt daily achievements and test mode
 - Rebuilt the requested 0.6.2 features from restored 0.6.1 on an isolated development branch. The exact cause of the earlier live failure was not established.
 - Explicit ?test=1 development link grants 1,000 points once per recorded local save and enables an independent 10-second chatter timer; disable in Settings to restore the previous normal interval. Test credit is separate from daily earnings. Remove before release.
