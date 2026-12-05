@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.13 — Personality engine (Phase 3)
+- Eleven archetype choices including Classic and Custom, twelve editable traits, free preview and explicit profile save/cancel. Stable core IDs and unavailable-mod fallback.
+- Trait-weighted original Japanese dialogue and motion for nonclassic personalities, with supportive study reactions and friendship-aware shy dialogue. Classic, focus, quiet, care, rewards and learning rules retained. No new art or desktop redesign.
+- Regression, real browser and offline verification tracked in Actions; native beta unchanged.
 ## 0.9.12 — Character profile (Phase 2)
 - Profile button beside the companion, with current equipped portrait, age/birthday or estimated minimum age, free name, inclusive gender and independent pronouns including custom labels. Explicit save/cancel; invalid blank custom labels blocked; future schema read-only. Name updates primary heading, care interactions, shop and image descriptions. No gameplay reset, currency cost or change to appearance.
 - Read-only twelve-trait preview; personality editing and behaviour are Phase 3. Existing layout retained pending approval of desktop redesign. Browser/offline tests tracked in Actions; native Windows beta unchanged.
