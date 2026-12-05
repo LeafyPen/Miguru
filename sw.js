@@ -1,0 +1,19 @@
+// Keep this list and cache revision in step with every web release.
+// A complete cache is installed atomically. Waiting updates activate only after old clients close.
+const ROOT=new URL(self.registration.scope);
+const PREFIX='miguru-shell:'+ROOT.pathname+':';
+const CACHE=PREFIX+'mobile-1';
+const SHELL=['index.html','style.css?v=099','app.js?v=099','dialogue.js?v=092','learning.js?v=066','notebook.js?v=091','words.js?v=091','rewards.js?v=097','rewards.js?v=068','friendship.js?v=070','behavior.js?v=080','statistics.js?v=097','achievements.js?v=097','appearance.js?v=097','effects.js?v=096','practice.js?v=098','storage.js?v=099','pwa.js?v=1','manifest.webmanifest','assets/miguru.svg','assets/cat.svg','assets/chibi.svg','assets/app-icon.svg'];
+const urls=SHELL.map(file=>new URL(file,ROOT).href);
+const known=new Set(urls),index=new URL('index.html',ROOT).href;
+self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);try{await cache.addAll(urls.map(url=>new Request(url,{cache:'reload'})))}catch(error){await caches.delete(CACHE);throw error}})())});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim()})())});
+self.addEventListener('fetch',event=>{
+ const req=event.request;if(req.method!=='GET')return;
+ const u=new URL(req.url);if(u.origin!==ROOT.origin)return;
+ if(req.mode==='navigate'&&(u.pathname===ROOT.pathname||u.pathname===new URL('index.html',ROOT).pathname)){
+   event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(index))||fetch(req)})());return;
+ }
+ if(!known.has(u.href))return;
+ event.respondWith((async()=>{const cache=await caches.open(CACHE);return (await cache.match(req))||fetch(req)})());
+});
