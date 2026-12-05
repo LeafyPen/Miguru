@@ -1,4 +1,4 @@
-import {listeningRound,listeningScore} from './listening.js?v=0928';
+import {listeningRound,listeningScore} from './listening.js?v=0929';
 export function mountListeningChallenge(audio,showModes){
  const el=id=>document.getElementById(id);let round=null,generation=0,heard=false,answered=false,playing=false;
  const status=text=>{el('challengeStatus').textContent=text};
