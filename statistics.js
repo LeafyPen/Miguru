@@ -1,6 +1,6 @@
 import {kana,MASTERY_MAX} from './learning.js?v=066';
 import {shortWords} from './words.js?v=091';
-import {localDay,ITEMS} from './rewards.js?v=091';
+import {localDay,ITEMS} from './rewards.js?v=097';
 // Calendar-day arithmetic uses civil dates, independent of daylight-saving changes.
 const dayNumber=key=>{
  if(typeof key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(key))return NaN;
@@ -46,5 +46,5 @@ export function statisticsSnapshot(s,now=Date.now()){
  const right=records.reduce((n,r)=>statsAdd(n,statsCount(r.right)),0),wrong=records.reduce((n,r)=>statsAdd(n,statsCount(r.wrong)),0);
  const masteryGroup=(items,records)=>({total:items.length,introduced:items.filter(k=>records[k.char]&&(records[k.char].introduced||records[k.char].right||records[k.char].wrong)).length,mastered:items.filter(k=>records[k.char]?.level===MASTERY_MAX).length});
  const recent=Array.from({length:14},(_,i)=>{const date=new Date(now);date.setDate(date.getDate()-13+i);const key=localDay(date);return {key,quizzes:stats.days[key]?.quizzes||0,estimated:stats.days[key]?.estimated===true}});
- return {...streak,quizzes:sum('quizzes'),perfect:sum('perfect'),right,wrong,accuracy:right+wrong?Math.round(100*right/(right+wrong)):null,estimated:days.some(d=>d.estimated),recent,hiragana:masteryGroup(kana.filter(k=>k.script===0),s.learning),katakana:masteryGroup(kana.filter(k=>k.script===1),s.learning),words:masteryGroup(shortWords,s.wordLearning),collected:s.rewards.owned.length,collectionTotal:ITEMS.length};
+ return {...streak,quizzes:sum('quizzes'),perfect:sum('perfect'),right,wrong,accuracy:right+wrong?Math.round(100*right/(right+wrong)):null,estimated:days.some(d=>d.estimated),recent,hiragana:masteryGroup(kana.filter(k=>k.script===0),s.learning),katakana:masteryGroup(kana.filter(k=>k.script===1),s.learning),words:masteryGroup(shortWords,s.wordLearning),collected:s.rewards.owned.filter(id=>id!==s.rewards.pendingReveal?.id).length,collectionTotal:ITEMS.length};
 }
