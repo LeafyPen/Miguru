@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.25 — Introductory grammar (Phase 9D)
+- Six grammar lessons in the notebook, with examples, readings, translations and 18 exercises including sentence tiles.
+- Progressive practice unlocks and independent validated save progress. No change to standard quiz rewards or mastery.
+- Responsive and offline learning; introductory content, not an exhaustive or independently reviewed curriculum.
 ## 0.9.24 — Starter kanji (Phase 9C)
 - Add a Kanji notebook tab with 24 characters, four progressive groups, selected readings, radicals and contextual vocabulary.
 - Independent spaced meaning/reading reviews, unlocks and validated backup support. No changes to existing quiz rewards or mastery.
