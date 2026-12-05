@@ -313,3 +313,18 @@ body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>#desktopCompactTool
 body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-reactions,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.study-reward,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.pet-expression,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.milestone-toast,body[data-desktop-mode]:not([data-desktop-mode=full]) .stage>.friend-toast{position:absolute}
 body[data-desktop-mode=tiny][data-desktop-mode] #homeLayout>.stage{grid-template-rows:60px 83px 20px 26px}
 body[data-desktop-mode]:not([data-desktop-mode=full]) #homeLayout>.stage{align-self:start}
+
+/* Icon-only companion: preserve intrinsic 4:3 artwork within an 80 DIP square. */
+#tinyQuizDot{display:none}
+body[data-desktop-mode=icon][data-desktop-mode]{margin:0;padding:0;width:100vw;height:100vh;min-height:0;overflow:hidden;background:transparent!important}
+body[data-desktop-mode=icon][data-desktop-mode] #desktopChrome,body[data-desktop-mode=icon] #desktopModes{display:none!important}
+body[data-desktop-mode=icon][data-desktop-mode] #homeLayout{display:block;width:100%;height:100%;padding:0;margin:0}
+body[data-desktop-mode=icon][data-desktop-mode] #homeLayout>:not(.stage){display:none!important}
+body[data-desktop-mode=icon][data-desktop-mode] #homeLayout>.stage{display:grid;width:100%;height:100%;min-height:0;grid-template:1fr/1fr;grid-template-areas:"pet";padding:0;gap:0;place-items:center;background:transparent;border:0}
+body[data-desktop-mode=icon][data-desktop-mode] .stage>:not(#pet){display:none!important}
+body[data-desktop-mode=icon][data-desktop-mode] #pet{position:relative;grid-area:pet;display:block;width:min(76px,100%);height:auto;aspect-ratio:4/3;padding:0;margin:0;max-height:none;animation:none;transform:none;translate:none;scale:none;touch-action:none;user-select:none;-webkit-app-region:no-drag;cursor:pointer;overflow:visible}
+body[data-desktop-mode=icon][data-desktop-mode] #petArt{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+body[data-desktop-mode=icon][data-desktop-mode] #pet .form-accessory{font-size:11px}
+body[data-desktop-mode=icon][data-desktop-mode] #pet .form-accessory[data-slot=face]{font-size:16px}
+body[data-desktop-mode=icon][data-desktop-mode] #tinyQuizDot:not([hidden]){display:block;position:absolute;width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:#e44149;right:3px;top:0;z-index:4;pointer-events:none}
+body[data-desktop-mode=icon] #pet:focus-visible{outline:2px solid var(--ui-accent,#6c9fce);outline-offset:-2px}
