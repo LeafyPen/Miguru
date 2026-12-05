@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Miguru — Japanese companion",
+  "short_name": "Miguru",
+  "description": "A Japanese learning virtual pet",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef5fc",
+  "theme_color": "#e9f3fc",
+  "icons": [
+    {
+      "src": "assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
