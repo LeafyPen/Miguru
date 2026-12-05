@@ -7,7 +7,7 @@ export const FRIEND_LEVELS=[
  {xp:350,name:'Good friends',unlock:'New greetings and affectionate reactions'},
  {xp:700,name:'Best friends',unlock:'Special friendship phrases'}
 ];
-export const FRIEND_RULES={pet:{cap:10,cooldown:30000},talk:{cap:10,cooldown:300000},study:{cap:40,cooldown:0}};
+export const FRIEND_RULES={pet:{cap:10,cooldown:30000},talk:{cap:10,cooldown:300000},study:{cap:40,cooldown:0},focus:{cap:6,cooldown:0}};
 const number=(x,max=700)=>Number.isFinite(x)?Math.max(0,Math.min(max,Math.floor(x))):0;
 export function friendshipLevel(f){return FRIEND_LEVELS.reduce((lv,t,i)=>f.xp>=t.xp?i+1:lv,1)}
 export function normalizeFriendship(raw,state={},now=Date.now()){
@@ -15,10 +15,10 @@ export function normalizeFriendship(raw,state={},now=Date.now()){
  // A modest one-time acknowledgement of existing care and study.
  const answers=Object.values(state.learning||{}).concat(Object.values(state.wordLearning||{})).reduce((sum,r)=>sum+number(r?.right,100)+number(r?.wrong,100),0);
  const seed=Math.min(50,Math.floor(number(state.affection,100)/4)+Math.floor(answers/4));
- const f={xp:valid?number(raw.xp):seed,day:valid&&typeof raw.day==='string'?raw.day:localDay(new Date(now)),pet:valid?number(raw.pet,10):0,talk:valid?number(raw.talk,10):0,study:valid?number(raw.study,40):0,lastPet:valid&&Number.isFinite(raw.lastPet)?Math.max(0,Math.min(now,raw.lastPet)):null,lastTalk:valid&&Number.isFinite(raw.lastTalk)?Math.max(0,Math.min(now,raw.lastTalk)):null};
+ const f={xp:valid?number(raw.xp):seed,day:valid&&typeof raw.day==='string'?raw.day:localDay(new Date(now)),pet:valid?number(raw.pet,10):0,talk:valid?number(raw.talk,10):0,study:valid?number(raw.study,40):0,focus:valid?number(raw.focus,6):0,lastPet:valid&&Number.isFinite(raw.lastPet)?Math.max(0,Math.min(now,raw.lastPet)):null,lastTalk:valid&&Number.isFinite(raw.lastTalk)?Math.max(0,Math.min(now,raw.lastTalk)):null};
  resetFriendDay(f,now);return f;
 }
-export function resetFriendDay(f,now=Date.now()){const day=localDay(new Date(now));if(f.day!==day){f.day=day;f.pet=f.talk=f.study=0}}
+export function resetFriendDay(f,now=Date.now()){const day=localDay(new Date(now));if(f.day!==day){f.day=day;f.pet=f.talk=f.study=f.focus=0}}
 export function earnFriendship(f,source,amount,now=Date.now()){
  const rule=FRIEND_RULES[source],before=friendshipLevel(f);if(!rule)return {gain:0,before,after:before};
  resetFriendDay(f,now);const last=source==='pet'?'lastPet':source==='talk'?'lastTalk':null;
