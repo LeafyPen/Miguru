@@ -7,7 +7,7 @@ export const THEMES=Object.freeze(paletteRows.map(([id,name,dark,...values])=>Ob
 export const UI_STYLES=Object.freeze([{id:'cute',name:'Cute',radius:1,shadow:1},{id:'minimal',name:'Minimal',radius:.62,shadow:0},{id:'cozy',name:'Cozy',radius:1.22,shadow:1},{id:'retro',name:'Retro',radius:.22,shadow:0}].map(Object.freeze));
 const themeRef=/^(?:core|[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}):[a-z][a-z0-9-]{0,47}$/;
 export function normalizeThemePrefs(raw){return {version:1,palette:typeof raw?.palette==='string'&&(raw.palette==='system'||themeRef.test(raw.palette))?raw.palette:'core:light',style:UI_STYLES.some(s=>s.id===raw?.style)?raw.style:'cute'}}
-export function resolveTheme(prefs,systemDark=false){return THEMES.find(t=>t.id===(prefs.palette==='system'?(systemDark?'core:dark':'core:light'):prefs.palette))||THEMES[0]}
+export function resolveTheme(prefs,systemDark=false,extra=[]){return [...THEMES,...extra].find(t=>t.id===(prefs.palette==='system'?(systemDark?'core:dark':'core:light'):prefs.palette))||THEMES[0]}
 export function contrastRatio(a,b){const lum=h=>{const n=h.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*n[0]+.7152*n[1]+.0722*n[2]};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 export function validateThemeTokens(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==THEME_TOKENS.length||!THEME_TOKENS.every(k=>Object.prototype.hasOwnProperty.call(raw,k)&&typeof raw[k]==='string'&&(k==='shadow'?/^#[0-9a-f]{8}$/i:/^#[0-9a-f]{6}$/i).test(raw[k])))throw Error('Invalid theme tokens');
@@ -15,4 +15,4 @@ export function validateThemeTokens(raw){
  for(const key of ['success','danger','warm','pink','purple'])if(contrastRatio(raw[key+'-text'],raw[key+'-soft'])<4.5)throw Error('Insufficient status contrast: '+key);
  return Object.freeze({...raw});
 }
-export function applyTheme(root,prefs,systemDark=false){const theme=resolveTheme(prefs,systemDark),style=UI_STYLES.find(s=>s.id===prefs.style)||UI_STYLES[0];for(const key of THEME_TOKENS)root.style.setProperty('--ui-'+key,theme.tokens[key]);root.style.setProperty('--ui-radius-scale',String(style.radius));root.style.setProperty('--ui-shadow-scale',String(style.shadow));root.style.setProperty('color-scheme',theme.dark?'dark':'light');root.dataset.theme=theme.id;root.dataset.uiStyle=style.id;return theme}
+export function applyTheme(root,prefs,systemDark=false,extra=[]){const theme=resolveTheme(prefs,systemDark,extra),style=UI_STYLES.find(s=>s.id===prefs.style)||UI_STYLES[0];for(const key of THEME_TOKENS)root.style.setProperty('--ui-'+key,theme.tokens[key]);root.style.setProperty('--ui-radius-scale',String(style.radius));root.style.setProperty('--ui-shadow-scale',String(style.shadow));root.style.setProperty('color-scheme',theme.dark?'dark':'light');root.dataset.theme=theme.id;root.dataset.uiStyle=style.id;return theme}
