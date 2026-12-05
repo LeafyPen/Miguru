@@ -4,6 +4,7 @@ import {validateThemeTokens} from './themes.js?v=0915';
 import {validateCosmeticPayload} from './cosmetic-assets.js?v=0916';
 import {validateBehaviorPayload} from './behavior-mods.js?v=0918';
 import {validateMediaPayload} from './media-mods.js?v=0918';
+import {validateStudyRoomPayload} from './study-room-mods.js?v=0919';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
 export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,behaviorBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
 const modKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
@@ -26,6 +27,14 @@ export function parseThemePack(raw){
 }
 export function validateModPack(raw){
  if(modKeys(raw,['manifest','name','themes']))return validateThemePack(raw);
+ if(modKeys(raw,['manifest','name','decks','rooms'])){
+  if(!modName(raw.name))throw Error('Invalid study or room pack name');
+  const m=validatePackManifest(raw.manifest),fields={learning:'decks',room:'rooms'};
+  if(Object.values(fields).some(k=>!Array.isArray(raw[k])||raw[k].length>(k==='decks'?4:2))||raw.decks.length+raw.rooms.length!==m.content.length||m.content.some(d=>!Object.hasOwn(fields,d.kind)))throw Error('Use up to four decks and two rooms');
+  const result={manifest:{apiVersion:m.apiVersion,id:m.id,version:m.version,content:m.content.map(({kind,id})=>({kind,id}))},name:raw.name.trim()};
+  for(const [kind,field] of Object.entries(fields)){const seen=new Set();result[field]=raw[field].map(item=>{if(!item||!m.content.some(d=>d.kind===kind&&d.id===item.id)||seen.has(item.id))throw Error('Undeclared or duplicate study/room ID');seen.add(item.id);return validateStudyRoomPayload(item,kind)})}
+  if(modSize(JSON.stringify(result))>MOD_LIMITS.fileBytes)throw Error('Study and room pack exceeds 512 KiB');return result;
+ }
  if(modKeys(raw,['manifest','name','sounds','voices','animations'])){
   if(!modName(raw.name))throw Error('Invalid media pack name');
   const m=validatePackManifest(raw.manifest),fields={sound:'sounds',voice:'voices',animation:'animations'};
