@@ -19,3 +19,6 @@ Daily achievement is earned on completing one standard quiz, independent of poin
 
 ## v0.6.4 notebook selection
 Dedicated selection editor: green checked included characters, neutral excluded characters, row toggle (mixed row selects all), select/clear current alphabet, draft across Hiragana/Katakana tabs, explicit Save and Cancel, no empty custom pool. Closing discards unsaved edits. Normal browsing retains audio and progress. Automatic curriculum available. Preserve training pace and learning history.
+
+## v0.6.5 flashcard learning (supersedes previous day-based rules)
+Mastery levels 0–100% in 10-point increments; delays after achieving levels 10–100%: 30s, 1m, 2m, 3m, 5m, 5m, 10m, 15m, 20m, 60m maintenance. Earliest mastery 61.5 minutes from first correct answer. Incorrect: lose 10 points, retry after 30s. Rolling unfamiliar pool default five (1–20 configurable), each character reaching 50% frees a slot, no daily introduction cap. Due mistakes prioritised, reserve at least one new slot when available, mastered only due for maintenance. Automatic Katakana unlock at all Hiragana >=50%; custom pool unchanged. Adaptive typed recall starts at 40%. Learning schema 2 migrates old percentages without loss and caps remaining deadlines to new intervals; preserve counts/history. Daily reward cap unchanged. Notebook manual practice remains ungraded.
