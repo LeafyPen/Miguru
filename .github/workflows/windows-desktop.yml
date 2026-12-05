@@ -1,0 +1,35 @@
+name: Windows desktop alpha
+on:
+  push:
+    branches: [v1.0-alpha.1-desktop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/smoke.cjs
+      - run: node tests/desktop-policy.cjs
+      - run: npm install --no-audit --no-fund
+      - run: npm run test:desktop
+      - run: npm run build:win
+      - name: Smoke-test portable executable
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\dist\Miguru-win-x64\Miguru.exe" -ArgumentList "--smoke-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Packaged smoke test exit $($p.ExitCode)" }
+      - name: Zip complete portable folder
+        shell: pwsh
+        run: Compress-Archive -Path "dist/Miguru-win-x64" -DestinationPath "dist/Miguru-1.0.0-alpha.1-win-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Miguru-1.0.0-alpha.1-win-x64
+          path: dist/Miguru-1.0.0-alpha.1-win-x64.zip
+          if-no-files-found: error
+          retention-days: 14
