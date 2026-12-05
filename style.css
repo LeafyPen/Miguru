@@ -230,3 +230,5 @@ dialog::backdrop{background:#17233866}.writing-pad span{color:var(--ui-accent,#3
 .form-accessory-layer .mod-accessory{width:var(--mod-size,20%);height:auto;max-width:45%;filter:none}.form-accessory-layer .mod-accessory img{display:block;width:100%;height:auto;aspect-ratio:auto;object-fit:contain}#cosmeticChoices{display:grid;gap:8px}#cosmeticChoices label{display:grid;gap:4px;min-width:0}#cosmeticChoices select{width:100%;min-width:0}#cosmeticStatus{font-size:12px;line-height:1.5;overflow-wrap:anywhere}.appearance-tile strong{overflow-wrap:anywhere}
 
 #dialogueDescription{font-size:12px;line-height:1.5;margin:3px 0;color:var(--ui-muted,#52697f);overflow-wrap:anywhere}#profilePersonality,#profileDialogue,#profilePreviewEvent{max-width:100%;min-width:0}
+
+#soundPack,#voicePack,#animationPack{max-width:100%;min-width:0;width:100%}
