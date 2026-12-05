@@ -1,0 +1,49 @@
+{
+  "manifest": {
+    "apiVersion": 1,
+    "id": "miguru.example",
+    "version": "1.0.0",
+    "content": [
+      {
+        "kind": "theme",
+        "id": "moon-garden"
+      }
+    ]
+  },
+  "name": "Moon Garden",
+  "themes": [
+    {
+      "id": "moon-garden",
+      "name": "Moon Garden",
+      "dark": true,
+      "tokens": {
+        "bg-start": "#13251f",
+        "bg-end": "#233d35",
+        "surface": "#273f37",
+        "panel": "#20372f",
+        "muted-surface": "#324b41",
+        "accent-soft": "#38564a",
+        "text": "#eff8ee",
+        "muted": "#c0d5c9",
+        "border": "#708b7c",
+        "accent": "#b8e2c5",
+        "success-soft": "#294b3a",
+        "success-text": "#b8f0c7",
+        "success-border": "#659a77",
+        "danger-soft": "#59343e",
+        "danger-text": "#ffcad1",
+        "danger-border": "#b47887",
+        "warm-soft": "#51452e",
+        "warm-text": "#ffdf9b",
+        "warm-border": "#ad925e",
+        "pink-soft": "#50374e",
+        "pink-text": "#f6c5e1",
+        "pink-border": "#ad799f",
+        "purple-soft": "#453c60",
+        "purple-text": "#e0d0ff",
+        "purple-border": "#9681bd",
+        "shadow": "#00000040"
+      }
+    }
+  ]
+}
