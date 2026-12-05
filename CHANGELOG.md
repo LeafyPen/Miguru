@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.10 — Focus companion
+- Timed focus, breaks and untimed quiet companionship. Custom durations, countdown, persisted deadline, mini timer and separate completed-work totals.
+- Suppress automatic chatter/greetings and new quiz invitations while active. Existing delivered commitments block starting focus. Early end has no penalty; completed work earns up to 2 friendship XP, 6/day. No mastery, points or study-streak rewards. Care decay unchanged.
+- 1,331 simulated checks plus Chromium viewport, focus reload and mobile offline tests passed. Physical device/audio testing pending. Desktop beta 2 candidate built separately.
 ## 0.9.9 — Quality and platform preparation
 - Standard multiple-choice quizzes support number keys 1–4 and R for available pronunciation replay; focus follows question/answer transitions. Ignore repeated/modifier keys, text-entry fields and modal dialogs. Stale answer handlers cannot affect later questions.
 - Manual notebook practice no longer triggers wrong-answer/abandon tallies or reload-abandon tracking. Flexible quiz layout, visible keyboard focus and narrow-screen dialog sizing.
