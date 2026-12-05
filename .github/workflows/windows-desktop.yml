@@ -1,7 +1,7 @@
 name: Windows desktop beta
 on:
   push:
-    branches: [v1.0-beta.2-focus]
+    branches: [v1.0-beta.3-desktop]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Packaged smoke test exit $($p.ExitCode)" }
       - name: Zip complete portable folder
         shell: pwsh
-        run: Compress-Archive -Path "dist/Miguru-win-x64" -DestinationPath "dist/Miguru-1.0.0-beta.2-win-x64.zip"
+        run: Compress-Archive -Path "dist/Miguru-win-x64" -DestinationPath "dist/Miguru-1.0.0-beta.3-win-x64.zip"
       - name: Build unsigned per-user installer
         shell: pwsh
         run: |
@@ -39,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           $target = Join-Path $env:RUNNER_TEMP "MiguruBetaInstall"
-          $setup = Resolve-Path "dist/Miguru-1.0.0-beta.2-Setup-x64.exe"
+          $setup = Resolve-Path "dist/Miguru-1.0.0-beta.3-Setup-x64.exe"
           $p = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=`"$target`"" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Install failed $($p.ExitCode)" }
           $p = Start-Process -FilePath "$target\Miguru.exe" -ArgumentList "--smoke-test" -Wait -PassThru
@@ -48,9 +48,9 @@ jobs:
           if ($p.ExitCode -ne 0 -or (Test-Path "$target\Miguru.exe")) { throw "Uninstall failed" }
       - uses: actions/upload-artifact@v4
         with:
-          name: Miguru-1.0.0-beta.2-win-x64
+          name: Miguru-1.0.0-beta.3-win-x64
           path: |
-            dist/Miguru-1.0.0-beta.2-win-x64.zip
-            dist/Miguru-1.0.0-beta.2-Setup-x64.exe
+            dist/Miguru-1.0.0-beta.3-win-x64.zip
+            dist/Miguru-1.0.0-beta.3-Setup-x64.exe
           if-no-files-found: error
           retention-days: 14
