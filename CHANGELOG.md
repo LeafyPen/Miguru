@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.24 — Starter kanji (Phase 9C)
+- Add a Kanji notebook tab with 24 characters, four progressive groups, selected readings, radicals and contextual vocabulary.
+- Independent spaced meaning/reading reviews, unlocks and validated backup support. No changes to existing quiz rewards or mastery.
+- Offline support and responsive notebook layout. Starter content only; no claim of JLPT coverage or independently reviewed translations.
 ## 0.9.23 — My words (Phase 9B)
 - Personal vocabulary tab, up to 250 entries, add/edit/remove/search, and save from Word of the Day.
 - Optional independent spaced reviews with Again or Remembered, no effects on graded learning, points or achievements.
