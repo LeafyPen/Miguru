@@ -1,4 +1,4 @@
-import {kana,mastery} from './learning.js?v=05';
+import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=065';
 // Standard kana table, including the gaps in the Y and W rows.
 const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
 export function mountNotebook(state,play,practice,save){
@@ -7,7 +7,7 @@ export function mountNotebook(state,play,practice,save){
  let script=0,selected=null,draft=null,draftMode='auto';
  const list=()=>kana.filter(k=>k.script===script);
  const editing=()=>draft!==null;
- const active=k=>draftMode==='auto'?k.script<=(kana.slice(0,46).every(x=>(state().learning[x.char]?.level||0)>=6)?1:0):draft.has(k.char);
+ const active=k=>draftMode==='auto'?k.script<=automaticScript(state()):draft.has(k.char);
  function toggleGroup(group){
    const all=group.every(k=>draft.has(k.char));
    for(const k of group)if(all)draft.delete(k.char);else draft.add(k.char);
@@ -18,7 +18,7 @@ export function mountNotebook(state,play,practice,save){
    draftMode=state().poolMode==='custom'?'custom':'auto';
    draft=new Set((state().activeKana||[]).filter(ch=>kana.some(k=>k.char===ch)));
    // When switching from automatic, preserve the current curriculum's eligible alphabet.
-   if(draftMode==='auto'&&!draft.size){const unlocked=kana.slice(0,46).every(k=>(state().learning[k.char]?.level||0)>=6);for(const k of kana)if(k.script===0||unlocked)draft.add(k.char)}
+   if(draftMode==='auto'&&!draft.size){const unlocked=automaticScript(state())===1;for(const k of kana)if(k.script===0||unlocked)draft.add(k.char)}
    draftMode='custom';render();
  }
  function cancel(){draft=null;render()}
@@ -40,7 +40,7 @@ export function mountNotebook(state,play,practice,save){
    el('poolSave').disabled=isEdit&&draftMode==='custom'&&!draft.size;
    el('poolCount').textContent=isEdit?(draftMode==='auto'?'Miguru will choose kana automatically.':draft.size+' of 92 selected · '+items.filter(k=>draft.has(k.char)).length+' in this alphabet'):'';
    el('poolWarning').hidden=!(custom&&!draft.size);
-   summary.textContent=isEdit?'Changes are applied only when you save.':items.filter(k=>records[k.char]?.level===6).length+'/46 mastered · '+items.filter(k=>records[k.char]&&records[k.char].level<6).length+' learning · '+items.filter(k=>records[k.char]&&records[k.char].due<=now).length+' due';
+   summary.textContent=isEdit?'Changes are applied only when you save.':items.filter(k=>records[k.char]?.level===MASTERY_MAX).length+'/46 mastered · '+items.filter(k=>records[k.char]&&records[k.char].level<MASTERY_MAX).length+' learning · '+items.filter(k=>records[k.char]&&records[k.char].due<=now).length+' due';
    grid.classList.toggle('editing',isEdit);grid.replaceChildren();
    for(const [label,start,end,positions] of rows){
      const group=items.slice(start,end);const row=document.createElement('div');row.className='kana-row';
@@ -56,7 +56,7 @@ export function mountNotebook(state,play,practice,save){
      for(let col=0;col<5;col++){
        const i=positions.indexOf(col);
        if(i<0){const empty=document.createElement('span');empty.className='kana-gap';empty.setAttribute('aria-hidden','true');row.append(empty);continue}
-       const k=group[i],r=records[k.char],b=document.createElement('button');b.type='button';b.className='kana '+(!r?'new':r.level===6?'mastered':'learning');b.textContent=k.char;b.dataset.kana=k.char;
+       const k=group[i],r=records[k.char],b=document.createElement('button');b.type='button';b.className='kana '+(!r?'new':r.level===MASTERY_MAX?'mastered':'learning');b.textContent=k.char;b.dataset.kana=k.char;
        const sub=document.createElement('small');sub.textContent=isEdit?k.sound:k.sound+' · '+(r?mastery[r.level]+'%':'—');b.append(sub);
        if(isEdit){
          const on=active(k);b.classList.toggle('included',on);b.classList.toggle('excluded',!on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',k.char+' '+k.sound+(on?' included':' excluded'));b.disabled=!custom;
