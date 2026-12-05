@@ -142,6 +142,23 @@ const assert=require('node:assert/strict');
     for(const [key,value] of Object.entries(before.traits))await page.locator('#profileTraits input[data-trait="'+key+'"]').fill(String(value));
     await page.locator('#profileSave').click();await fit('behavior mod profile');
    }
+   if(width===390){
+    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();
+    await page.locator('#modFile').setInputFiles('examples/soft-sparkle.json');await page.locator('#modList [data-pack="miguru.sparkle"]').waitFor();
+    await page.locator('#settingsClose').click();
+    await page.locator('#profileOpen').click();await page.locator('#soundPack').selectOption('miguru.sparkle:soft-chimes');await page.locator('#animationPack').selectOption('miguru.sparkle:soft-bounce');await page.locator('#profileSave').click();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const motion=await page.evaluate(()=>{const pet=document.getElementById('pet'),original=pet.animate;let captured;try{pet.animate=(frames,opts)=>{captured={frames,opts};return original.call(pet,frames,opts)};pet.click();return captured}finally{pet.animate=original}});
+    assert.equal(motion.opts.duration,460);assert.equal(motion.frames[1].scale,'1.12 0.92');
+    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+    await page.locator('#profileOpen').click();assert.equal(await page.locator('#soundPack').inputValue(),'miguru.sparkle:soft-chimes');assert.equal(await page.locator('#animationPack').inputValue(),'miguru.sparkle:soft-bounce');await page.locator('#profileClose').click();
+    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Mods & Workshop',{exact:true}).click();
+    await page.locator('#modList [data-pack="miguru.sparkle"] .mod-toggle').click();await page.locator('#settingsClose').click();
+    await page.locator('#profileOpen').click();assert.equal(await page.locator('#animationPack option:checked').textContent(),'Unavailable (preserved)');await page.locator('#profileClose').click();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const suppressed=await page.evaluate(()=>{const pet=document.getElementById('pet'),original=pet.animate;let calls=0;try{pet.animate=()=>{calls++;return {cancel(){}}};pet.click();return calls}finally{pet.animate=original}});
+    assert.equal(suppressed,0);await page.emulateMedia({reducedMotion:'no-preference'});
+   }
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
    assert.equal(saved.profile.id,originalProfile.id);assert.equal(saved.profile.createdDay,originalProfile.createdDay);assert.equal(saved.profile.customGender,'Star spirit');assert.equal(saved.profile.personality,'core:custom');assert.equal(saved.profile.traits.stubbornness,91);
    assert.match(saved.profile.id,/^[a-f0-9]{32}$/);assert.equal(saved.profile.ageBasis,'recorded');
