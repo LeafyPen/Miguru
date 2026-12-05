@@ -1,4 +1,9 @@
 # Changelog
+## 0.9.7 — Expanded treasures and equipment
+- Expand from five to 20 accessories using temporary icons; existing items and prices unchanged. Four compatible equipment slots (head, face, neck, charm), one item per slot; existing equipped item migrates automatically. Independent anchors for each form and item, shared inventory and all previews synchronized.
+- Shop/collection slot filters, owned-only collection view, equipped-slot dashboard, rarity labels and rare reveal glow. Mystery chest remains 60 points, explicitly opened, one unique item; initial tier odds common 60%, uncommon 30%, rare 10%, renormalized across remaining nonempty tiers and displayed in shop. No duplicates, no real-money purchases.
+- Original five-item achievement preserved, separate full 20-item achievement added. Unacknowledged pending rewards excluded from visible collection statistics and unlocks. Daily points cap and care/study/friendship rules unchanged.
+- 1,150 simulated checks passed (120 added); real browser layout and accessory placement remain unverified.
 ## 0.9.6 — Reward sounds and interaction polish
 - Ten original synthesized Web Audio cues for petting, correct answers, encouragement, mastery gains, full mastery, discoveries, completion, achievements, chest anticipation and item reveal. Default effect volume 35%, separate from voice, mute toggle and preview under Voice settings. Respect quiet mode, hidden document and audio availability; no startup autoplay or external audio files. Priority and rate limiting avoid sound pile-up.
 - Deliberate sealed chest interaction retained; sound builds during 1.5-second opening, reveal chord, glow, lid motion, extra sparkles and reward details entrance. Skip replaces buildup with reveal; closing cancels sound; resumed rewards do not replay. Reduced-motion users bypass chest anticipation and motion effects.
