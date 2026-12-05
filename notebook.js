@@ -1,7 +1,93 @@
-import {kana,mastery} from './learning.js';
+import {kana,mastery} from './learning.js?v=05';
+// Standard kana table, including the gaps in the Y and W rows.
+const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
 export function mountNotebook(state,play,practice,save){
- const dialog=document.getElementById('notebook'),grid=document.getElementById('kanaGrid'),detail=document.getElementById('kanaDetail'),summary=document.getElementById('kanaSummary');let script=0,selected=null;
- function render(){document.getElementById('poolMode').value=state().poolMode;const list=kana.filter(k=>k.script===script);const records=state().learning;const now=Date.now();summary.textContent=list.filter(k=>records[k.char]?.level===6).length+'/46 mastered · '+list.filter(k=>records[k.char]&&records[k.char].level<6).length+' learning · '+list.filter(k=>records[k.char]&&records[k.char].due<=now).length+' due';grid.replaceChildren();for(const k of list){const r=records[k.char];const b=document.createElement('button');b.className='kana '+(!r?'new':r.level===6?'mastered':'learning');b.textContent=k.char;const sub=document.createElement('small');sub.textContent=k.sound+' · '+(r?mastery[r.level]+'%':'—');b.append(sub);if(state().poolMode==='custom'){b.classList.toggle('excluded',!state().activeKana.includes(k.char));sub.textContent+=' · '+(state().activeKana.includes(k.char)?'On':'Off')}b.onclick=()=>{selected=k;play(k.char);showDetail()};grid.append(b)}showDetail()}
- function showDetail(){detail.replaceChildren();if(!selected){detail.textContent='Select a character to see its progress.';return}const k=selected,r=state().learning[k.char];const h=document.createElement('h3');h.textContent=k.char+' · '+k.sound;detail.append(h);const p=document.createElement('p');p.textContent=r?'Mastery '+mastery[r.level]+'% · '+r.right+' correct · '+r.wrong+' incorrect · Next review: '+(r.due<=Date.now()?'Due now':new Date(r.due).toLocaleString()):'Not introduced yet';detail.append(p);const history=document.createElement('p');history.textContent=r?.history?.length?'Recent answers: '+r.history.slice(-8).map(x=>(x.ok?'Correct':'Incorrect')+' ('+new Date(x.at).toLocaleDateString()+')').join(' · '):'No recorded answer history yet.';detail.append(history);const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.checked=state().activeKana.includes(k.char);check.disabled=state().poolMode!=='custom';check.onchange=()=>{const set=new Set(state().activeKana);if(check.checked)set.add(k.char);else set.delete(k.char);state().activeKana=[...set];save();render()};label.append(check,' Include in random quizzes (custom pool)');detail.append(label);for(const [label,fn] of [['Listen',()=>play(k.char)],['Practise',()=>{if(practice(k))dialog.close()}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;detail.append(b)}}
- document.getElementById('poolMode').onchange=e=>{state().poolMode=e.target.value;save();render()};for(const [id,on] of [['poolAll',true],['poolNone',false]])document.getElementById(id).onclick=()=>{state().poolMode='custom';const set=new Set(state().activeKana);for(const k of kana.filter(k=>k.script===script)){if(on)set.add(k.char);else set.delete(k.char)}state().activeKana=[...set];save();render()};document.getElementById('openNotebook').onclick=()=>{render();dialog.showModal()};document.getElementById('hiraTab').onclick=()=>{script=0;selected=null;render()};document.getElementById('kataTab').onclick=()=>{script=1;selected=null;render()};document.getElementById('closeNotebook').onclick=()=>dialog.close();
+ const el=id=>document.getElementById(id);
+ const dialog=el('notebook'),grid=el('kanaGrid'),detail=el('kanaDetail'),summary=el('kanaSummary');
+ let script=0,selected=null,draft=null,draftMode='auto';
+ const list=()=>kana.filter(k=>k.script===script);
+ const editing=()=>draft!==null;
+ const active=k=>draftMode==='auto'?k.script<=(kana.slice(0,46).every(x=>(state().learning[x.char]?.level||0)>=6)?1:0):draft.has(k.char);
+ function toggleGroup(group){
+   const all=group.every(k=>draft.has(k.char));
+   for(const k of group)if(all)draft.delete(k.char);else draft.add(k.char);
+   render();
+ }
+ function setMode(mode){draftMode=mode;render()}
+ function begin(){
+   draftMode=state().poolMode==='custom'?'custom':'auto';
+   draft=new Set((state().activeKana||[]).filter(ch=>kana.some(k=>k.char===ch)));
+   // When switching from automatic, preserve the current curriculum's eligible alphabet.
+   if(draftMode==='auto'&&!draft.size){const unlocked=kana.slice(0,46).every(k=>(state().learning[k.char]?.level||0)>=6);for(const k of kana)if(k.script===0||unlocked)draft.add(k.char)}
+   draftMode='custom';render();
+ }
+ function cancel(){draft=null;render()}
+ function commit(){
+   if(!editing()||(draftMode==='custom'&&!draft.size))return;
+   state().poolMode=draftMode;state().activeKana=kana.filter(k=>draft.has(k.char)).map(k=>k.char);
+   draft=null;save();render();
+ }
+ function close(){draft=null;dialog.close()}
+ function render(){
+   const isEdit=editing(),items=list(),records=state().learning,now=Date.now();
+   el('poolEdit').hidden=isEdit;el('poolEditor').hidden=!isEdit;el('poolActions').hidden=!isEdit;
+   el('kanaLegend').hidden=isEdit;detail.hidden=isEdit;
+   el('hiraTab').setAttribute('aria-pressed',String(script===0));el('kataTab').setAttribute('aria-pressed',String(script===1));
+   el('poolStatus').textContent=isEdit?'Editing quiz selection':state().poolMode==='custom'?(state().activeKana||[]).length+' kana selected for quizzes':'Automatic curriculum';
+   el('poolMode').value=isEdit?draftMode:state().poolMode;
+   const custom=isEdit&&draftMode==='custom';
+   el('poolAll').disabled=!custom;el('poolNone').disabled=!custom;
+   el('poolSave').disabled=isEdit&&draftMode==='custom'&&!draft.size;
+   el('poolCount').textContent=isEdit?(draftMode==='auto'?'Miguru will choose kana automatically.':draft.size+' of 92 selected · '+items.filter(k=>draft.has(k.char)).length+' in this alphabet'):'';
+   el('poolWarning').hidden=!(custom&&!draft.size);
+   summary.textContent=isEdit?'Changes are applied only when you save.':items.filter(k=>records[k.char]?.level===6).length+'/46 mastered · '+items.filter(k=>records[k.char]&&records[k.char].level<6).length+' learning · '+items.filter(k=>records[k.char]&&records[k.char].due<=now).length+' due';
+   grid.classList.toggle('editing',isEdit);grid.replaceChildren();
+   for(const [label,start,end,positions] of rows){
+     const group=items.slice(start,end);const row=document.createElement('div');row.className='kana-row';
+     const labelText=label==='N (ん)'?(script===0?'ん':'ン'):label;
+     const rowLabel=document.createElement(isEdit?'button':'span');rowLabel.className='kana-row-label';rowLabel.textContent=labelText;
+     if(isEdit){
+       rowLabel.type='button';rowLabel.disabled=!custom;
+       const count=group.filter(active).length;rowLabel.setAttribute('aria-pressed',count===group.length?'true':count?'mixed':'false');
+       rowLabel.classList.toggle('selected',count===group.length);rowLabel.classList.toggle('partial',count>0&&count<group.length);
+       rowLabel.setAttribute('aria-label','Toggle '+labelText+' row');rowLabel.onclick=()=>{if(custom)toggleGroup(group)};
+     }
+     row.append(rowLabel);
+     for(let col=0;col<5;col++){
+       const i=positions.indexOf(col);
+       if(i<0){const empty=document.createElement('span');empty.className='kana-gap';empty.setAttribute('aria-hidden','true');row.append(empty);continue}
+       const k=group[i],r=records[k.char],b=document.createElement('button');b.type='button';b.className='kana '+(!r?'new':r.level===6?'mastered':'learning');b.textContent=k.char;b.dataset.kana=k.char;
+       const sub=document.createElement('small');sub.textContent=isEdit?k.sound:k.sound+' · '+(r?mastery[r.level]+'%':'—');b.append(sub);
+       if(isEdit){
+         const on=active(k);b.classList.toggle('included',on);b.classList.toggle('excluded',!on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',k.char+' '+k.sound+(on?' included':' excluded'));b.disabled=!custom;
+         const mark=document.createElement('span');mark.className='kana-toggle-mark';mark.textContent=on?'✓':'○';mark.setAttribute('aria-hidden','true');b.append(mark);
+         b.onclick=()=>{if(custom){if(draft.has(k.char))draft.delete(k.char);else draft.add(k.char);render()}};
+       }else{
+         if(state().poolMode==='custom'){const on=(state().activeKana||[]).includes(k.char);b.classList.toggle('excluded',!on);b.setAttribute('aria-label',k.char+' '+k.sound+(on?' included in quizzes':' excluded from quizzes'))}
+         b.onclick=()=>{selected=k;play(k.char);showDetail()};
+       }
+       row.append(b);
+     }
+     grid.append(row);
+   }
+   if(!isEdit)showDetail();
+ }
+ function showDetail(){
+   detail.replaceChildren();if(!selected){detail.textContent='Select a character to hear it and view its progress.';return}
+   const k=selected,r=state().learning[k.char];const h=document.createElement('h3');h.textContent=k.char+' · '+k.sound;detail.append(h);
+   const p=document.createElement('p');p.textContent=r?'Mastery '+mastery[r.level]+'% · '+r.right+' correct · '+r.wrong+' incorrect · Next review: '+(r.due<=Date.now()?'Due now':new Date(r.due).toLocaleString()):'Not introduced yet';detail.append(p);
+   const history=document.createElement('p');history.textContent=r?.history?.length?'Recent answers: '+r.history.slice(-8).map(x=>(x.ok?'Correct':'Incorrect')+' ('+new Date(x.at).toLocaleDateString()+')').join(' · '):'No recorded answer history yet.';detail.append(history);
+   if(state().poolMode==='custom'){const info=document.createElement('p');info.textContent=(state().activeKana||[]).includes(k.char)?'Included in random quizzes.':'Excluded from random quizzes.';detail.append(info)}
+   for(const [label,fn] of [['Listen',()=>play(k.char)],['Practise',()=>{if(practice(k))close()}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;detail.append(b)}
+ }
+ el('poolEdit').onclick=begin;el('poolCancel').onclick=cancel;el('poolSave').onclick=commit;
+ el('poolMode').onchange=e=>{if(editing())setMode(e.target.value)};
+ el('poolAll').onclick=()=>{if(editing()&&draftMode==='custom'){for(const k of list())draft.add(k.char);render()}};
+ el('poolNone').onclick=()=>{if(editing()&&draftMode==='custom'){for(const k of list())draft.delete(k.char);render()}};
+ el('openNotebook').onclick=()=>{draft=null;render();dialog.showModal()};
+ el('hiraTab').onclick=()=>{script=0;selected=null;render()};
+ el('kataTab').onclick=()=>{script=1;selected=null;render()};
+ el('closeNotebook').onclick=close;
+ dialog.oncancel=()=>{draft=null};
+ dialog.onclose=()=>{draft=null};
 }
