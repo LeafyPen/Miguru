@@ -25,3 +25,14 @@ Mastery levels 0–100% in 10-point increments; delays after achieving levels 10
 
 ## v0.6.6 — quiz formats and short words
 Classic by default: written Japanese → romaji/English, Japanese listening → Japanese choice with replay and hidden prompt, English/romaji → Japanese choice. Custom selects any nonempty set; no audio fallback when listening unavailable is explicitly shown. Quiet mode requires manual playback for listening. Character difficulty continues to govern written kana; words use multiple choice. Classic progression per alphabet unlocks short words when first 25 kana (five rows) reach at least 50%. Only selected eligible kana at >=50% can appear in vocabulary words or distractors. Default target word share 20%, one per five-question quiz where available. Custom progression can disable words, set required rows 0–11 and target vocabulary share 0–100%. Word mastery uses separate records and same minute-based intervals; up to three unfamiliar words, no daily cap. Notebook lists introduced vocabulary with meanings, pronunciation and mastery. Preserve word settings/progress in backups. Shop points and care rules unchanged.
+
+## v0.6.7 study satisfaction
+Unanswered/unintroduced kana and words receive an unscored discovery preview before their first question; reading, meaning where appropriate, Listen and Ready. Store the introduced flag only on Ready, including in backup imports; existing answered records skip preview. Discovery does not award food, points or mastery. Actual answer rewards float beside Miguru; a fixed feedback slot shows true mastery progression, reinforcement or 100% milestone. Completion card summarises mastery gains, discoveries and actual fullness gained. Respect reduced-motion preferences; unchanged economy, review schedules, quiz length and achievements.
+
+## Experience roadmap (proposed after v0.6.6)
+- v0.6.7: study feedback, mastery celebrations and discovery introductions (implemented).
+- v0.6.8: chest opening, item reveals and collection UI; retain no duplicates.
+- v0.7: permanent friendship progression and unlockable dialogue.
+- v0.8: expressive behaviour and improved voice responsiveness, including independent short audio clips if available.
+- v0.9: integrate user-supplied original artwork and visual polish.
+- v1.0: Windows desktop companion. Future features remain proposals until implemented.
