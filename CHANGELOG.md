@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.28 — Learning paths (Phase 9G)
+- N5-oriented starter study dashboard with existing mastery/progress counts and links to notebook, practice studio and daily words.
+- N4–N1 planning previews, with explicit coverage limitations. No official JLPT curriculum or exam readiness estimate.
+- Read-only progress, no reward/save changes, offline availability.
 ## 0.9.27 — Guided conversation practice (Phase 9F)
 - Four everyday situations and 12 guided exchanges, contextual response selection, optional reading/meaning hints, model replies and retries.
 - Optional on-device Japanese speech, offline text practice and first-attempt session summary. No new network service, microphone or reward changes.
