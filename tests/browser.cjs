@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.10/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.11/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -46,6 +46,24 @@ const assert=require('node:assert/strict');
    await page.locator('#focusMiniOpen').click();assert.match(await page.locator('#focusTime').textContent(),/^([45]):[0-5][0-9]$/);
    await page.locator('#focusEnd').click();await page.locator('#focusQuiet').click();assert.equal(await page.locator('#focusTime').textContent(),'∞');
    await page.locator('#focusEnd').click();await page.locator('#focusClose').click();await fit('focus complete');
+   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
+   assert.match(saved.profile.id,/^[a-f0-9]{32}$/);assert.equal(saved.profile.ageBasis,'recorded');
+   const backup={format:'miguru',version:1,state:{...saved,profile:{...saved.profile,name:'ルナ',gender:'nonbinary',pronouns:'they/them'}}};
+   await page.locator('#settings').click();await page.getByText('Save data',{exact:true}).first().click();
+   page.once('dialog',d=>d.accept());await page.locator('#importSave').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile?.name==='ルナ');
+   await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
+   assert.equal(restored.profile.id,saved.profile.id);assert.equal(restored.profile.createdDay,saved.profile.createdDay);assert.equal(restored.profile.pronouns,'they/them');assert.equal(restored.rewards.balance,saved.rewards.balance);assert.deepEqual(restored.rewards.owned,saved.rewards.owned);
+   if(width===390){
+    await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));delete s.profile;s.statistics.started='2026-01-01';localStorage.setItem('miguru-v1',JSON.stringify(s))});
+    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+    const migrated=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
+    assert.equal(migrated.profile.ageBasis,'estimated');assert.equal(migrated.profile.createdDay,'2026-01-01');assert.deepEqual(migrated.rewards.owned,saved.rewards.owned);
+    await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));s.profile={version:2,futureField:'keep'};localStorage.setItem('miguru-v1',JSON.stringify(s))});
+    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile),{version:2,futureField:'keep'});
+   }
    assert.deepEqual(errors,[],'Browser exceptions');await context.close();console.log('Chromium viewport '+width+' passed');
   }
  }finally{await browser?.close();server.kill()}
