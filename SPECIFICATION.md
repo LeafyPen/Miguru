@@ -36,3 +36,6 @@ Unanswered/unintroduced kana and words receive an unscored discovery preview bef
 - v0.8: expressive behaviour and improved voice responsiveness, including independent short audio clips if available.
 - v0.9: integrate user-supplied original artwork and visual polish.
 - v1.0: Windows desktop companion. Future features remain proposals until implemented.
+
+## v0.6.8 collection experience
+Shop, Collection and Achievements tabs. Shop displays balance and cosmetic tiles; collection displays all known items, locked/unlocked/equipped states, collected count, progress and pet accessory preview. Chest price remains 60 points, randomly selects an unowned item with no duplicates, unavailable when complete. Chest opens with a short visual reveal (850ms), skippable; reduced-motion preference bypasses animation. Direct purchases immediately reveal. Equip now or Continue, both return to collection. Purchase and pending reveal are saved together before animation; reopening resumes the same reward and never charges again. No additional points/care/mastery changes. Reveal audio not yet implemented. Future next milestone v0.7: friendship progression.
