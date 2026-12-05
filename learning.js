@@ -19,10 +19,10 @@ export function automaticScript(state){
 export function eligibleKana(state){
  return kana.filter(k=>state.poolMode==='custom'?(state.activeKana||[]).includes(k.char):k.script<=automaticScript(state));
 }
-export function buildQuiz(state,now=Date.now()){
+export function buildQuiz(state,now=Date.now(),questionLimit=state.quizLength??5){
  migrateLearning(state,now);
  const records=state.learning,pool=eligibleKana(state);
- const size=Math.max(1,Math.min(20,Math.floor(state.quizLength??5)));
+ const size=Math.max(1,Math.min(20,Math.floor(questionLimit)));
  const capacity=Math.max(1,Math.min(20,Math.floor(state.learningPoolSize??5)));
  const weak=pool.filter(k=>records[k.char]&&records[k.char].level<5);
  // Each character below 50% occupies one learning slot. A character reaching 50% frees it.
@@ -45,7 +45,10 @@ export function buildQuiz(state,now=Date.now()){
 }
 export function grade(state,k,correct,now=Date.now()){
  migrateLearning(state,now);
- const r=state.learning[k.char];if(!r)return;
+ gradeRecord(state.learning[k.char],correct,now);
+}
+export function gradeRecord(r,correct,now=Date.now()){
+ if(!r)return;
  (r.history??=[]).push({at:now,ok:correct});r.history=r.history.slice(-200);
  if(correct){
    r.right++;r.lastWrong=false;
@@ -56,5 +59,5 @@ export function grade(state,k,correct,now=Date.now()){
  }
 }
 export function options(k){const choices=[...new Set(kana.filter(x=>x.script===k.script&&x.sound!==k.sound&&!(k.sound==='wo'&&x.sound==='o')).map(x=>x.sound))];shuffle(choices);return shuffle([k.sound,...choices.slice(0,3)])}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+export function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export function matches(k,value){const a=value.trim().toLowerCase();return a===k.sound||({shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu'],wo:['o']}[k.sound]||[]).includes(a)}
