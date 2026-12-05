@@ -1,4 +1,10 @@
 # Changelog
+## 0.9 — Home layout and smoother study loop
+- Clear primary Study & feed Miguru action starts a round directly; automatic invitations remain optional. Home shows due review count, daily achievement state, configured question limit and next maintenance review where applicable, without creating records.
+- Responsive home layout with companion and study panels side by side at 850px+, stacked on smaller screens. Secondary actions grouped into Talk, Notebook, Shop and Ask; Quiet and Settings in header. Retain original placeholder artwork.
+- Actual answered-question progress, compact invitation card, Study again and Done after completion. Stale Next/Finish/Study again clicks cannot skip questions or replace a running quiz. Empty quiz returns gracefully to home.
+- Settings moved into a dedicated dialog with six collapsible categories and automatic saving. No changes to study intervals, care, currency, friendship or collection rules.
+- 647 simulated checks passed across three scenarios (57 added). Chromium live rendering could not be checked because the execution environment could not access GitHub. Desktop packaging remains future work.
 ## 0.8 — Responsive companion behaviour
 - Mood-sensitive ambient movement and chatter, temporary hearts and sparkles for petting and study reactions; expressive behaviour can be disabled. Keep original placeholder SVG unchanged pending user-supplied artwork.
 - Dialogue bubbles display immediately without waiting for browser speech, with watchdog for stalled callbacks. Responsive pet speech interrupts previous synthesized speech by default; optional Queue mode retains all reactions. Browser speech cannot overlap.
