@@ -1,0 +1,119 @@
+{
+  "manifest": {
+    "apiVersion": 1,
+    "id": "miguru.sparkle",
+    "version": "1.0.0",
+    "content": [
+      {
+        "kind": "sound",
+        "id": "soft-chimes"
+      },
+      {
+        "kind": "animation",
+        "id": "soft-bounce"
+      }
+    ]
+  },
+  "name": "Soft Sparkle",
+  "sounds": [
+    {
+      "id": "soft-chimes",
+      "name": "Soft Chimes",
+      "cues": {
+        "pet": [
+          [
+            0,
+            523,
+            0.12
+          ],
+          [
+            0.08,
+            659,
+            0.16
+          ]
+        ],
+        "correct": [
+          [
+            0,
+            523,
+            0.1
+          ],
+          [
+            0.1,
+            659,
+            0.1
+          ],
+          [
+            0.2,
+            784,
+            0.18
+          ]
+        ],
+        "reveal": [
+          [
+            0,
+            523,
+            0.2
+          ],
+          [
+            0.12,
+            659,
+            0.2
+          ],
+          [
+            0.24,
+            784,
+            0.3
+          ]
+        ]
+      }
+    }
+  ],
+  "voices": [],
+  "animations": [
+    {
+      "id": "soft-bounce",
+      "name": "Soft Bounce",
+      "motions": {
+        "happy": {
+          "duration": 460,
+          "frames": [
+            [
+              1,
+              1
+            ],
+            [
+              1.12,
+              0.92
+            ],
+            [
+              0.94,
+              1.1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "gentle": {
+          "duration": 420,
+          "frames": [
+            [
+              1,
+              1
+            ],
+            [
+              0.96,
+              1.04
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}
