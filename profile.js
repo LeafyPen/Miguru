@@ -12,15 +12,15 @@ export function createProfileId(){
  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 }
 export function profileVersionSupported(raw){return raw==null||(typeof raw==='object'&&!Array.isArray(raw)&&(raw.version===undefined||raw.version===PROFILE_SCHEMA))}
-function estimatedStart(saved,today){
+function estimatedStart(saved,today,now){
  const candidates=[saved?.statistics?.started,saved?.rewards?.day,...Object.keys(saved?.statistics?.days||{})];
- if(Number.isFinite(saved?.last)&&saved.last>=0&&saved.last<=Date.now())candidates.push(civilDay(saved.last));
+ if(Number.isFinite(saved?.last)&&saved.last>=0&&saved.last<=now)candidates.push(civilDay(saved.last));
  return candidates.filter(d=>Number.isFinite(civilNumber(d))&&civilNumber(d)<=civilNumber(today)).sort()[0]||null;
 }
 export function normalizeProfile(raw,saved={},now=Date.now(),makeId=createProfileId){
  if(!profileVersionSupported(raw))throw Error('Unsupported companion profile version; use a newer Miguru version.');
  const today=civilDay(now),legacy=Object.keys(saved||{}).length>0;
- const known=legacy?estimatedStart(saved,today):null;
+ const known=legacy?estimatedStart(saved,today,now):null;
  const validDay=Number.isFinite(civilNumber(raw?.createdDay))&&civilNumber(raw.createdDay)<=civilNumber(today);
  const createdDay=validDay?raw.createdDay:known||today;
  const ageBasis=validDay&&['recorded','estimated','tracking-started'].includes(raw?.ageBasis)?raw.ageBasis:legacy?(known?'estimated':'tracking-started'):'recorded';
