@@ -21,3 +21,5 @@ dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;border:1px solid #c9d
 
 /* V0.6.6 — quiz format and vocabulary preferences */
 .study-options{display:grid;gap:4px;margin:8px 0 12px;padding:8px 12px;border:1px solid #dce6f0;border-radius:12px;background:#f7fafc}.study-options label{margin:3px 0}.study-options input:disabled{opacity:.55}.quiz-card #quizPrompt .quiz-listen{font-size:17px;padding:12px 20px;min-height:48px;background:#e6f0f8;border:1px solid #adc5da;color:#416987;border-radius:22px}.quiz-card #quizPrompt{overflow-wrap:anywhere;font-size:clamp(21px,6vw,46px)}.word-notebook{margin:12px 0;padding:10px;background:#f7fafc;border-radius:12px;box-shadow:none}.word-notebook summary{font-size:14px}.word-notebook p,#wordNotebookList{font-size:12px;color:#63788c}.word-entry{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e1e8ef;flex-wrap:wrap}.word-entry strong{font-size:20px;min-width:38px}.word-entry span{flex:1}.word-entry small{color:#518360}.word-entry button{font-size:12px;padding:5px 10px}
+
+.quiz-card #quizPrompt.word-english{font-size:clamp(19px,4.5vw,28px);line-height:1.2}
