@@ -252,7 +252,7 @@ export const JA_UI_DRAFT=Object.freeze({
  "practice.communityNote": "コミュニティ制作のコンテンツです。訳や読み方は自動では検証されません。習得度や報酬には影響しません。",
  "common.reveal": "答えを表示",
  "practice.nextCard": "次のカード",
- "practice.listenMeaning": "単語や文を聞いて、英語の意味を選びましょう。ポイントや習得度には影響しません。",
+ "practice.listenMeaning": "単語や文を聞いて意味を選びましょう。ポイントや習得度は変わりません。",
  "practice.playJapanese": "日本語を再生",
  "practice.playSlowly": "ゆっくり再生",
  "practice.skip": "文字を表示・スキップ",
@@ -664,5 +664,6 @@ export const JA_UI_DRAFT=Object.freeze({
  "quiz.fullNamed": "{name}はおなかいっぱいでごきげんです！",
  "quiz.fullness": "満腹度 +{count}",
  "quiz.happyNamed": "{name}はごきげんです！",
- "quiz.masteryGain": "習得度 +{count}%"
+ "quiz.masteryGain": "習得度 +{count}%",
+ "listen.beforeLocalizedChoice": "音声を聞いてから意味を選びましょう。"
 });

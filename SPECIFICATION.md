@@ -352,3 +352,6 @@ Extend versioned display-only pack registry with stable namespaced vocabulary an
 
 ### Phase 11F.6 — Grammar and conversation explanations
 Extend the display-only educational registry to grammar lesson titles, notes, example translations, exercise targets and feedback explanations; conversation scenario titles, roles, contexts, turn meanings, goals and explanatory feedback, plus response meanings namespaced by turn ID. Text-only rendering and per-field fallback preserve original Japanese patterns, readings, options, answer IDs, grading and saves. Grammar exercise prompts are not yet translated. Production language registry remains unchanged. QA pending.
+
+### Phase 11F.7 — Listening answer presentation
+Add per-item stable listening explanation IDs and four allowlisted meaning fields. Translate only complete, distinct answer sets; incomplete, invalid or duplicate normalized labels fall back together to English. Retain canonical answer values, randomized order, audio gating, reveal and grading. Render labels and reveal text with language metadata; no new released packs. Semantic ambiguity still requires linguistic QA. Other graded quiz formats remain unchanged. QA pending.
