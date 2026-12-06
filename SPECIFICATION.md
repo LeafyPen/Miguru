@@ -317,3 +317,9 @@ See [production release hardening roadmap](docs/release-hardening.md). Dedicated
 
 ### Phase 11E.3 — Profile, shop and statistics localization
 Add 122 UI keys (460 total) with matching Japanese draft. Preserve stable option IDs, user-chosen names and game rules. Dynamic age and identity, shop counts and streak labels use named parameters. English only at runtime; remaining dynamic messages, content, language preferences and linguistic QA are outstanding. Arcade, release hardening and Beta 6 unchanged.
+
+### Phase 11E.4 — Language preferences foundation
+Separate device-local preference key miguru-language-preferences-v1, independent interface/explanation availability and unchanged provisional pack policy. Settings shows only reviewed/available languages; existing requested unavailable choices are retained and visibly marked, never automatically rewritten. English only at runtime, match interface or explicit English explanation preference. No gameplay save/import/backup changes, commerce, or translation activation. Japanese draft coverage and manual review remain incomplete. Arcade and Beta 6 untouched.
+
+### Phase 11E.5 — Dynamic message and coverage audit
+Add 63 interface keys and matching Japanese draft (534 registered). Audit known static bindings and detectable main-app translation calls against the dictionary and enforce draft key parity. Audit is not proof of complete translation: unmarked strings, separate modules, content and linguistic review remain. Preserve feedback export format, saved preferences, gameplay and reward rules. Arcade and Beta 6 unchanged.
