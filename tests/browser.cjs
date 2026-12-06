@@ -350,7 +350,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     await upload(dependency);await required.waitFor();assert.equal(await row.getAttribute('data-active'),'true');
     await settingsGroup(page,'appearance','themeStudio');
     await theme('miguru.workshop-garden:moon-garden');
-    await required.locator('.mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
+    await settingsGroup(page,'content','modManager');await required.locator('.mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
     assert.equal(await row.getAttribute('data-active'),'false');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).themePreferences.palette),'miguru.workshop-garden:moon-garden');
     await required.locator('.mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.workshop-garden:moon-garden');
     const download=page.waitForEvent('download');await row.locator('.mod-export').click();const file=await download;assert.equal(file.suggestedFilename(),'miguru.workshop-garden-v1.0.0.json');const exported=JSON.parse(fs.readFileSync(await file.path(),'utf8'));assert.deepEqual(exported.workshop,pack.workshop);
