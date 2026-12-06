@@ -45,6 +45,29 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      await page.locator('#personalCancel').click();await page.locator('#kanjiTab').click();assert.match(await page.locator('#kanjiSummary').textContent(),/練習済み/);
      await page.locator('#grammarTab').click();assert.match(await page.locator('#grammarSummary').textContent(),/レッスン/);await fit('Grammar notebook','dialog[open]');
     }
+    if(id==='statisticsOpen'){
+     assert.match(await page.locator('#weeklyNote').textContent(),/完了した通常のクイズ/);
+     assert.match(await page.locator('#journeyHistoryNote').textContent(),/記録開始日/);
+     assert.equal(await page.locator('#weeklyCalendar .journey-day').count(),7);
+     assert.match(await page.locator('#weeklyCalendar .journey-day').last().getAttribute('aria-label'),/完了したクイズ/);
+     assert.match(await page.locator('#journeyCalendar .journey-day').last().getAttribute('title'),/記録されたクイズ/);
+    }
+    if(id==='profileOpen'){
+     const savedProfile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
+     const before=await savedProfile();
+     await page.locator('#profileEdit').click();
+     await page.locator('#profilePersonality').selectOption('core:tsundere');
+     assert.equal(await page.locator('#profilePersonality option:checked').textContent(),'ツンデレ');
+     assert.match(await page.locator('#personalityDescription').textContent(),/意地っ張り/);
+     await page.locator('[data-i18n="profile.traits"]').click();
+     const slider=page.locator('#profileTraits input[data-trait=stubbornness]');
+     assert.equal(await slider.getAttribute('aria-label'),'意地っ張り');
+     await slider.fill('91');
+     assert.equal(await page.locator('#profilePersonality').inputValue(),'core:custom');
+     assert.match(await page.locator('#profileTraits > div:has(input[data-trait=stubbornness]) > small').textContent(),/91\/100/);
+     assert.deepEqual(await savedProfile(),before);
+     await fit('Personality draft','dialog[open]');
+    }
     if(id==='shopOpen'){
      assert.equal(await page.locator('#shopItems [data-item=chest] strong').textContent(),'宝箱');
      assert.match(await page.locator('.chest-note').textContent(),/重複なし/);

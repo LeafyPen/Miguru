@@ -32,3 +32,6 @@ Owner decision (6 December 2026): remove Arabic from the provisional expanded pa
 
 ### Desktop integration follow-up — startup
 Preserve existing Beta 6 login-item toggle and saved window modes; harden startup status, cleanup and test coverage in a future isolated Windows candidate. Steam-aware launch belongs to the Steam integration track, after App ID and platform readiness. See [desktop startup](desktop-startup.md). This does not block the current localization work and introduces no onboarding.
+
+### Phase 11I — Extended kana notebook
+Owner request (6 December 2026): add dakuten (two strokes) and handakuten (small circle) to both hiragana and katakana notebooks. Current base catalogue has 46 kana per script; regular marked forms add 25 per script (71 each, 142 total). Plan grouped rows, readings, audio, mastery, quiz selection, staged curriculum and backward-compatible saves. Review duplicate readings (じ/ぢ, ず/づ), fixed mastery denominators and curriculum gates before implementation. Yōon, small kana and extended forms are related follow-ups, not part of the confirmed immediate request. See https://github.com/LeafyPen/Miguru/issues/47. No runtime changes from this roadmap entry; implement separately after localization.

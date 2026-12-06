@@ -315,3 +315,6 @@
 
 ## 0.9.60 — Shop and treasure chest localization
 - Localize reward balances, shop controls, rarity and slot labels, purchase errors, and chest reveal/save feedback. Preserve canonical accessory and achievement names, IDs, prices, odds, save transitions and English release defaults. Japanese remains QA-only.
+
+## 0.9.61 — Statistics and personality localization
+- Translate calendar accessibility, weekly comparisons, history notes, built-in personality names and descriptions, twelve trait labels and descriptions, and profile availability notices. Preserve saved references, mod-provided names/text, personality behavior and statistics. Japanese stays QA-only.
