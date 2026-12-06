@@ -1,4 +1,6 @@
 # Changelog
+## 0.9.36 — Font options (Phase 9N candidate)
+- Independent Japanese and Latin system font preferences, live preview and font-only reset. Offline, device-local; platform fallback may vary.
 ## 0.9.35 — Classic manga overhaul (Phase 9M.1 candidate)
 - Black ink, white paper, stronger halftone and radial lines, squared comic panels, grayscale companion presentation and bold controls.
 - Selected palette is retained and restored when leaving Manga. No save schema, learning, rewards or Windows changes.

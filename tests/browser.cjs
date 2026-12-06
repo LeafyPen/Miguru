@@ -201,6 +201,9 @@ const assert=require('node:assert/strict');
     const ratio=await page.evaluate(()=>{const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);const lum=s=>rgb(s).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const e=document.querySelector('#themeStudio .theme-example'),fg=lum(getComputedStyle(e).color),bg=lum(getComputedStyle(e).backgroundColor);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)});
     assert.ok(ratio>=4.5,'Actual theme preview text contrast '+id+' '+ratio);
    }
+   await page.locator('#jpFont').selectOption('mincho');await page.locator('#latinFont').selectOption('serif');
+   assert.match(await page.locator('.font-preview [lang=ja]').evaluate(e=>getComputedStyle(e).fontFamily),/Yu Mincho/);
+   assert.match(await page.locator('.font-preview [lang=en]').evaluate(e=>getComputedStyle(e).fontFamily),/Georgia/);
    await page.locator('#styleChoices button[data-style=manga]').click();
    assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
    for(const palette of ['core:light','core:dark','core:sakura']){
@@ -215,9 +218,10 @@ const assert=require('node:assert/strict');
    await page.locator('#settingsClose').click();await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
    assert.equal(await page.locator('html').getAttribute('data-theme'),'core:sakura');
+   assert.equal(await page.locator('html').getAttribute('data-jp-font'),'mincho');assert.equal(await page.locator('html').getAttribute('data-latin-font'),'serif');
    await page.locator('#profileOpen').click();await fit('manga profile');await page.locator('#profileClose').click();
    await page.locator('#settings').click();if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
-   await page.locator('#styleChoices button[data-style=retro]').click();assert.equal(await page.locator('html').getAttribute('data-ui-style'),'retro');
+   await page.locator('#fontReset').click();assert.equal(await page.locator('html').getAttribute('data-jp-font'),'default');await page.locator('#styleChoices button[data-style=retro]').click();assert.equal(await page.locator('html').getAttribute('data-ui-style'),'retro');
    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--ui-text').trim()),'#61374d');
    await page.emulateMedia({colorScheme:'dark'});await page.locator('#themeChoices button[data-palette=system]').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:dark');
    await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');

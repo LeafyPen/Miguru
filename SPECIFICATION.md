@@ -278,3 +278,6 @@ Add Manga as an optional built-in UI style using existing device-scoped theme pr
 
 ### Phase 9M.1 — Classic manga
 Manga now overrides displayed palette tokens with monochrome ink and paper while retaining the saved palette reference. Grayscale artwork is presentation-only; no asset changes. Strong panel borders, halftone and radial texture, bold controls and comic dialogue. Forced-colors suppresses decorative backgrounds. Manual visual review pending. Font options deferred to 9N.
+
+### Phase 9N — Font options
+Theme Studio stores allowlisted jpFont and latinFont IDs in existing device-local theme preferences. Defaults preserve original styling. System font stacks only; no remote assets. Live preview, font-only reset and full appearance reset. Platform font availability varies; manual visual QA pending.
