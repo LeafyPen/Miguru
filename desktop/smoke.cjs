@@ -21,7 +21,15 @@ async function runDesktopSmoke(win){
  await win.loadURL(wc.getURL());await ready();
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).appearance"),'cat');
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.balance"),940);
- await run("document.querySelector('#shopOpen').click();document.querySelector('#chestOpen').click();document.querySelector('#revealSkip').click();document.querySelector('#revealContinue').click()");
+ await run("document.querySelector('#shopOpen').click();document.querySelector('#chestOpen').click()");
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal.opened"),false,'Early click must not open paid chest');
+ for(let i=0;i<60;i++){if(await run("!document.querySelector('#chestOpen').disabled"))break;await new Promise(r=>setTimeout(r,50))}
+ assert.equal(await run("document.querySelector('#chestOpen').disabled"),false,'Chest arms after separate gesture');
+ await run("document.querySelector('#chestOpen').click()");
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal.opened"),true);
+ for(let i=0;i<60;i++){if(await run("!document.querySelector('#revealDetails').hidden"))break;await new Promise(r=>setTimeout(r,50))}
+ assert.equal(await run("document.querySelector('#revealDetails').hidden"),false,'Reveal completed');
+ await run("document.querySelector('#revealContinue').click()");
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal"),null);
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length"),1);
  assert.equal(await run("fetch('miguru://app/desktop/main.cjs').then(r=>r.status)"),404);
