@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.60/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.61/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');

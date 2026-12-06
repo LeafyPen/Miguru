@@ -373,3 +373,6 @@ Add 27 keys for audio notices, quiz invitations, commitment labels and optional 
 
 ### Phase 11F.12 — Shop and treasure chest localization
 Localize presentation-only wallet/tally labels, collection controls, rarity metadata, purchase errors and the sealed/open/reveal flow. Canonical item and achievement names remain unchanged pending terminology review; no changes to reward calculations, IDs, saves or language availability. Isolated Japanese QA exercises the paid chest state transition.
+
+### Phase 11F.13 — Statistics and personality localization
+Presentation-only translations for weekly and 14-day statistics, estimated-history labels, eleven built-in personality presets and twelve trait descriptions. Preserve canonical IDs, trait values, player and mod text, and original dialogue samples. Missing profile content keeps its saved reference; randomization excludes missing options independently of displayed language. QA audits built-in source/key parity and draft-only edits. Japanese remains development-only.
