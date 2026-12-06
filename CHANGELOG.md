@@ -334,3 +334,6 @@
 
 ## Phase 11F.17B — Remaining Japanese educational draft (development only)
 - Draft grammar, conversation and companion dialogue explanations: 159 records / 221 fields. Combined batches A+B target every currently registered educational explanation field. Validate exact IDs and field parity, unchanged canonical content and grading, composed dialogue and creator-content fallback. No release activation or runtime/version change.
+
+## 0.9.65 — Independent language switching and isolated immersion preview
+- Reload when the effective explanation language changes, not only the interface; use neutral meaning/translation labels. Add local Windows launcher and preview-only temporary build with both Japanese drafts, no service worker, and separate loopback origin. Integrated QA uses the actual launcher at three widths. Public language registry remains English-only.
