@@ -340,3 +340,5 @@
 
 ## Development candidate 0.9.67 — Phase 12B settings navigation and profile
 - Eight Settings submenu pages, stable dialog dimensions, language reload returns to the Language page, move immediate companion form and accessories to Profile (hidden during draft edit). Existing settings, save and mod keys unchanged. Device/native settings remain web-only; no public registry change.
+
+- Phase 12B QA follow-up: explicitly wrap Tab/Shift+Tab within the visible Settings index/submenu; verify keyboard wrapping and return navigation. Correct regression tests to close expandable groups and navigate the new save/mod submenus.

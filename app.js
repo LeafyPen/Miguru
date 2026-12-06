@@ -1155,6 +1155,15 @@ function showSettingsPage(page='',focus=false){
 }
 for(const id of SETTINGS_PAGES)$('settingsMenu-'+id).onclick=()=>showSettingsPage(id,true);
 $('settingsBack').onclick=()=>showSettingsPage('',true);
+// Keep keyboard navigation inside the active settings page, including its index.
+$('settingsDialog').onkeydown=e=>{
+ if(e.key!=='Tab')return;
+ const items=Array.from($('settingsDialog').querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex]')).filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
+ if(!items.length)return;
+ const first=items[0],last=items.at(-1),active=document.activeElement;
+ if(e.shiftKey&&active===first){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&active===last){e.preventDefault();first.focus()}
+};
 function restoreSettingsLanguagePage(){
  let restore=false;
  try{restore=sessionStorage.getItem('miguru-return-language-v1')==='yes';sessionStorage.removeItem('miguru-return-language-v1')}catch{}

@@ -66,7 +66,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.match(await page.locator('#modStorePreview').textContent(),/Official add-ons/);
    assert.equal(await page.locator('#modFile').isEnabled(),true);
    await page.locator('#modStorePreview > summary').tap();
-   await settingsGroup(page,'content','modManager');
+   await page.locator('#modManager > summary').tap();
    await page.locator('#settingsClose').tap();
 
    await page.locator('#pet').tap();assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).affection)>before);

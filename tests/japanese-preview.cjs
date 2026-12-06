@@ -57,7 +57,7 @@ async function settingsGroup(page,id,group){await settingsPage(page,id);const de
      await Promise.all([confirmation,mod.locator('.mod-remove').click()]);
      await mod.waitFor({state:'detached'});
      const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
-     await settingsPage(page,'device');await page.locator('#settingsPage-device details > summary').click();await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+     await settingsPage(page,'device');if(!await page.locator('#settingsPage-device details').evaluate(e=>e.open))await page.locator('#settingsPage-device details > summary').click();await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
      await page.waitForFunction(()=>document.getElementById('saveHistoryStatus').textContent.includes('無効なセーブデータ'));
      assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile),before);
      if(await page.locator('#mobileInstallPanel').count()&&!(await page.locator('#mobileInstallPanel').getAttribute('hidden')!==null))assert.match(await page.locator('#mobileInstallHelp').textContent(),/インストール/);
