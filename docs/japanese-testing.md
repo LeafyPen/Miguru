@@ -10,6 +10,7 @@ This is a local browser test, not Steam or Windows Beta 6. Japanese text is draf
 5. Stop with Ctrl+C or close the command window. Launch the same folder and URL again to resume the test save. Export a test backup if useful, but never import it into your real save unless you intend to replace it.
 
 ## Owner checklist
+- On the home screen, set Study focus to All activities (すべての活動) to expose the full notebook and Word of the Day. Fresh profiles default to beginner kana, which intentionally hides some activities.
 - Start in English/English; try English/Japanese, Japanese/English, Japanese/Japanese and Same as interface. Confirm no lost learning/reward/profile progress after reload. Change back to English if needed.
 - Pet and talk: Japanese speech, romaji, meanings, pronunciation and personality. Try quiet mode.
 - Notebook: browse kana, select/cancel/save quiz choices, vocabulary, kanji, grammar, personal words. Check text fits, meanings are useful and choices are clear. Extended dakuten/handakuten and three pet slots are planned separately, not implemented here.
