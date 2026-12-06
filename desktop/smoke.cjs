@@ -26,7 +26,7 @@ async function runDesktopSmoke(win){
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length"),1);
  assert.equal(await run("fetch('miguru://app/desktop/main.cjs').then(r=>r.status)"),404);
  assert.equal(await run("fetch('miguru://app/package.json').then(r=>r.status)"),404);
- assert.equal(await run("fetch('miguru://app/app.js?v=0921').then(r=>r.status)"),200);
+ assert.equal(await run("fetch('miguru://app/app.js?v=0938').then(r=>r.status)"),200);
  assert.equal(await run("fetch('miguru://app/desktop/preload.cjs').then(r=>r.status)"),404);
  await run("document.querySelector('#shopClose').click()");
  const fullBounds=win.getBounds();
@@ -87,8 +87,11 @@ async function runDesktopSmoke(win){
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).focus.active"),null);
 
  // Profile, personality and theme integration in the same native save.
+ await run("document.querySelector('#settings').click();document.querySelector('#feedbackPanel').open=true;document.querySelector('#feedbackDescription').value='Native QA';document.querySelector('#feedbackDescription').dispatchEvent(new Event('input'))");
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-feedback-draft-v1')).feedbackDescription"),'Native QA');
+ await run("document.querySelector('#feedbackClear').click();document.querySelector('#settingsClose').click()");
  const original=await run("JSON.parse(localStorage.getItem('miguru-v1')).profile");
- await run("document.querySelector('#profileOpen').click();document.querySelector('#profileName').value='Hoshi';document.querySelector('#profilePersonality').value='core:genki';document.querySelector('#profilePersonality').dispatchEvent(new Event('change'));document.querySelector('#profileSave').click()");
+ await run("document.querySelector('#profileOpen').click();document.querySelector('#profileEdit').click();document.querySelector('#profileName').value='Hoshi';document.querySelector('#profilePersonality').value='core:genki';document.querySelector('#profilePersonality').dispatchEvent(new Event('change'));document.querySelector('#profileSave').click()");
  assert.equal(await run("document.querySelector('#desktopName').textContent"),'Hoshi');
  assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).profile.id"),original.id);
  await run("document.querySelector('#settings').click();document.querySelector('[data-palette=\"core:night-sky\"]').click();document.querySelector('[data-style=\"cozy\"]').click();document.querySelector('#settingsClose').click()");
@@ -194,7 +197,7 @@ async function runDesktopSmoke(win){
  for(let i=0;i<50;i++){if(await run("document.querySelector('#petArt').naturalWidth===44"))break;await new Promise(r=>setTimeout(r,50))}
  assert.equal(await run("document.querySelector('#petArt').naturalWidth"),44);
  assert.equal(await run("document.documentElement.dataset.theme"),'miguru.example:moon-garden');
- await run("document.querySelector('#profileOpen').click();for(const [id,value] of [['profilePersonality','miguru.starlight:dreamer'],['profileDialogue','miguru.starlight:stargazer'],['soundPack','miguru.sparkle:soft-chimes'],['animationPack','miguru.sparkle:soft-bounce'],['roomPack','miguru.garden:little-garden']]){const x=document.getElementById(id);x.value=value;x.dispatchEvent(new Event('change'))}document.querySelector('#profileSave').click()");
+ await run("document.querySelector('#profileOpen').click();document.querySelector('#profileEdit').click();for(const [id,value] of [['profilePersonality','miguru.starlight:dreamer'],['profileDialogue','miguru.starlight:stargazer'],['soundPack','miguru.sparkle:soft-chimes'],['animationPack','miguru.sparkle:soft-bounce'],['roomPack','miguru.garden:little-garden']]){const x=document.getElementById(id);x.value=value;x.dispatchEvent(new Event('change'))}document.querySelector('#profileSave').click()");
  for(let i=0;i<50;i++){if(await run("document.querySelector('#roomDecor').naturalWidth===64"))break;await new Promise(r=>setTimeout(r,50))}
  assert.equal(await run("document.querySelector('#roomDecor').naturalWidth"),64);
  await run("document.querySelector('#practiceOpen').click();document.querySelector('#practiceModes [data-deck=\"miguru.garden:garden-words\"]').click()");

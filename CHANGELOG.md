@@ -1,4 +1,63 @@
 # Changelog
+## 0.9.37 — Profile card candidate
+- Read-only profile, explicit edit mode, direct name generation and draft-only randomisation including appearance.
+## 0.9.36 — Font options (Phase 9N candidate)
+- Independent Japanese and Latin system font preferences, live preview and font-only reset. Offline, device-local; platform fallback may vary.
+## 0.9.35 — Classic manga overhaul (Phase 9M.1 candidate)
+- Black ink, white paper, stronger halftone and radial lines, squared comic panels, grayscale companion presentation and bold controls.
+- Selected palette is retained and restored when leaving Manga. No save schema, learning, rewards or Windows changes.
+## 0.9.34 — Manga interface style (Phase 9M candidate)
+- Optional original comic panel outlines, speech bubble shapes and subtle stage screentone in Theme Studio.
+- Independent of palette, fonts and companion artwork; existing device preference and offline cache retained.
+- No gameplay, learning, rewards or Windows Beta 5 changes.
+## 0.9.33 — Companion name generator (Phase 9L candidate)
+- 48 offline pet-name suggestions with kana reading guides; avoid immediately repeating suggestions and the current name.
+- Generate previews only; Use this name fills the editable draft and the existing Profile Save commits it. Cancel, Close and Escape discard drafts.
+- No profile schema, owner pronunciation, learning, rewards, identity, friendship or Windows Beta 5 changes. Manga style and fonts remain separate future phases.
+## 0.9.32 — Learning interface polish (Phase 9K)
+- Direct notebook access from Study together, distinct feeding quiz status and optional study activities.
+- Temporary show-all controls in notebook and Practice Studio; restore study focus without changing the saved preference.
+- Open JLPT learning paths at the selected goal. N4–N1 remain previews; no changes to learning progress or rewards.
+## 0.9.31 — Chest interaction hardening (Phase 9J)
+- Restore chests sealed unless explicitly recorded opened; preserve committed reward and balance.
+- Separate purchase/reopen from opening gesture with short control arming, neutral focus, repeated-key protection and stale callback cancellation. Require a successful save before opening.
+- Reduced motion still requires explicit open. No change to chest price or odds; physical reproduction of original report remains outstanding.
+## 0.9.30 — Adaptive study focus (Phase 9I)
+- Reversible home study focus with kana-first new-player navigation, JLPT-oriented views and all activities.
+- Temporary notebook Show all tabs and persistent home Show all activities. Existing saves default to all; validated preference in backups.
+- Navigation only: no quiz eligibility, mastery, rewards or entitlement changes. N4–N1 still future curriculum goals.
+## 0.9.29 — Weekly learning recap (Phase 9H)
+- Rolling seven-day completed standard quiz summary in Stats, recorded answers, accuracy and comparison when history supports it.
+- Unknown and estimated history explicitly marked; optional activities not tracked by date. No new save schema, rewards or pressure.
+- Rename Learning paths to JLPT learning paths. Adaptive study focus saved as a future idea.
+## 0.9.28 — Learning paths (Phase 9G)
+- N5-oriented starter study dashboard with existing mastery/progress counts and links to notebook, practice studio and daily words.
+- N4–N1 planning previews, with explicit coverage limitations. No official JLPT curriculum or exam readiness estimate.
+- Read-only progress, no reward/save changes, offline availability.
+## 0.9.27 — Guided conversation practice (Phase 9F)
+- Four everyday situations and 12 guided exchanges, contextual response selection, optional reading/meaning hints, model replies and retries.
+- Optional on-device Japanese speech, offline text practice and first-attempt session summary. No new network service, microphone or reward changes.
+- Original starter dialogue content; owner language review and improved voices remain outstanding.
+## 0.9.26 — Listening challenges (Phase 9E)
+- Optional six-word and six-sentence listening rounds with normal/slow local Japanese speech, meaning choices, reveal/skip and session results.
+- Replaceable audio boundary, callback cancellation and completion gating. Unscored offline text fallback when device speech is unavailable. No changes to quiz rewards or saved mastery.
+- Voice quality and language review remain outstanding; no new premium or cloud speech service.
+## 0.9.25 — Introductory grammar (Phase 9D)
+- Six grammar lessons in the notebook, with examples, readings, translations and 18 exercises including sentence tiles.
+- Progressive practice unlocks and independent validated save progress. No change to standard quiz rewards or mastery.
+- Responsive and offline learning; introductory content, not an exhaustive or independently reviewed curriculum.
+## 0.9.24 — Starter kanji (Phase 9C)
+- Add a Kanji notebook tab with 24 characters, four progressive groups, selected readings, radicals and contextual vocabulary.
+- Independent spaced meaning/reading reviews, unlocks and validated backup support. No changes to existing quiz rewards or mastery.
+- Offline support and responsive notebook layout. Starter content only; no claim of JLPT coverage or independently reviewed translations.
+## 0.9.23 — My words (Phase 9B)
+- Personal vocabulary tab, up to 250 entries, add/edit/remove/search, and save from Word of the Day.
+- Optional independent spaced reviews with Again or Remembered, no effects on graded learning, points or achievements.
+- Personal words and review schedules included in validated save backup/import. Offline mobile support. No automatic translation or cloud sync.
+## 0.9.22 — Word of the Day (Phase 9A)
+- Optional daily vocabulary card from Study together with 32 curated everyday words, written form and kana reading, revealable English meaning and example with kana reading and translation.
+- Deterministic local calendar day rotation, stable across reload and offline; repeats after 32 days. Explicit speech buttons use existing device Japanese speech and respect quiet/focus mode; no automatic daily notification.
+- Read-only learning exposure, available to Classic; no save schema, graded curriculum, mastery, points, friendship, statistics or streak changes. Cache and compatibility version updated. Candidate QA tracked in Actions run 47526324704.
 ## 0.9.21 — Custom content discovery (Phase 8C candidate)
 - Move the local mod manager below normal Settings sections. Optional store information preview distinguishes free community content requiring Full from official Steam add-ons requiring Full and separate ownership.
 - Keep current development mod access, Classic gameplay/customisation, shop and treasure chests unchanged. No storefront, payments, entitlement verification or live feature gate. Isolated future capability contract tested separately.
@@ -178,3 +237,6 @@
 - Japanese speech and voice controls, hourly chatter, tab-return greeting.
 - Feeding intentionally unavailable until quiz engine v0.2.
 - Browser and voice testing still required.
+
+## 0.9.38 — Feedback preview
+- In-game bug and suggestion drafts, copy/export and clear; no submission backend.

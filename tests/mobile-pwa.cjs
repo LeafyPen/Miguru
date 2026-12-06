@@ -19,9 +19,31 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    const manifest=await page.evaluate(()=>fetch('manifest.webmanifest').then(r=>r.json()));assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'./');
    const cached=await page.evaluate(async()=>{const names=await caches.keys();const c=await caches.open(names.find(n=>n.startsWith('miguru-shell:/Miguru/:')));return (await c.keys()).map(r=>r.url)});
    assert.ok(cached.some(u=>u.endsWith('/rewards.js?v=068')),'Transitive imports cached');
+   assert.ok(cached.some(u=>u.endsWith('/name-generator.js?v=0933')),'Name generator cached');
    const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).affection);
    await ctx.setOffline(true);await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.match(await page.locator('#mobileOfflineStatus').textContent(),/Offline · playing/);
+   await page.locator('#settings').tap();await page.getByText('Theme Studio',{exact:true}).tap();
+   await page.locator('#styleChoices button[data-style=manga]').tap();await page.locator('#settingsClose').tap();
+   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
+   assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).borderTopWidth),'4px');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   const offlineProfile=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
+   await page.locator('#profileOpen').tap();await page.locator('#profileEdit').tap();await page.locator('#profileGenerateName').tap();
+   const offlineName=await page.locator('#profileName').inputValue();
+   assert.ok(offlineName);await page.locator('#profileRandomise').tap();assert.notEqual(await page.locator('#profileName').inputValue(),offlineName);
+   await page.locator('#profileCancel').tap();assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile),offlineProfile);
+   assert.equal(await page.locator('#studyFocusSelect').inputValue(),'kana');await page.locator('#practiceOpen').tap();await page.locator('#studioShowAll').tap();assert.equal(await page.locator('#studioListeningMenu').isVisible(),true);await page.locator('#studioShowAll').tap();assert.equal(await page.locator('#studioListeningMenu').isVisible(),false);await page.locator('#practiceClose').tap();await page.locator('#studyFocusSelect').selectOption('N5');await page.locator('#studyNotebookOpen').tap();assert.equal(await page.locator('#hiraTab').isVisible(),false);await page.locator('#notebookShowAll').tap();assert.equal(await page.locator('#hiraTab').isVisible(),true);await page.locator('#hiraTab').tap();await page.locator('#notebookShowAll').tap();assert.equal(await page.locator('#hiraTab').isVisible(),false);assert.equal(await page.locator('#wordNotebook').isVisible(),true);await page.locator('#closeNotebook').tap();await page.locator('#studyFocusAll').tap();
+ 
+   await page.locator('#statisticsOpen').tap();assert.equal(await page.locator('#weeklyCalendar .journey-day').count(),7);assert.ok(await page.locator('#weeklyMessage').textContent());await page.locator('#statisticsClose').tap();
+ 
+   await page.locator('#learningPathOpen').tap();assert.equal(await page.locator('#pathMetrics [data-goal]').count(),5);await page.locator('#pathLevel').selectOption('N2');assert.equal(await page.locator('#pathFuture').isVisible(),true);await page.locator('#pathLevel').selectOption('N5');await page.locator('#pathDaily').tap();assert.ok(await page.locator('#dailyWordWritten').textContent());await page.locator('#dailyWordClose').tap();
+ 
+   await page.locator('#practiceOpen').tap();await page.locator('#challengeSentences').tap();await page.locator('#challengeReveal').tap();assert.ok(await page.locator('#challengeJapanese').textContent());assert.match(await page.locator('#challengeFeedback').textContent(),/not scored/);await page.locator('#challengeBack').tap();await page.locator('#conversationSelect').selectOption('shopping');await page.locator('#conversationStart').tap();await page.locator('#conversationHint').tap();assert.ok(await page.locator('#conversationMeaning').textContent());await page.locator('#conversationChoices button[data-response="response-0"]').tap();assert.match(await page.locator('#conversationResult').textContent(),/Good response/);await page.locator('#practiceClose').tap();
+ 
+   await page.locator('#dailyWordOpen').tap();assert.ok(await page.locator('#dailyWordWritten').textContent());await page.locator('#dailyWordReveal').tap();assert.ok(await page.locator('#dailyWordTranslation').textContent());await page.locator('#dailyWordSave').tap();assert.match(await page.locator('#dailyWordSaveStatus').textContent(),/Saved/);await page.locator('#dailyWordClose').tap();await page.locator('#openNotebook').tap();await page.locator('#personalTab').tap();assert.equal(await page.locator('#personalList .personal-word-row').count(),1);await page.locator('#personalReview').tap();await page.locator('#personalReveal').tap();await page.locator('#personalRemembered').tap();await page.locator('#kanjiTab').tap();await page.locator('#kanjiReview').tap();await page.locator('#kanjiChoices button').filter({hasText:/^one$/}).tap();assert.match(await page.locator('#kanjiFeedback').textContent(),/Correct/);await page.locator('#kanjiBack').tap();await page.locator('#grammarTab').tap();await page.locator('#grammarStart').tap();await page.locator('#grammarChoices button').filter({hasText:/^は$/}).tap();assert.match(await page.locator('#grammarFeedback').textContent(),/Correct/);await page.locator('#grammarBack').tap();await page.locator('#closeNotebook').tap();
+   
    await page.locator('#settings').tap();
    await page.locator('#modManager > summary').tap();
    await page.locator('#modStorePreview > summary').tap();
@@ -40,6 +62,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#endPractice').tap();
    await page.locator('#shopOpen').tap();await page.locator('#shopItems [data-item=chest] button').tap();
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal.opened),false);
+   await page.waitForTimeout(1800);assert.equal(await page.locator('#revealDetails').isVisible(),false);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.pendingReveal.opened),false);
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    await page.locator('#shopOpen').tap();await page.locator('#chestOpen').tap();await page.locator('#revealContinue').tap();await page.locator('#shopClose').tap();
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
@@ -48,9 +71,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    await page.locator('#settings').tap();await page.getByText('Theme Studio',{exact:true}).tap();
-   await page.locator('#themeChoices button[data-palette="core:peach"]').tap();await page.locator('#styleChoices button[data-style="cozy"]').tap();await page.locator('#settingsClose').tap();
+   await page.locator('#jpFont').selectOption('mincho');await page.locator('#latinFont').selectOption('mono');await page.locator('#themeChoices button[data-palette="core:peach"]').tap();await page.locator('#styleChoices button[data-style="cozy"]').tap();await page.locator('#settingsClose').tap();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.equal(await page.locator('html').getAttribute('data-theme'),'core:peach');assert.equal(await page.locator('html').getAttribute('data-ui-style'),'cozy');
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'core:peach');assert.equal(await page.locator('html').getAttribute('data-ui-style'),'cozy');assert.equal(await page.locator('html').getAttribute('data-jp-font'),'mincho');assert.equal(await page.locator('html').getAttribute('data-latin-font'),'mono');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    await page.locator('#settings').tap();await page.getByText('Custom content & mods',{exact:true}).tap();
    await page.locator('#modFile').setInputFiles('examples/moon-garden.json');await page.locator('#modList .mod-entry').waitFor();
    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).tap();
@@ -58,19 +81,19 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
    await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).tap();
    await page.locator('#modFile').setInputFiles('examples/starlight-friend.json');await page.locator('#modList [data-pack="miguru.starlight"]').waitFor();
-   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();
+   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#profileEdit').tap();
    await page.locator('#profilePersonality').selectOption('miguru.starlight:dreamer');await page.locator('#profileDialogue').selectOption('miguru.starlight:stargazer');
    await page.locator('#profilePreviewEvent').selectOption('encourage');await page.locator('#personalityPreview').tap();assert.match(await page.locator('#personalitySample').textContent(),/ひとつずつでいいよ/);
-   await page.locator('#profileSave').tap();await page.reload();await page.locator('#profileOpen').tap();assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileClose').tap();
+   await page.locator('#profileSave').tap();await page.reload();await page.locator('#profileOpen').tap();await page.locator('#profileEdit').tap();assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileClose').tap();
    await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).tap();
    const mediaExample=await page.evaluate(async()=>{const r=await fetch('examples/soft-sparkle.json');return r.ok&&(await r.json()).name});assert.equal(mediaExample,'Soft Sparkle');
    await page.locator('#modFile').setInputFiles('examples/soft-sparkle.json');await page.locator('#modList [data-pack="miguru.sparkle"]').waitFor();
-   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#soundPack').selectOption('miguru.sparkle:soft-chimes');await page.locator('#animationPack').selectOption('miguru.sparkle:soft-bounce');await page.locator('#profileSave').tap();
-   await page.reload();await page.locator('#profileOpen').tap();assert.equal(await page.locator('#animationPack').inputValue(),'miguru.sparkle:soft-bounce');await page.locator('#profileClose').tap();
+   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#profileEdit').tap();await page.locator('#soundPack').selectOption('miguru.sparkle:soft-chimes');await page.locator('#animationPack').selectOption('miguru.sparkle:soft-bounce');await page.locator('#profileSave').tap();
+   await page.reload();await page.locator('#profileOpen').tap();await page.locator('#profileEdit').tap();assert.equal(await page.locator('#animationPack').inputValue(),'miguru.sparkle:soft-bounce');await page.locator('#profileClose').tap();
    await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).tap();
    assert.equal(await page.evaluate(async()=>{const r=await fetch('examples/garden-study.json');return r.ok&&(await r.json()).name}),'Garden Study');
    await page.locator('#modFile').setInputFiles('examples/garden-study.json');await page.locator('#modList [data-pack="miguru.garden"]').waitFor();
-   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#roomPack').selectOption('miguru.garden:little-garden');await page.locator('#profileSave').tap();
+   await page.locator('#settingsClose').tap();await page.locator('#profileOpen').tap();await page.locator('#profileEdit').tap();await page.locator('#roomPack').selectOption('miguru.garden:little-garden');await page.locator('#profileSave').tap();
    await page.reload();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
    await page.locator('#practiceOpen').tap();await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').tap();await page.locator('#communityReveal').tap();assert.equal(await page.locator('#communityEnglish').textContent(),'flower');await page.locator('#practiceClose').tap();
    await page.locator('#settings').tap();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).tap();

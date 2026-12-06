@@ -1,8 +1,8 @@
 // Catalog metadata only: no loader, executable scripts, files, or gameplay mutation.
 import {FORMS} from './appearance.js?v=097';
-import {ITEMS} from './rewards.js?v=097';
+import {ITEMS} from './rewards.js?v=0932';
 import {MILESTONES} from './achievements.js?v=0910';
-import {PERSONALITIES} from './personality.js?v=0921';
+import {PERSONALITIES} from './personality.js?v=0932';
 import {THEMES} from './themes.js?v=0915';
 export const CONTENT_API=1;
 export const CONTENT_KINDS=Object.freeze(['form','accessory','personality','theme','dialogue','voice','sound','learning','room','animation','widget','achievement']);

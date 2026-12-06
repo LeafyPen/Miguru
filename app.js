@@ -1,4 +1,5 @@
-import {lines,greeting,chatter,petLines,returnLines,pick,period,openingGreeting} from './dialogue.js?v=092';import {buildQuiz,grade,options,matches,kana,migrateLearning,MASTERY_MAX,LEARNING_SCHEMA,eligibleKana} from './learning.js?v=066';import {mountNotebook} from './notebook.js?v=091';import {shortWords,QUIZ_TYPES,normalizeStudyPreferences,eligibleWords,wordOptions,chooseFormat,studyQuestions,gradeWord} from './words.js?v=091';import {DAILY_CAP,POINTS_PER_CORRECT,STRIKE_LIMIT,GRACE_MINUTES,CHEST_PRICE,ITEMS,normalizeRewards,rollover,award,strike,buy,dueCommitment,markHandled,prepareRewards,grantTestCredit,purchaseReward,finishReveal,openPurchasedChest,EQUIPMENT_SLOTS,equippedItems,equipItem,chestOdds} from './rewards.js?v=097';import {FRIEND_LEVELS,normalizeFriendship,friendshipLevel,earnFriendship,friendshipPool} from './friendship.js?v=0910';import {ambientMood,contextualChatter,normalizeReactionClips,createReactionPlayer} from './behavior.js?v=080';import {normalizeStatistics,recordCompletedQuiz,statisticsSnapshot,studyStreaks} from './statistics.js?v=097';import {MILESTONES,normalizeMilestones,unlockMilestones,milestoneProgress} from './achievements.js?v=0910';import {FORMS,normalizeAppearance,companionForm,accessoryAnchor} from './appearance.js?v=097';import {normalizeEffects,createEffectsPlayer} from './effects.js?v=0921';import {PRACTICE_MODES,practicePool,practiceRound,listeningChoices,wordTiles,pointOnPad} from './practice.js?v=098';import {createLocalSaveStore} from './storage.js?v=099';import {normalizeFocus,startFocus,stopFocus,focusRemaining,finishFocus} from './focus.js?v=0910';import {normalizeProfile,profileVersionSupported,profileAge,TRAIT_DEFAULTS} from './profile.js?v=0921';import {createContentRegistry} from './content-registry.js?v=0921';import {PERSONALITIES,TRAIT_INFO,personalityPreset,personalityLine,personalityMotion} from './personality.js?v=0921';import {THEMES,UI_STYLES,normalizeThemePrefs,resolveTheme,applyTheme} from './themes.js?v=0915';import {MOD_LIMITS,parseModPack,exportModPackage,emptyModLibrary,installModPack,changeModLibrary,enabledModThemes,createModStore} from './theme-mods.js?v=0921';import {isCosmeticRef,normalizeCosmetics,activeCosmetics,visualEquipment,COSMETIC_SLOTS} from './cosmetic-assets.js?v=0921';import {activeBehaviorPacks,modDialogueLine} from './behavior-mods.js?v=0921';import {MEDIA_KINDS,activeMedia,selectedMedia,mediaVoiceClips} from './media-mods.js?v=0921';let modMotion=null;import {activeStudyRoom,selectedRoom,roomArtwork} from './study-room-mods.js?v=0921';import {resolveModAvailability,compareModVersions} from './workshop-packaging.js?v=0921';let desktopState=null,desktopChanging=false,desktopAlertSent=null,desktopPointerClick=false;const $=id=>document.getElementById(id);const modStore=createModStore(()=>localStorage);let modRecord=modStore.read(),modRevision=0;const saveStore=createLocalSaveStore(()=>localStorage);const defaults={appearance:'slime',expressiveBehavior:true,reactionVoiceMode:'responsive',reactionClips:{},quizPreset:'classic',quizTypes:['character','sound','english'],progressionPreset:'classic',shortWordsEnabled:true,wordRows:5,wordShare:20,wordLearning:{},testChatter:false,ownerName:'',ownerPronunciation:'',autoDismiss:true,bubbleSeconds:3,showJapanese:true,rate:.95,pitch:1.2,poolMode:'auto',activeKana:[],quiet:false,greetingsEnabled:true,welcomeEnabled:true,idleMinutes:15,showRomaji:true,showEnglish:true,fullness:80,happiness:70,affection:0,last:Date.now(),auto:true,volume:.6,learning:{},introDay:'',introCount:0,difficulty:'adaptive',quizLength:5,learningPoolSize:5,inviteInterval:120,pronounce:true,interval:60,voice:''};const originalSave=saveStore.read();let state={...defaults,...originalSave};state.themePreferences=normalizeThemePrefs(originalSave.themePreferences);const contentRegistry=createContentRegistry();state.profile=profileVersionSupported(originalSave.profile)?normalizeProfile(originalSave.profile,originalSave):originalSave.profile;if(!Array.isArray(state.activeKana))state.activeKana=[];if(!state.voiceV05){state.rate=.95;state.pitch=1.2;state.voiceV05=true}state.rewards=prepareRewards(state.rewards);migrateLearning(state);normalizeStudyPreferences(state);state.friendship=normalizeFriendship(state.friendship,state);state.statistics=normalizeStatistics(state.statistics,state);state.milestones=normalizeMilestones(state.milestones,state);state.appearance=normalizeVisualForm(state.appearance);state.cosmetics=normalizeCosmetics(state.cosmetics);normalizeEffects(state);state.focus=normalizeFocus(state.focus);const effectsPlayer=createEffectsPlayer(window.AudioContext||window.webkitAudioContext);let friendToastTimer=0,expressionTimer=0,milestoneTimer=0;const clipPhrases=[...new Set([...friendshipPool({xp:700},'pet',petLines).map(l=>l[0]),...Object.values(TRAIT_INFO).filter(t=>t.pet).map(t=>t.pet[0]),'えへへ、ありがとう。'])];normalizeBehavior(state);const reactionPlayer=createReactionPlayer(window.Audio);reactionPlayer.preload(state.reactionClips);const clamp=x=>Math.max(0,Math.min(100,x));let replacingSave=false;function save(){if(replacingSave)return;if(!saveStore.write(state))$('notice').textContent='Saving unavailable in this browser.'}function tick(){const now=Date.now();state.fullness=clamp(state.fullness-Math.max(0,now-state.last)/3600000*4);state.last=now;rollover(state.rewards);render();renderRewards();save()}function render(){for(const k of ['fullness','happiness','affection']){$(k).value=state[k];$(k+'Value').textContent=Math.round(state[k])+'%'}renderFriendship();renderMood();renderStudyHome();renderStatistics();renderProfileAge()}let current=lines.together,unlocked=false,startupGreeting=null;let hideTimer=0,speechGeneration=0,speechWatchdog=0;let session=null;const synth=window.speechSynthesis;function voices(){return synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')):[]}function loadVoices(){const select=$('voice');select.replaceChildren(new Option('Automatic Japanese voice',''));for(const v of voices())select.add(new Option(v.name,v.voiceURI));select.value=state.voice;if(select.selectedIndex<0)select.selectedIndex=0}function speak(text=current[0],force=false,onStart=null,onEnd=null,queue=false){
+import {suggestCompanionName} from './name-generator.js?v=0933';
+import {normalizeStudyFocus,studyFocusView} from './study-focus.js?v=0932';import {weeklyRecap} from './weekly-recap.js?v=0932';import {mountLearningPath} from './learning-path-ui.js?v=0932';import {mountConversation} from './conversation-ui.js?v=0932';import {createListeningAudio} from './listening-audio.js?v=0932';import {mountListeningChallenge} from './listening-ui.js?v=0932';import {normalizeGrammarProgress} from './grammar.js?v=0932';import {mountGrammar} from './grammar-notebook.js?v=0932';import {normalizeKanjiProgress} from './kanji.js?v=0932';import {mountKanji} from './kanji-notebook.js?v=0932';import {normalizePersonalWords,addPersonalWord} from './personal-words.js?v=0932';import {mountPersonalWords} from './personal-notebook.js?v=0932';import {dailyWord} from './daily-word.js?v=0932';import {lines,greeting,chatter,petLines,returnLines,pick,period,openingGreeting} from './dialogue.js?v=092';import {buildQuiz,grade,options,matches,kana,migrateLearning,MASTERY_MAX,LEARNING_SCHEMA,eligibleKana} from './learning.js?v=066';import {mountNotebook} from './notebook.js?v=0932';import {shortWords,QUIZ_TYPES,normalizeStudyPreferences,eligibleWords,wordOptions,chooseFormat,studyQuestions,gradeWord} from './words.js?v=091';import {DAILY_CAP,POINTS_PER_CORRECT,STRIKE_LIMIT,GRACE_MINUTES,CHEST_PRICE,ITEMS,normalizeRewards,rollover,award,strike,buy,dueCommitment,markHandled,prepareRewards,grantTestCredit,purchaseReward,finishReveal,openPurchasedChest,EQUIPMENT_SLOTS,equippedItems,equipItem,chestOdds} from './rewards.js?v=0932';import {FRIEND_LEVELS,normalizeFriendship,friendshipLevel,earnFriendship,friendshipPool} from './friendship.js?v=0910';import {ambientMood,contextualChatter,normalizeReactionClips,createReactionPlayer} from './behavior.js?v=080';import {normalizeStatistics,recordCompletedQuiz,statisticsSnapshot,studyStreaks} from './statistics.js?v=097';import {MILESTONES,normalizeMilestones,unlockMilestones,milestoneProgress} from './achievements.js?v=0910';import {FORMS,normalizeAppearance,companionForm,accessoryAnchor} from './appearance.js?v=097';import {normalizeEffects,createEffectsPlayer} from './effects.js?v=0932';import {PRACTICE_MODES,practicePool,practiceRound,listeningChoices,wordTiles,pointOnPad} from './practice.js?v=098';import {createLocalSaveStore} from './storage.js?v=099';import {normalizeFocus,startFocus,stopFocus,focusRemaining,finishFocus} from './focus.js?v=0910';import {normalizeProfile,profileVersionSupported,profileAge,TRAIT_DEFAULTS} from './profile.js?v=0932';import {createContentRegistry} from './content-registry.js?v=0932';import {PERSONALITIES,TRAIT_INFO,personalityPreset,personalityLine,personalityMotion} from './personality.js?v=0932';import {THEMES,UI_STYLES,normalizeThemePrefs,resolveTheme,applyTheme} from './themes.js?v=0938';import {MOD_LIMITS,parseModPack,exportModPackage,emptyModLibrary,installModPack,changeModLibrary,enabledModThemes,createModStore} from './theme-mods.js?v=0932';import {isCosmeticRef,normalizeCosmetics,activeCosmetics,visualEquipment,COSMETIC_SLOTS} from './cosmetic-assets.js?v=0932';import {activeBehaviorPacks,modDialogueLine} from './behavior-mods.js?v=0932';import {MEDIA_KINDS,activeMedia,selectedMedia,mediaVoiceClips} from './media-mods.js?v=0932';let modMotion=null;import {activeStudyRoom,selectedRoom,roomArtwork} from './study-room-mods.js?v=0932';import {resolveModAvailability,compareModVersions} from './workshop-packaging.js?v=0932';let desktopState=null,desktopChanging=false,desktopAlertSent=null,desktopPointerClick=false;const $=id=>document.getElementById(id);const modStore=createModStore(()=>localStorage);let modRecord=modStore.read(),modRevision=0;const saveStore=createLocalSaveStore(()=>localStorage);const defaults={appearance:'slime',expressiveBehavior:true,reactionVoiceMode:'responsive',reactionClips:{},quizPreset:'classic',quizTypes:['character','sound','english'],progressionPreset:'classic',shortWordsEnabled:true,wordRows:5,wordShare:20,wordLearning:{},testChatter:false,ownerName:'',ownerPronunciation:'',autoDismiss:true,bubbleSeconds:3,showJapanese:true,rate:.95,pitch:1.2,poolMode:'auto',activeKana:[],quiet:false,greetingsEnabled:true,welcomeEnabled:true,idleMinutes:15,showRomaji:true,showEnglish:true,fullness:80,happiness:70,affection:0,last:Date.now(),auto:true,volume:.6,learning:{},introDay:'',introCount:0,difficulty:'adaptive',quizLength:5,learningPoolSize:5,inviteInterval:120,pronounce:true,interval:60,voice:''};const originalSave=saveStore.read();let state={...defaults,...originalSave};state.studyFocus=normalizeStudyFocus(originalSave.studyFocus,Object.keys(originalSave).length===0);state.themePreferences=normalizeThemePrefs(originalSave.themePreferences);const contentRegistry=createContentRegistry();state.profile=profileVersionSupported(originalSave.profile)?normalizeProfile(originalSave.profile,originalSave):originalSave.profile;if(!Array.isArray(state.activeKana))state.activeKana=[];if(!state.voiceV05){state.rate=.95;state.pitch=1.2;state.voiceV05=true}state.rewards=prepareRewards(state.rewards);migrateLearning(state);normalizeStudyPreferences(state);state.friendship=normalizeFriendship(state.friendship,state);state.statistics=normalizeStatistics(state.statistics,state);state.milestones=normalizeMilestones(state.milestones,state);state.appearance=normalizeVisualForm(state.appearance);state.cosmetics=normalizeCosmetics(state.cosmetics);normalizeEffects(state);state.focus=normalizeFocus(state.focus);const effectsPlayer=createEffectsPlayer(window.AudioContext||window.webkitAudioContext);let friendToastTimer=0,expressionTimer=0,milestoneTimer=0;const clipPhrases=[...new Set([...friendshipPool({xp:700},'pet',petLines).map(l=>l[0]),...Object.values(TRAIT_INFO).filter(t=>t.pet).map(t=>t.pet[0]),'えへへ、ありがとう。'])];normalizeBehavior(state);const reactionPlayer=createReactionPlayer(window.Audio);reactionPlayer.preload(state.reactionClips);const clamp=x=>Math.max(0,Math.min(100,x));let replacingSave=false;function save(){if(replacingSave)return;if(!saveStore.write(state))$('notice').textContent='Saving unavailable in this browser.'}function tick(){const now=Date.now();state.fullness=clamp(state.fullness-Math.max(0,now-state.last)/3600000*4);state.last=now;rollover(state.rewards);render();renderRewards();save()}function render(){for(const k of ['fullness','happiness','affection']){$(k).value=state[k];$(k+'Value').textContent=Math.round(state[k])+'%'}renderFriendship();renderMood();renderStudyHome();if($('dailyWordDialog').open)renderDailyWord();renderStatistics();renderProfileAge()}let current=lines.together,unlocked=false,startupGreeting=null;let hideTimer=0,speechGeneration=0,speechWatchdog=0;let session=null;const synth=window.speechSynthesis;function voices(){return synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith('ja')):[]}function loadVoices(){const select=$('voice');select.replaceChildren(new Option('Automatic Japanese voice',''));for(const v of voices())select.add(new Option(v.name,v.voiceURI));select.value=state.voice;if(select.selectedIndex<0)select.selectedIndex=0}function speak(text=current[0],force=false,onStart=null,onEnd=null,queue=false){
  if(typeof text!=='string')text=current[0];
  if(state.quiet&&!force||!synth||!voices().length||state.volume===0){onStart?.();onEnd?.();if(!state.quiet&&state.volume>0&&(!synth||!voices().length))$('notice').textContent='No Japanese voice found. Install a Japanese speech voice in Windows or try another browser.';return}
  const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.voice=voices().find(v=>v.voiceURI===state.voice)||voices()[0];u.volume=state.volume;const isKana=kana.some(k=>k.char===text);u.rate=isKana?1:state.rate;u.pitch=isKana?1:state.pitch;
@@ -14,7 +15,46 @@ function say(line,queue=false,pronunciation=''){
  const finish=()=>{if(gen===speechGeneration&&current===line){clearTimeout(speechWatchdog);scheduleHide()}};show();
  if(state.auto&&unlocked&&!state.quiet){speechWatchdog=setTimeout(finish,20000);speak(line[3]||line[0],false,show,()=>{finish();if(pronunciation&&state.pronounce&&gen===speechGeneration)speak(pronunciation,false,null,null,true)},queue)}else{show();finish();if(pronunciation&&state.pronounce&&unlocked&&!state.quiet)speak(pronunciation)}
 }
-let lastChatterJapanese='',lastTalk=Date.now();function talk(manual=false){if(session)return;if(manual===true){gainFriendship('talk',2);save()}const pool=friendshipPool(state.friendship,'chatter',chatter);const base=state.expressiveBehavior?contextualChatter(state,pool,lastChatterJapanese):pick(pool,current);const line=state.expressiveBehavior&&ambientMood(state)!=='hungry'&&ambientMood(state)!=='gentle'?characterLine('chatter',base,lastChatterJapanese):base;lastChatterJapanese=line[0];say(friendshipLevel(state.friendship)>=3?ownerLine(line):line);lastTalk=Date.now()}document.addEventListener('click',e=>{if(unlocked)return;unlocked=true;const arrival=startupGreeting;startupGreeting=null;if(!arrival||current!==arrival)return;const competing=e.target.closest('#pet, #feed, #talk, #speak, #test, #effectsPreview, #quietToggle, #endPractice, #desktopTalk, #desktopStudy');if(state.auto&&!state.quiet&&!competing)say(arrival);else scheduleHide()},{capture:true});$('pet').onclick=e=>{if(desktopPointerClick&&e?.detail>0){desktopPointerClick=false;return}if(desktopState?.mode==='icon'){if(!e||e.detail===0)requestDesktopMode(desktopState.preferredCompact||'compact');return}state.affection=clamp(state.affection+2);state.happiness=clamp(state.happiness+3);react('happy');gainFriendship('pet',1);playEffect('pet');showExpression('pet');petReaction();render();save()};$('feed').onclick=()=>{if(!session)startQuiz()};$('talk').onclick=()=>talk(true);$('speak').onclick=()=>{clearTimeout(hideTimer);speak(current[3]||current[0],true,null,scheduleHide)};$('test').onclick=()=>{if(session)return;say(ownerLine(greeting()));if(!state.auto||state.quiet)speak(current[3]||current[0],true)};$('settings').onclick=()=>{if(!$('settingsDialog').open)$('settingsDialog').showModal()};$('settingsClose').onclick=()=>{$('settingsDialog').close();renderStudyHome()};$('settingsDialog').onclose=()=>renderStudyHome();for(const k of ['auto','volume','interval','voice','difficulty','quizLength','learningPoolSize','inviteInterval','pronounce','greetingsEnabled','welcomeEnabled','idleMinutes','showRomaji','showEnglish','rate','pitch','autoDismiss','bubbleSeconds','showJapanese','ownerName','ownerPronunciation','testChatter']){const el=$(k);if(!el)continue;if((['auto','pronounce','greetingsEnabled','welcomeEnabled','showRomaji','showEnglish','autoDismiss','showJapanese','testChatter'].includes(k)))el.checked=state[k];else el.value=state[k];el.onchange=()=>{state[k]=(['auto','pronounce','greetingsEnabled','welcomeEnabled','showRomaji','showEnglish','autoDismiss','showJapanese','testChatter'].includes(k))?el.checked:(['voice','difficulty','ownerName','ownerPronunciation'].includes(k))?el.value:Math.max(Number(el.min),Math.min(Number(el.max),Number.isFinite(Number(el.value))?Number(el.value):Number(el.min)));updateVoiceReadouts();applyTranslations();if(k==='autoDismiss'||k==='bubbleSeconds')scheduleHide();if(k==='testChatter'||k==='interval')lastTalk=Date.now();save()}}if(synth){loadVoices();synth.addEventListener('voiceschanged',loadVoices)}let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){stopModMedia();hiddenAt=Date.now();tick()}else{tick();if(window.miguruDesktop&&desktopState)checkCommitments();if(!state.focus.active&&!session&&!state.quiet&&state.welcomeEnabled&&hiddenAt&&Date.now()-hiddenAt>=state.idleMinutes*60000){say(ownerLine(characterArrival(pick(friendshipPool(state.friendship,'back',returnLines),current))));lastTalk=Date.now()}hiddenAt=0}});setInterval(()=>{tick();checkCommitments();if(!state.focus.active&&!document.hidden&&!session&&!state.quiet&&!document.querySelector('dialog[open]')){if(state.greetingsEnabled&&period()!==lastPeriod){lastPeriod=period();say(ownerLine(characterArrival(greeting())));lastTalk=Date.now()}else if(state.inviteInterval>0&&Date.now()-lastInvite>=state.inviteInterval*60000&&(state.fullness<50||(eligibleKana(state).some(k=>state.learning[k.char]?.due<=Date.now())||eligibleWords(state).some(w=>state.wordLearning[w.char]?.due<=Date.now()))))invite();else if(!state.testChatter&&state.interval>0&&Date.now()-lastTalk>=state.interval*60000)talk()}},30000);tick();
+
+// Phase 9A: read-only daily vocabulary; does not modify any save or quiz records.
+let displayedDailyWord=null;
+function renderDailyWord(reset=false){
+ const today=dailyWord();
+ if(!today)return;
+ if(reset||displayedDailyWord?.day!==today.day){
+  displayedDailyWord=today;
+  const w=today.word;
+  $('dailyWordDate').textContent=today.day;
+  $('dailyWordWritten').textContent=w.written;
+  $('dailyWordReading').textContent=w.reading;
+  $('dailyWordMeaning').textContent=w.meaning;
+  $('dailyWordExample').textContent=w.example;
+  $('dailyWordExampleReading').textContent=w.exampleReading;
+  $('dailyWordTranslation').textContent=w.translation;
+  $('dailyWordAnswer').hidden=true;$('dailyWordSaveStatus').textContent='';
+  $('dailyWordReveal').textContent='Reveal meaning and example';
+  $('dailyWordReveal').setAttribute('aria-expanded','false');
+ }
+ const audio=!!synth&&voices().length>0&&state.volume>0&&!state.quiet&&!state.focus.active;
+ $('dailyWordListen').disabled=!audio;
+ $('dailyWordExampleListen').disabled=!audio;
+ $('dailyWordAudioNote').textContent=state.quiet||state.focus.active?'Audio paused during quiet or focus mode.':audio?'Listen to the word or example when you want.':'Japanese speech is unavailable or muted on this device.';
+}
+function commitPersonalWords(next){if(replacingSave)return false;const candidate={...state,personalWords:next};if(!saveStore.write(candidate))return false;state.personalWords=next;return true}
+function personalAudioAvailable(){return !!synth&&voices().length>0&&state.volume>0&&!state.quiet&&!state.focus.active}
+function initDailyWord(){
+ $('dailyWordOpen').onclick=()=>{if(session||document.querySelector('dialog[open]'))return;renderDailyWord(true);$('dailyWordDialog').showModal()};
+ $('dailyWordSave').onclick=()=>{renderDailyWord();try{const w=displayedDailyWord?.word;if(!w)throw Error('Daily word unavailable.');const next=addPersonalWord(state.personalWords,{written:w.written,reading:w.reading,meaning:w.meaning,note:w.example+' · '+w.translation});if(!commitPersonalWords(next))throw Error('Saving unavailable.');$('dailyWordSaveStatus').textContent='Saved to My words.'}catch(e){$('dailyWordSaveStatus').textContent=e.message}};
+ $('dailyWordClose').onclick=()=>$('dailyWordDialog').close();
+ $('dailyWordReveal').onclick=()=>{renderDailyWord();const reveal=$('dailyWordAnswer').hidden;$('dailyWordAnswer').hidden=!reveal;$('dailyWordReveal').textContent=reveal?'Hide meaning and example':'Reveal meaning and example';$('dailyWordReveal').setAttribute('aria-expanded',String(reveal))};
+ $('dailyWordListen').onclick=()=>{renderDailyWord();if(!$('dailyWordListen').disabled&&displayedDailyWord)speak(displayedDailyWord.word.reading,true)};
+ $('dailyWordExampleListen').onclick=()=>{renderDailyWord();if(!$('dailyWordExampleListen').disabled&&displayedDailyWord&&!$('dailyWordAnswer').hidden)speak(displayedDailyWord.word.exampleReading,true)};
+}
+initDailyWord();
+ mountLearningPath(()=>state,()=>!session&&!document.querySelector('dialog[open]'),target=>{if(session||document.querySelector('dialog[open]'))return;if(target==='practice')$('practiceOpen').click();else if(target==='daily')$('dailyWordOpen').click();else{$('openNotebook').click();if($(target).hidden)$('notebookShowAll').click();$(target).click()}},()=>state.studyFocus);
+ 
+
+let lastChatterJapanese='',lastTalk=Date.now();function talk(manual=false){if(session)return;if(manual===true){gainFriendship('talk',2);save()}const pool=friendshipPool(state.friendship,'chatter',chatter);const base=state.expressiveBehavior?contextualChatter(state,pool,lastChatterJapanese):pick(pool,current);const line=state.expressiveBehavior&&ambientMood(state)!=='hungry'&&ambientMood(state)!=='gentle'?characterLine('chatter',base,lastChatterJapanese):base;lastChatterJapanese=line[0];say(friendshipLevel(state.friendship)>=3?ownerLine(line):line);lastTalk=Date.now()}document.addEventListener('click',e=>{if(unlocked)return;unlocked=true;const arrival=startupGreeting;startupGreeting=null;if(!arrival||current!==arrival)return;const competing=e.target.closest('#pet, #feed, #talk, #speak, #test, #effectsPreview, #quietToggle, #endPractice, #dailyWordOpen, #dailyWordListen, #dailyWordExampleListen, #practiceOpen, #challengePlay, #challengeSlow, #desktopTalk, #desktopStudy');if(state.auto&&!state.quiet&&!competing)say(arrival);else scheduleHide()},{capture:true});$('pet').onclick=e=>{if(desktopPointerClick&&e?.detail>0){desktopPointerClick=false;return}if(desktopState?.mode==='icon'){if(!e||e.detail===0)requestDesktopMode(desktopState.preferredCompact||'compact');return}state.affection=clamp(state.affection+2);state.happiness=clamp(state.happiness+3);react('happy');gainFriendship('pet',1);playEffect('pet');showExpression('pet');petReaction();render();save()};$('feed').onclick=()=>{if(!session)startQuiz()};$('talk').onclick=()=>talk(true);$('speak').onclick=()=>{clearTimeout(hideTimer);speak(current[3]||current[0],true,null,scheduleHide)};$('test').onclick=()=>{if(session)return;say(ownerLine(greeting()));if(!state.auto||state.quiet)speak(current[3]||current[0],true)};$('settings').onclick=()=>{if(!$('settingsDialog').open)$('settingsDialog').showModal()};$('settingsClose').onclick=()=>{$('settingsDialog').close();renderStudyHome()};$('settingsDialog').onclose=()=>renderStudyHome();for(const k of ['auto','volume','interval','voice','difficulty','quizLength','learningPoolSize','inviteInterval','pronounce','greetingsEnabled','welcomeEnabled','idleMinutes','showRomaji','showEnglish','rate','pitch','autoDismiss','bubbleSeconds','showJapanese','ownerName','ownerPronunciation','testChatter']){const el=$(k);if(!el)continue;if((['auto','pronounce','greetingsEnabled','welcomeEnabled','showRomaji','showEnglish','autoDismiss','showJapanese','testChatter'].includes(k)))el.checked=state[k];else el.value=state[k];el.onchange=()=>{state[k]=(['auto','pronounce','greetingsEnabled','welcomeEnabled','showRomaji','showEnglish','autoDismiss','showJapanese','testChatter'].includes(k))?el.checked:(['voice','difficulty','ownerName','ownerPronunciation'].includes(k))?el.value:Math.max(Number(el.min),Math.min(Number(el.max),Number.isFinite(Number(el.value))?Number(el.value):Number(el.min)));updateVoiceReadouts();applyTranslations();if(k==='autoDismiss'||k==='bubbleSeconds')scheduleHide();if(k==='testChatter'||k==='interval')lastTalk=Date.now();save()}}if(synth){loadVoices();synth.addEventListener('voiceschanged',loadVoices)}let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){stopModMedia();hiddenAt=Date.now();tick()}else{tick();if(!state.focus.active&&!session&&!state.quiet&&state.welcomeEnabled&&hiddenAt&&Date.now()-hiddenAt>=state.idleMinutes*60000){say(ownerLine(characterArrival(pick(friendshipPool(state.friendship,'back',returnLines),current))));lastTalk=Date.now()}hiddenAt=0}});setInterval(()=>{tick();checkCommitments();if(!state.focus.active&&!document.hidden&&!session&&!state.quiet&&!document.querySelector('dialog[open]')){if(state.greetingsEnabled&&period()!==lastPeriod){lastPeriod=period();say(ownerLine(characterArrival(greeting())));lastTalk=Date.now()}else if(state.inviteInterval>0&&Date.now()-lastInvite>=state.inviteInterval*60000&&(state.fullness<50||(eligibleKana(state).some(k=>state.learning[k.char]?.due<=Date.now())||eligibleWords(state).some(w=>state.wordLearning[w.char]?.due<=Date.now()))))invite();else if(!state.testChatter&&state.interval>0&&Date.now()-lastTalk>=state.interval*60000)talk()}},30000);tick();
 let lastInvite=Date.now(),lastPeriod=period();
 const panel=$('quiz'),actions=$('quizActions'),card=$('quizCard');
 function button(label,action,parent=panel){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;parent.append(b);return b}
@@ -63,9 +103,12 @@ function question(){
  if(format==='sound')prompt.firstElementChild?.focus();else if(panel.querySelectorAll('.quiz-option').length)panel.firstElementChild?.focus();
 }
 function answer(ok,selected){if(!session||session.answered||session.introducing)return;session.answered=true;renderRoundProgress();const k=session.questions[session.index],record=(k.kind==='word'?state.wordLearning:state.learning)[k.char];const oldLevel=record?.level??0;if(!session.manual){if(k.kind==='word')gradeWord(state,k,ok);else grade(state,k,ok)}const newLevel=record?.level??oldLevel;if(!session.manual&&newLevel>oldLevel){session.gains=(session.gains||0)+1;if(newLevel===MASTERY_MAX)session.mastered=(session.mastered||0)+1}react(ok?'happy':'gentle');showExpression(ok?'correct':'encourage');if(ok)session.correct++;else if(!session.manual)recordStrike('wrong');const before=state.fullness;state.fullness=clamp(before+(ok?10:3));const gainedFood=state.fullness-before;session.food+=gainedFood;if(session.index===session.questions.length-1){session.completed=true;state.rewards.active=false;if(!session.manual){session.bondGain=gainFriendship('study',session.questions.length*2);recordCompletedQuiz(state.statistics,session.questions.length,session.correct)}rollover(state.rewards);const firstDaily=!state.rewards.quizDone;session.points=session.manual?0:award(state.rewards,session.correct);renderRewards();if(!session.manual&&firstDaily&&state.rewards.quizDone)celebrateDaily()}state.happiness=clamp(state.happiness+2);const earned=session.manual?[]:checkMilestones(false);playEffect(earned.length?'achievement':!ok?'gentle':newLevel>oldLevel?(newLevel===MASTERY_MAX?'mastered':'mastery'):'correct');render();save();showStudyReward(ok,gainedFood);showMasteryReward(k,oldLevel,newLevel,ok);for(const b of panel.querySelectorAll('button,input'))b.disabled=true;for(const b of panel.querySelectorAll('.quiz-option')){if(b.dataset.answer==='yes'){b.classList.add('correct-answer');b.textContent+=' ✓'}else if(b===selected){b.classList.add('wrong-answer');b.textContent+=' ×'}}if(selected?.tagName==='INPUT')selected.classList.add(ok?'correct-answer':'wrong-answer');const f=$('quizFeedback');f.className=ok?'good':'retry';f.textContent=(ok?'✓ Correct!':'Not quite — keep going!')+' · '+k.char+' = '+k.sound+(k.kind==='word'?' · '+k.meaning:'');say(characterLine(ok?'correct':'encourage',ok?['すごい！','Sugoi!','Amazing!']:['だいじょうぶ！','Daijōbu!','It’s okay!']),false,k.char);button('Replay sound',()=>speak(k.char,true),actions);const answeredSession=session,answeredIndex=session.index;button(session.index+1===session.questions.length?'Finish':'Next',()=>{if(session!==answeredSession||session.index!==answeredIndex||!session.answered)return;session.index++;if(session.index===session.questions.length){resetPanel();showCompletion();say(ownerLine(pick(friendshipPool(state.friendship,'study',[['ごちそうさま！','Gochisōsama!','Thank you for the meal!']]),current)));if(!session.manual)button('Study again',()=>{if(session===answeredSession&&session.completed)startQuiz()},actions);button('Done',()=>{if(session===answeredSession)endQuiz()},actions)}else question()},actions);actions.children[actions.children.length-1]?.focus()}
-mountNotebook(()=>state,text=>speak(text,true),k=>{if(session){$('notice').textContent='Finish your current quiz first.';return false}session={questions:[k],index:0,correct:0,food:0,answered:false,manual:true};state.rewards.active=false;save();question();return true},save);
+const grammarNotebook=mountGrammar(()=>state.grammarProgress,next=>{if(replacingSave)return false;const candidate={...state,grammarProgress:next};if(!saveStore.write(candidate))return false;state.grammarProgress=next;return true},text=>speak(text,true),personalAudioAvailable);
+const kanjiNotebook=mountKanji(()=>state.kanjiProgress,next=>{if(replacingSave)return false;const candidate={...state,kanjiProgress:next};if(!saveStore.write(candidate))return false;state.kanjiProgress=next;return true},text=>speak(text,true),personalAudioAvailable);
+const personalNotebook=mountPersonalWords(()=>state.personalWords,commitPersonalWords,text=>speak(text,true),personalAudioAvailable);
+mountNotebook(()=>state,text=>speak(text,true),k=>{if(session){$('notice').textContent='Finish your current quiz first.';return false}session={questions:[k],index:0,correct:0,food:0,answered:false,manual:true};state.rewards.active=false;save();question();return true},save,personalNotebook,kanjiNotebook,grammarNotebook);
 $('exportSave').onclick=()=>{tick();const blob=new Blob([saveStore.backup(state)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='miguru-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('importSave').onchange=async()=>{const file=$('importSave').files[0];if(!file)return;try{if(file.size>2000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.format!=='miguru'||data.version!==1||!data.state||typeof data.state.learning!=='object'||!data.state.learning||Array.isArray(data.state.learning))throw Error('Invalid save');const src=data.state;if(!profileVersionSupported(src.profile))throw Error('Unsupported companion profile version; use a newer Miguru version.');const next={...defaults,learning:{}};for(const k of ['fullness','happiness','affection','volume','last','interval','quizLength','learningPoolSize','inviteInterval','introCount','idleMinutes','rate','pitch','bubbleSeconds']){const limits={fullness:[0,100],happiness:[0,100],affection:[0,100],volume:[0,1],last:[0,Date.now()],interval:[0,1440],idleMinutes:[1,120],rate:[.5,1.5],pitch:[.5,2],bubbleSeconds:[1,30],quizLength:[1,20],learningPoolSize:[1,20],inviteInterval:[0,1440],introCount:[0,92]};if(Number.isFinite(src[k]))next[k]=Math.max(limits[k][0],Math.min(limits[k][1],src[k]))}for(const k of ['quizLength','learningPoolSize','inviteInterval','introCount'])next[k]=Math.floor(next[k]);for(const k of ['auto','pronounce','quiet','greetingsEnabled','welcomeEnabled','showRomaji','showEnglish','autoDismiss','showJapanese','testChatter'])if(typeof src[k]==='boolean')next[k]=src[k];for(const k of ['voice','introDay'])if(typeof src[k]==='string')next[k]=src[k].slice(0,300);next.ownerName=typeof src.ownerName==='string'?src.ownerName.slice(0,60):'';next.ownerPronunciation=typeof src.ownerPronunciation==='string'?src.ownerPronunciation.slice(0,80):'';next.rewards=prepareRewards(src.rewards);if(state.rewards.testCredit)next.rewards.testCredit=true;next.rewards.pending=null;next.rewards.active=false;next.voiceV05=true;next.poolMode=src.poolMode==='custom'?'custom':'auto';next.activeKana=Array.isArray(src.activeKana)?[...new Set(src.activeKana.filter(ch=>kana.some(k=>k.char===ch)))]:[];if(['easy','normal','hard','adaptive'].includes(src.difficulty))next.difficulty=src.difficulty;for(const k of kana){const r=src.learning[k.char];if(!r)continue;if(!Number.isInteger(r.level)||r.level<0||r.level>(src.learningSchema===LEARNING_SCHEMA?MASTERY_MAX:6)||!Number.isFinite(r.due)||r.due<0||r.due>8640000000000000||!Number.isSafeInteger(r.right)||r.right<0||!Number.isSafeInteger(r.wrong)||r.wrong<0)throw Error('Invalid kana record');next.learning[k.char]={level:r.level,due:r.due,right:r.right,wrong:r.wrong,lastWrong:r.lastWrong===true,introduced:r.introduced===true,history:Array.isArray(r.history)?r.history.filter(x=>x&&typeof x.ok==='boolean'&&Number.isFinite(x.at)&&x.at>=0&&x.at<=Date.now()).slice(-200).map(x=>({at:x.at,ok:x.ok})):[]}}next.learningSchema=src.learningSchema===LEARNING_SCHEMA?LEARNING_SCHEMA:1;migrateLearning(next);for(const k of ['quizPreset','quizTypes','progressionPreset','shortWordsEnabled','wordRows','wordShare','excludedWords'])if(Object.prototype.hasOwnProperty.call(src,k))next[k]=src[k];normalizeStudyPreferences(next);next.wordLearning={};for(const w of shortWords){const r=src.wordLearning?.[w.char];if(!r)continue;if(!Number.isInteger(r.level)||r.level<0||r.level>MASTERY_MAX||!Number.isFinite(r.due)||r.due<0||r.due>8640000000000000||!Number.isSafeInteger(r.right)||r.right<0||!Number.isSafeInteger(r.wrong)||r.wrong<0)throw Error('Invalid word record');next.wordLearning[w.char]={level:r.level,due:r.due,right:r.right,wrong:r.wrong,lastWrong:r.lastWrong===true,introduced:r.introduced===true,history:Array.isArray(r.history)?r.history.filter(x=>x&&typeof x.ok==='boolean'&&Number.isFinite(x.at)&&x.at>=0&&x.at<=Date.now()).slice(-200).map(x=>({at:x.at,ok:x.ok})):[]}}next.friendship=normalizeFriendship(src.friendship,next);next.statistics=normalizeStatistics(src.statistics,next);next.milestones=normalizeMilestones(src.milestones,next);next.appearance=normalizeVisualForm(src.appearance);next.cosmetics=normalizeCosmetics(src.cosmetics);next.effectsEnabled=src.effectsEnabled;next.effectsVolume=src.effectsVolume;normalizeEffects(next);next.focus=normalizeFocus(src.focus);next.focus.active=null;next.profile=normalizeProfile(src.profile,src);next.themePreferences=normalizeThemePrefs(state.themePreferences);next.expressiveBehavior=src.expressiveBehavior!==false;next.reactionVoiceMode=src.reactionVoiceMode;next.reactionClips=src.reactionClips;normalizeBehavior(next);if(!confirm('Replace your current Miguru progress with this backup?'))return;if(!saveStore.write(next))throw Error('Save storage unavailable');replacingSave=true;location.reload()}catch(e){$('notice').textContent='Import failed: '+e.message}finally{$('importSave').value=''}};
+$('importSave').onchange=async()=>{const file=$('importSave').files[0];if(!file)return;try{if(file.size>2000000)throw Error('File too large');const data=JSON.parse(await file.text());if(data.format!=='miguru'||data.version!==1||!data.state||typeof data.state.learning!=='object'||!data.state.learning||Array.isArray(data.state.learning))throw Error('Invalid save');const src=data.state;if(!profileVersionSupported(src.profile))throw Error('Unsupported companion profile version; use a newer Miguru version.');const next={...defaults,learning:{}};for(const k of ['fullness','happiness','affection','volume','last','interval','quizLength','learningPoolSize','inviteInterval','introCount','idleMinutes','rate','pitch','bubbleSeconds']){const limits={fullness:[0,100],happiness:[0,100],affection:[0,100],volume:[0,1],last:[0,Date.now()],interval:[0,1440],idleMinutes:[1,120],rate:[.5,1.5],pitch:[.5,2],bubbleSeconds:[1,30],quizLength:[1,20],learningPoolSize:[1,20],inviteInterval:[0,1440],introCount:[0,92]};if(Number.isFinite(src[k]))next[k]=Math.max(limits[k][0],Math.min(limits[k][1],src[k]))}for(const k of ['quizLength','learningPoolSize','inviteInterval','introCount'])next[k]=Math.floor(next[k]);for(const k of ['auto','pronounce','quiet','greetingsEnabled','welcomeEnabled','showRomaji','showEnglish','autoDismiss','showJapanese','testChatter'])if(typeof src[k]==='boolean')next[k]=src[k];for(const k of ['voice','introDay'])if(typeof src[k]==='string')next[k]=src[k].slice(0,300);next.ownerName=typeof src.ownerName==='string'?src.ownerName.slice(0,60):'';next.ownerPronunciation=typeof src.ownerPronunciation==='string'?src.ownerPronunciation.slice(0,80):'';next.rewards=prepareRewards(src.rewards);if(state.rewards.testCredit)next.rewards.testCredit=true;next.rewards.pending=null;next.rewards.active=false;next.voiceV05=true;next.studyFocus=normalizeStudyFocus(src.studyFocus);next.poolMode=src.poolMode==='custom'?'custom':'auto';next.activeKana=Array.isArray(src.activeKana)?[...new Set(src.activeKana.filter(ch=>kana.some(k=>k.char===ch)))]:[];if(['easy','normal','hard','adaptive'].includes(src.difficulty))next.difficulty=src.difficulty;for(const k of kana){const r=src.learning[k.char];if(!r)continue;if(!Number.isInteger(r.level)||r.level<0||r.level>(src.learningSchema===LEARNING_SCHEMA?MASTERY_MAX:6)||!Number.isFinite(r.due)||r.due<0||r.due>8640000000000000||!Number.isSafeInteger(r.right)||r.right<0||!Number.isSafeInteger(r.wrong)||r.wrong<0)throw Error('Invalid kana record');next.learning[k.char]={level:r.level,due:r.due,right:r.right,wrong:r.wrong,lastWrong:r.lastWrong===true,introduced:r.introduced===true,history:Array.isArray(r.history)?r.history.filter(x=>x&&typeof x.ok==='boolean'&&Number.isFinite(x.at)&&x.at>=0&&x.at<=Date.now()).slice(-200).map(x=>({at:x.at,ok:x.ok})):[]}}next.learningSchema=src.learningSchema===LEARNING_SCHEMA?LEARNING_SCHEMA:1;migrateLearning(next);for(const k of ['quizPreset','quizTypes','progressionPreset','shortWordsEnabled','wordRows','wordShare','excludedWords'])if(Object.prototype.hasOwnProperty.call(src,k))next[k]=src[k];normalizeStudyPreferences(next);next.wordLearning={};for(const w of shortWords){const r=src.wordLearning?.[w.char];if(!r)continue;if(!Number.isInteger(r.level)||r.level<0||r.level>MASTERY_MAX||!Number.isFinite(r.due)||r.due<0||r.due>8640000000000000||!Number.isSafeInteger(r.right)||r.right<0||!Number.isSafeInteger(r.wrong)||r.wrong<0)throw Error('Invalid word record');next.wordLearning[w.char]={level:r.level,due:r.due,right:r.right,wrong:r.wrong,lastWrong:r.lastWrong===true,introduced:r.introduced===true,history:Array.isArray(r.history)?r.history.filter(x=>x&&typeof x.ok==='boolean'&&Number.isFinite(x.at)&&x.at>=0&&x.at<=Date.now()).slice(-200).map(x=>({at:x.at,ok:x.ok})):[]}}if(src.personalWords!==undefined)next.personalWords=normalizePersonalWords(src.personalWords);if(src.kanjiProgress!==undefined)next.kanjiProgress=normalizeKanjiProgress(src.kanjiProgress);if(src.grammarProgress!==undefined)next.grammarProgress=normalizeGrammarProgress(src.grammarProgress);next.friendship=normalizeFriendship(src.friendship,next);next.statistics=normalizeStatistics(src.statistics,next);next.milestones=normalizeMilestones(src.milestones,next);next.appearance=normalizeVisualForm(src.appearance);next.cosmetics=normalizeCosmetics(src.cosmetics);next.effectsEnabled=src.effectsEnabled;next.effectsVolume=src.effectsVolume;normalizeEffects(next);next.focus=normalizeFocus(src.focus);next.focus.active=null;next.profile=normalizeProfile(src.profile,src);next.themePreferences=normalizeThemePrefs(state.themePreferences);next.expressiveBehavior=src.expressiveBehavior!==false;next.reactionVoiceMode=src.reactionVoiceMode;next.reactionClips=src.reactionClips;normalizeBehavior(next);if(!confirm('Replace your current Miguru progress with this backup?'))return;if(!saveStore.write(next))throw Error('Save storage unavailable');replacingSave=true;location.reload()}catch(e){$('notice').textContent='Import failed: '+e.message}finally{$('importSave').value=''}};
 
 function applyTranslations(){$('jp').hidden=!state.showJapanese;$('romaji').hidden=!state.showRomaji;$('english').hidden=!state.showEnglish;$('dismiss').hidden=state.autoDismiss;}
 function react(mood){const pet=$('pet');pet.dataset.mood=mood;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;modMotion?.cancel?.();modMotion=null;const custom=state.expressiveBehavior?selectedMedia(modRecord.library,state.profile,'animation')?.motions[mood]:null;if(custom){modMotion=pet.animate?.(custom.frames.map(([x,y])=>({scale:x+' '+y})),{duration:custom.duration});return}const motion=state.expressiveBehavior?personalityMotion(state.profile,availableModPersonalities()):{bounce:1,pace:1};pet.animate?.([{scale:'1'},{scale:mood==='happy'?(1+.13*motion.bounce)+' '+(1-.08*motion.bounce):'.96 1.03'},{scale:'1'}],{duration:300*motion.pace});}
@@ -296,28 +339,46 @@ function showCompletion(){
 }
 
 /* A reveal can be resumed after closing or reloading; it never rolls a second item. */
-let revealTimer=0,revealGeneration=0,revealVisible=false;
+const CHEST_ARM_DELAY=400;
+let revealTimer=0,revealGeneration=0,revealVisible=false,chestArmTimer=0,chestArmed=false;
+function disarmChest(){clearTimeout(chestArmTimer);chestArmed=false;$('revealChest').disabled=true;$('chestOpen').disabled=true}
 function showShopReveal(animate=false,freshPurchase=false){
  const p=state.rewards.pendingReveal,item=ITEMS.find(i=>i.id===p?.id);
  if(!item){state.rewards.pendingReveal=null;save();shopView(false);return}
- clearTimeout(revealTimer);const generation=++revealGeneration;revealVisible=false;
+ clearTimeout(revealTimer);disarmChest();const generation=++revealGeneration;revealVisible=false;
  shopView('reveal');
  const chest=p.source==='chest',sealed=chest&&!p.opened,motion=animate&&chest&&p.opened&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const stage=$('revealStage');for(const cls of ['opening','revealed','sealed'])stage.classList.remove(cls);
- $('revealChest').hidden=!chest;$('revealChest').disabled=!sealed;
+ $('revealChest').hidden=!chest;$('revealChest').disabled=true;$('chestOpen').disabled=true;
  $('revealChest').setAttribute('aria-label',sealed?'Open mystery chest':'Mystery chest');
  $('revealItemIcon').hidden=true;$('revealDetails').hidden=true;$('revealSkip').hidden=!motion;
- $('chestPrompt').hidden=!sealed;$('chestOpen').hidden=!sealed;
+ $('chestPrompt').hidden=!sealed;$('chestPrompt').textContent='Tap your chest to open it!';$('chestOpen').hidden=!sealed;
  $('revealName').textContent='';$('revealRarity').textContent='';$('revealStage').dataset.rarity='';$('revealItemIcon').textContent='';
  $('revealHeading').textContent=sealed?'Your treasure awaits!':chest?'A little treasure...':'New item discovered!';
  $('revealStatus').textContent=sealed?'Mystery chest acquired. Ready to open.':motion?'Opening mystery chest':'';
- if(sealed){stage.classList.add('sealed');if(freshPurchase)playEffect('discovery');return}
+ if(sealed){
+  stage.classList.add('sealed');
+  // Move focus off the removed purchase control. Do not focus an opening button
+  // until the initial purchase/reopen gesture has settled.
+  $('revealHeading').focus();
+  if(freshPurchase)playEffect('discovery');
+  chestArmTimer=setTimeout(()=>{
+   if(generation!==revealGeneration||!$('shopDialog').open||$('revealPanel').hidden||state.rewards.pendingReveal?.source!=='chest'||state.rewards.pendingReveal.opened!==false)return;
+   chestArmed=true;$('revealChest').disabled=false;$('chestOpen').disabled=false;
+  },CHEST_ARM_DELAY);
+  return
+ }
  if(motion){stage.classList.add('opening');playEffect('chest');revealTimer=setTimeout(()=>{if(generation===revealGeneration&&$('shopDialog').open)revealShopItem(true)},1500)}
  else revealShopItem(animate||freshPurchase);
 }
-function openChestInteraction(){
- if(!openPurchasedChest(state.rewards))return;
- save();showShopReveal(true);
+function openChestInteraction(event){
+ if(!chestArmed||!$('shopDialog').open||$('revealPanel').hidden||!$('revealStage').classList.contains('sealed')||event?.repeat)return;
+ // Persist the explicit open transition before starting animation; a failed
+ // storage write leaves the existing paid chest sealed and retryable.
+ const r=state.rewards,next={...r,pendingReveal:r.pendingReveal?{...r.pendingReveal}:null};
+ if(!openPurchasedChest(next))return;
+ if(!saveStore.write({...state,rewards:next})){$('revealStatus').textContent='Could not save. Your chest is still closed. Try again.';$('chestPrompt').textContent='Could not save. Try opening again.';return}
+ state.rewards=next;disarmChest();showShopReveal(true);
 }
 function revealShopItem(sound=false){
  const p=state.rewards.pendingReveal,item=ITEMS.find(i=>i.id===p?.id);if(!item||!p.opened||revealVisible||!$('shopDialog').open)return;
@@ -335,7 +396,9 @@ function dismissShopReveal(equip){
 }
 $('collectionTab').onclick=()=>shopView('collection');
 $('revealChest').onclick=openChestInteraction;$('chestOpen').onclick=openChestInteraction;
-$('revealSkip').onclick=()=>revealShopItem(true);
+// Holding Enter must not turn one purchase gesture into an open action.
+for(const id of ['revealChest','chestOpen'])$(id).onkeydown=e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()};
+$('revealSkip').onclick=()=>{if(!$('revealSkip').hidden&&$('shopDialog').open&&!$('revealPanel').hidden)revealShopItem(true)};
 $('revealEquip').onclick=()=>dismissShopReveal(true);
 $('revealContinue').onclick=()=>dismissShopReveal(false);
 /* V0.7 — a quiet, permanent relationship milestone, not another care need. */
@@ -426,10 +489,18 @@ function studyHomeSnapshot(s,now=Date.now()){
  const next=allKnown?Math.min(...entries.map(r=>r.due)):null;
  return {due,mastered,allKnown,next,eligible:entries.length};
 }
+function setStudyFocus(value){
+ const next=normalizeStudyFocus(value);
+ if(replacingSave||session||document.querySelector('dialog[open]')||!saveStore.write({...state,studyFocus:next})){ $('studyFocusSelect').value=state.studyFocus;$('studyFocusNotice').textContent='Study focus could not be saved. Close the current activity and try again.';return }
+ state.studyFocus=next;renderStudyHome();
+}
+$('studyFocusSelect').onchange=()=>setStudyFocus($('studyFocusSelect').value);
+$('studyFocusAll').onclick=()=>setStudyFocus('all');
+$('studyNotebookOpen').onclick=()=>{if(!session&&!document.querySelector('dialog[open]'))$('openNotebook').onclick()};
 function renderStudyHome(){
  const home=$('studyHome');if(!home)return;
  // render() is called once during initialization after session is initialized.
- home.hidden=!!session;
+ home.hidden=!!session;const view=studyFocusView(state.studyFocus);$('studyNotebookLabel').textContent=view.beginner?'Hiragana & katakana notebook':view.all?'Japanese notebook':'Vocabulary, kanji & grammar';$('studyFocusSelect').value=view.mode;$('studyFocusAll').hidden=view.all;$('dailyWordOpen').hidden=!view.extra;$('learningPathOpen').hidden=!view.extra;$('studyFocusNotice').textContent=view.beginner?'Focus on kana. Choose Show all to explore more.':view.future?'This level is a future curriculum goal. Available activities are starter content.':view.all?'All learning activities are visible.':'Focus on vocabulary, kanji and grammar. Kana review is still available.'; $('studyFocusQuizNote').hidden=view.all;
  const snapshot=studyHomeSnapshot(state),done=state.rewards.quizDone;
  $('studyTitle').textContent=done?'Keep learning together':'Study together';
  $('studyLength').textContent='Up to '+state.quizLength+' questions';
@@ -453,9 +524,28 @@ function showOpeningGreeting(){
 showOpeningGreeting();
 
 /* V0.9.3 — quiet, read-only overview of study history. */
+
+function renderWeeklyRecap(){
+ const recap=weeklyRecap(state.statistics),w=recap.current,p=recap.previous;
+ $('weeklyDates').textContent=w.from+' – '+w.to+' · local dates';
+ $('weeklyDays').textContent=w.days+' / 7';$('weeklyQuizzes').textContent=(w.estimated?'≥ ':'')+w.quizzes;
+ $('weeklyAnswers').textContent=w.answers;$('weeklyAccuracy').textContent=w.accuracy===null?'—':w.accuracy+'%';
+ const calendar=$('weeklyCalendar');calendar.replaceChildren();
+ for(const d of w.rows){
+  const cell=document.createElement('div');cell.className='journey-day'+(d.quizzes?' studied':'');
+  const label=document.createElement('small');label.textContent=d.key.slice(8);
+  const mark=document.createElement('span');mark.textContent=d.quizzes?'✓':d.known?'·':'?';
+  const note=d.key+': '+(d.quizzes?(d.estimated?'at least ':'')+d.quizzes+' completed quizzes':d.known?'no recorded completed quiz':'history unavailable');
+  cell.append(label,mark);cell.setAttribute('aria-label',note);cell.title=note;calendar.append(cell);
+ }
+ $('weeklyMessage').textContent=w.days===0?'Whenever you are ready, a little practice is a good start.':w.days===1?'You made time to learn Japanese on one day. Every bit of practice counts.':'You made time to learn Japanese on '+w.days+' days. Keep going at your own pace.';
+ $('weeklyComparison').textContent=w.partial||p.partial?'Previous seven-day comparison unavailable: some history is incomplete or estimated.':'Previous seven days: '+p.days+' study '+(p.days===1?'day':'days')+' · '+p.quizzes+' completed '+(p.quizzes===1?'quiz':'quizzes')+'.';
+ $('weeklyNote').textContent=(w.partial?'Some history is incomplete or estimated. ':'')+'Only completed standard quizzes are counted here. Optional activities are not included.';
+}
+
 function renderStatistics(){
  if(!$('statisticsDialog').open)return;
- const st=statisticsSnapshot(state);
+ const st=statisticsSnapshot(state);renderWeeklyRecap();
  $('journeyStreak').textContent=st.current+' '+(st.current===1?'day':'days');
  $('journeyBest').textContent='Personal best: '+st.best+' '+(st.best===1?'day':'days');
  $('journeyQuizzes').textContent=(st.estimated?'≥ ':'')+st.quizzes;
@@ -549,7 +639,7 @@ initAppearance();
 
 /* V0.9.6: generated sound effects, independent from Japanese speech. */
 function playEffect(name){if(!state.effectsEnabled||state.quiet||document.hidden)return false;return effectsPlayer.play(name,state.effectsVolume,selectedMedia(modRecord.library,state.profile,'sound')?.cues[name])}
-function stopRevealFeedback(){clearTimeout(revealTimer);++revealGeneration;effectsPlayer.stop()}
+function stopRevealFeedback(){clearTimeout(revealTimer);disarmChest();++revealGeneration;effectsPlayer.stop()}
 function initEffectsSettings(){
  $('effectsEnabled').checked=state.effectsEnabled;$('effectsVolume').value=state.effectsVolume;
  const update=()=>{$('effectsRead').textContent=Math.round(state.effectsVolume*100)+'%';$('effectsPreview').disabled=!state.effectsEnabled||!state.effectsVolume;$('effectsStatus').textContent=state.quiet?'Quiet mode silences voice and sound effects.':'Independent of Japanese voice volume.'};
@@ -564,20 +654,26 @@ initEffectsSettings();
 /* V0.9.8 — optional activities, intentionally isolated from graded study. */
 let communityStudy=null;let studio=null,writingStrokes=[],activeStroke=null,writingPointer=null,guideVisible=true;
 const studioAudioAvailable=()=>!!synth&&voices().length>0&&state.volume>0&&!state.quiet;
+let studioBrowseAll=false;
 function studioMenu(){
+ listeningChallenge.reset();conversationPractice.reset();
  studio=null;communityStudy=null;activeStroke=null;writingPointer=null;
  $('communityRound').hidden=true;$('communityJapanese').textContent='';$('communityReading').textContent='';$('communityEnglish').textContent='';
  $('practiceMenu').hidden=false;$('practiceRound').hidden=true;
  $('practiceMenuNote').textContent='';
  const list=$('practiceModes');list.replaceChildren();
- for(const mode of PRACTICE_MODES){
+ const savedFocus=studyFocusView(state.studyFocus),focusView=studioBrowseAll?studyFocusView('all'):savedFocus;
+ $('studioListeningMenu').hidden=!focusView.extra;$('studioConversationMenu').hidden=!focusView.extra;
+ $('studioFocusNote').textContent=savedFocus.all?'':studioBrowseAll?'All practice activities shown for this visit.':savedFocus.beginner?'Showing kana practice.':'Showing starter word and sentence practice.';
+ $('studioShowAll').hidden=savedFocus.all;$('studioShowAll').textContent=studioBrowseAll?'Return to study focus':'Show all practice activities';$('studioShowAll').setAttribute('aria-pressed',String(studioBrowseAll));
+ for(const mode of PRACTICE_MODES.filter(m=>focusView.practice.includes(m.id))){
    const count=practicePool(state,mode.id).length;
    const unavailable=mode.id==='listening'&&!studioAudioAvailable();
    const b=document.createElement('button');b.type='button';b.className='practice-mode';b.disabled=!count||unavailable;
    const symbol=document.createElement('span');symbol.className='practice-symbol';symbol.textContent=mode.symbol;
    const info=document.createElement('span');const title=document.createElement('strong');title.textContent=mode.name;const detail=document.createElement('small');detail.textContent=mode.description;const status=document.createElement('small');status.className='practice-mode-status';status.textContent=unavailable?'Japanese audio required (quiet mode off)':count?count+' available':mode.id==='building'?'Unlock two-kana words in regular study':mode.id==='listening'?'Introduce at least two distinguishable kana in one alphabet':'Introduce or select kana first';info.append(title,detail,status);b.append(symbol,info);b.onclick=()=>startStudio(mode.id);list.append(b);
  }
- for(const deck of activeStudyRoom(modRecord.library,'learning')){
+ for(const deck of (focusView.extra?activeStudyRoom(modRecord.library,'learning'):[])){
   const b=document.createElement('button');b.type='button';b.className='practice-mode';b.dataset.deck=deck.id;
   const symbol=document.createElement('span');symbol.className='practice-symbol';symbol.textContent='語';
   const info=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small'),status=document.createElement('small');
@@ -688,7 +784,12 @@ function drawWriting(){
    if(stroke.length===1){ctx.arc(stroke[0].x*w,stroke[0].y*h,2.5,0,Math.PI*2);ctx.fill()}else ctx.stroke();
  }
 }
-function initStudio(){
+const listeningChallenge=mountListeningChallenge(createListeningAudio(synth,window.SpeechSynthesisUtterance,()=>({allowed:!state.quiet&&!state.focus.active&&!document.hidden,volume:state.volume,voice:state.voice})),studioMenu);
+ const conversationPractice=mountConversation(createListeningAudio(synth,window.SpeechSynthesisUtterance,()=>({allowed:!state.quiet&&!state.focus.active&&!document.hidden,volume:state.volume,voice:state.voice})),studioMenu);
+ $('challengeWords').onclick=()=>listeningChallenge.start('word');
+ $('challengeSentences').onclick=()=>listeningChallenge.start('sentence');
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){listeningChallenge.interrupt();conversationPractice.interrupt()}else{listeningChallenge.refresh();conversationPractice.refresh()}});
+ function initStudio(){
  const canvas=$('writingCanvas');
  canvas.onpointerdown=e=>{if(!studio||studio.mode!=='writing'||studio.answered||writingPointer!==null)return;e.preventDefault();writingPointer=e.pointerId;activeStroke=[pointOnPad(e,canvas.getBoundingClientRect())];writingStrokes.push(activeStroke);canvas.setPointerCapture?.(e.pointerId);drawWriting()};
  canvas.onpointermove=e=>{if(!activeStroke||e.pointerId!==writingPointer)return;e.preventDefault();activeStroke.push(pointOnPad(e,canvas.getBoundingClientRect()));drawWriting()};
@@ -696,10 +797,11 @@ function initStudio(){
  $('writingUndo').onclick=()=>{if(studio?.mode==='writing'&&!studio.answered){writingStrokes.pop();activeStroke=null;writingPointer=null;drawWriting()}};
  $('writingClear').onclick=()=>{if(studio?.mode==='writing'&&!studio.answered){writingStrokes=[];activeStroke=null;writingPointer=null;drawWriting()}};
  $('writingToggle').onclick=()=>{guideVisible=!guideVisible;updateWritingGuide()};
- $('practiceOpen').onclick=()=>{if(session||$('practiceDialog').open)return;$('practiceDialog').showModal();studioMenu()};
+ $('practiceOpen').onclick=()=>{if(session||document.querySelector('dialog[open]'))return;studioBrowseAll=false;$('practiceDialog').showModal();studioMenu()};
+ $('studioShowAll').onclick=()=>{if(!$('practiceDialog').open||$('practiceMenu').hidden)return;studioBrowseAll=!studioBrowseAll;studioMenu()};
  $('practiceBack').onclick=studioMenu;$('communityBack').onclick=studioMenu;$('communityReveal').onclick=()=>{if(communityStudy&&communityStudy.revision===modRevision){communityStudy.revealed=true;renderCommunityStudy()}};$('communityNext').onclick=()=>{const round=communityStudy;if(!round||round.revision!==modRevision||!round.revealed&&round.index<round.deck.cards.length)return;if(round.index>=round.deck.cards.length)round.index=0;else round.index++;round.revealed=false;renderCommunityStudy()};
- $('practiceClose').onclick=()=>{$('practiceDialog').close();communityStudy=null;studio=null;activeStroke=null;writingPointer=null};
- $('practiceDialog').onclose=()=>{if(!$('practiceDialog').open){communityStudy=null;studio=null;activeStroke=null;writingPointer=null}};
+ $('practiceClose').onclick=()=>{listeningChallenge.reset();conversationPractice.reset();$('practiceDialog').close();communityStudy=null;studio=null;activeStroke=null;writingPointer=null};
+ $('practiceDialog').onclose=()=>{if(!$('practiceDialog').open){listeningChallenge.reset();conversationPractice.reset();communityStudy=null;studio=null;activeStroke=null;writingPointer=null}};
 }
 initStudio();
 
@@ -768,7 +870,7 @@ function renderProfileAge(){if(window.miguruDesktop)renderDesktopIdentity();
 }
 function renderProfileIdentity(){if(window.miguruDesktop)renderDesktopIdentity();
  const name=companionName();
- $('companionHeading').textContent=name;
+ $('companionHeading').textContent='Miguru';
  $('profileNameDisplay').textContent=name;
  $('pet').setAttribute('aria-label','Pet '+name);
  $('feedLabel').textContent='Study & feed '+name;
@@ -780,12 +882,31 @@ function updateProfileCustomFields(){
  $('profileGenderCustomRow').hidden=$('profileGender').value!=='custom';
  $('profilePronounsCustomRow').hidden=$('profilePronouns').value!=='custom';
 }
+let profileNameSuggestion=null;
+function resetNameSuggestion(){profileNameSuggestion=null}
+function generateProfileName(){
+ if(replacingSave||!$('profileDialog').open||$('profileForm').hidden||$('profileFields').disabled)return;
+ profileNameSuggestion=suggestCompanionName({current:$('profileName').value,saved:state.profile.name,previous:profileNameSuggestion?.name});
+ $('profileName').value=profileNameSuggestion.name;
+}
+function editProfile(){if($('profileFields').disabled)return;$('profileForm').hidden=false;$('profileInfo').hidden=true;$('profileName').focus()}
+function randomiseProfile(){
+ if($('profileForm').hidden||$('profileFields').disabled||replacingSave)return;
+ generateProfileName();
+ for(const id of ['profileGender','profilePronouns','profilePersonality','profileDialogue','soundPack','voicePack','animationPack','roomPack','profileAppearance']){
+ const field=$(id),choices=Array.from(field.children).filter(o=>!o.disabled&&!/Unavailable/.test(o.textContent)&&!['custom','core:custom'].includes(o.value));
+ if(choices.length)field.value=choices[Math.floor(Math.random()*choices.length)].value;
+ }
+ $('profilePersonality').onchange();updateProfileCustomFields();renderPersonalityDraft();
+}
 function openProfile(){
  if($('profileDialog').open)return;
  const p=state.profile,supported=profileVersionSupported(p)&&!!p;
  $('profileFields').disabled=!supported;$('profileSave').disabled=!supported;
  $('profileNotice').textContent=supported?'':'This profile was made with a newer version. Its data is preserved.';
- $('profileName').value=supported?p.name:'';
+ $('profileForm').hidden=true;$('profileInfo').hidden=false;$('profileEdit').disabled=!supported;
+ $('profileAppearance').replaceChildren();for(const form of availableForms())$('profileAppearance').append(new Option(form.name,form.id));if(!availableForms().some(f=>f.id===state.appearance))$('profileAppearance').append(new Option('Unavailable (preserved)',state.appearance));$('profileAppearance').value=state.appearance;
+ resetNameSuggestion();$('profileName').value=supported?p.name:'';
  $('profileGender').value=supported?p.gender:'unspecified';
  $('profilePronouns').value=supported?p.pronouns:'it/its';
  $('profileGenderCustom').value=supported?p.customGender:'';
@@ -796,19 +917,21 @@ function openProfile(){
  if(supported)for(const [key,value] of Object.entries(TRAIT_DEFAULTS)){
    const row=document.createElement('div'),label=document.createElement('label'),meter=document.createElement('input'),readout=document.createElement('small');meter.type='range';meter.min=0;meter.max=100;meter.step=1;meter.value=p.traits[key];meter.dataset.trait=key;meter.setAttribute('aria-label',TRAIT_INFO[key].label);label.textContent=TRAIT_INFO[key].label;label.append(meter);readout.textContent=p.traits[key]+'/100 · '+TRAIT_INFO[key].description;meter.oninput=()=>{select.value='core:custom';readout.textContent=meter.value+'/100 · '+TRAIT_INFO[key].description;renderPersonalityDraft()};row.append(label,readout);traits.append(row);
  }
- renderPersonalityDraft();$('profileDialog').showModal();if(supported)$('profileName').focus();
+ renderPersonalityDraft();for(const [id,field] of [['profileInfoGender','profileGender'],['profileInfoPronouns','profilePronouns'],['profileInfoPersonality','profilePersonality'],['profileInfoDialogue','profileDialogue']]){const el=$(field);$(id).textContent=!supported?'Unavailable':el.value==='custom'?(field==='profileGender'?p.customGender:p.customPronouns):Array.from(el.children).find(o=>o.value===el.value)?.textContent||el.value}
+ $('profileDialog').showModal();$('profileEdit').focus();
 }
 function closeProfile(){$('profileDialog').close()}
 function initProfile(){
+ $('profileGenerateName').onclick=generateProfileName;$('profileEdit').onclick=editProfile;$('profileRandomise').onclick=randomiseProfile;
  $('profileOpen').onclick=openProfile;$('profileClose').onclick=$('profileCancel').onclick=closeProfile;
  $('profileGender').onchange=$('profilePronouns').onchange=updateProfileCustomFields;$('profilePersonality').onchange=()=>{const preset=selectedPersonality($('profilePersonality').value);if(preset&&preset.id!=='core:custom')for(const row of $('profileTraits').children){const meter=row.children[0].children[0];meter.value=preset.traits[meter.dataset.trait];row.children[1].textContent=meter.value+'/100 · '+TRAIT_INFO[meter.dataset.trait].description}renderPersonalityDraft()};$('profileDialogue').onchange=renderPersonalityDraft;$('personalityPreview').onclick=()=>{const draft={version:1,personality:$('profilePersonality').value,dialoguePack:$('profileDialogue').value,traits:readPersonalityDraft()};const event=$('profilePreviewEvent').value||'pet';const base=({pet:lines.pet,chatter:lines.talk,arrival:openingGreeting(),correct:['すごい！','Sugoi!','Amazing!'],encourage:['だいじょうぶ！','Daijōbu!','It’s okay!']})[event]||lines.pet;const line=behaviorLine(draft,event,base,{force:true,level:friendshipLevel(state.friendship)});$('personalitySample').textContent=line.join(' · ')};
  $('profileForm').onsubmit=e=>{
-   e.preventDefault();if(replacingSave||!$('profileDialog').open||!profileVersionSupported(state.profile)||!state.profile)return;
+   e.preventDefault();if(replacingSave||$('profileForm').hidden||!$('profileDialog').open||!profileVersionSupported(state.profile)||!state.profile)return;
    if(($('profileGender').value==='custom'&&!$('profileGenderCustom').value.trim())||($('profilePronouns').value==='custom'&&!$('profilePronounsCustom').value.trim())){$('profileNotice').textContent='Enter a custom label or choose another option.';return}
    const next=normalizeProfile({...state.profile,...Object.fromEntries(MEDIA_KINDS.map(kind=>[kind+'Pack',$(kind+'Pack').value])),roomPack:$('roomPack').value,personality:$('profilePersonality').value,dialoguePack:$('profileDialogue').value,traits:readPersonalityDraft(),name:$('profileName').value,gender:$('profileGender').value,customGender:$('profileGenderCustom').value,pronouns:$('profilePronouns').value,customPronouns:$('profilePronounsCustom').value});
-   const candidate={...state,profile:next};
+   const appearance=$('profileAppearance').value;const candidate={...state,profile:next,appearance};
    if(!saveStore.write(candidate)){$('profileNotice').textContent='Saving unavailable. Your existing profile is unchanged.';return}
-   stopModMedia();state.profile=next;renderRoomDecoration();renderProfileIdentity();closeProfile();
+   stopModMedia();state.profile=next;state.appearance=appearance;renderRoomDecoration();renderProfileIdentity();closeProfile();
  };
  renderProfileIdentity();
 }
@@ -828,9 +951,10 @@ function renderTheme(){
  const prefs=state.themePreferences,theme=applyTheme(document.documentElement,prefs,systemTheme.matches,enabledModThemes(modRecord.library));
  for(const tile of $('themeChoices').children)tile.setAttribute('aria-pressed',String(tile.dataset.palette===prefs.palette));
  for(const tile of $('styleChoices').children)tile.setAttribute('aria-pressed',String(tile.dataset.style===prefs.style));
+ $('jpFont').value=prefs.jpFont||'default';$('latinFont').value=prefs.latinFont||'default';
  const style=UI_STYLES.find(x=>x.id===prefs.style);
  const missing=prefs.palette!=='system'&&![...THEMES,...enabledModThemes(modRecord.library)].some(t=>t.id===prefs.palette);
- $('themeSummary').textContent=(missing?'Unavailable theme (using Light)':prefs.palette==='system'?'System · '+theme.name:theme.name)+' · '+style.name;
+ $('themeSummary').textContent=(missing?'Unavailable theme (using Light)':prefs.palette==='system'?'System · '+theme.name:theme.name)+' · '+style.name+(prefs.style==='manga'?' (black & white; palette retained)':'');
 }
 function selectTheme(changes){
  if(replacingSave)return false;
@@ -848,7 +972,9 @@ function renderPaletteChoices(){
 function initThemes(){
  renderPaletteChoices();const styles=$('styleChoices');
  for(const style of UI_STYLES){const tile=document.createElement('button');tile.type='button';tile.className='ui-style-choice';tile.dataset.style=style.id;tile.textContent=style.name;tile.style.setProperty('border-radius',Math.round(16*style.radius)+'px');tile.onclick=()=>selectTheme({style:style.id});styles.append(tile)}
- $('themeReset').onclick=()=>selectTheme({palette:'core:light',style:'cute'});
+ for(const key of ['jpFont','latinFont'])$(key).onchange=()=>{if(!selectTheme({[key]:$(key).value}))renderTheme()};
+ $('fontReset').onclick=()=>selectTheme({jpFont:'default',latinFont:'default'});
+ $('themeReset').onclick=()=>selectTheme({palette:'core:light',style:'cute',jpFont:'default',latinFont:'default'});
  systemTheme.addEventListener?.('change',()=>{if(state.themePreferences.palette==='system')renderTheme()});
  renderTheme();
 }
@@ -932,6 +1058,21 @@ function renderCosmeticChoices(){
  }
  $('cosmeticStatus').textContent=unavailable?'Unavailable accessories use shop equipment until their pack returns.':'Custom accessories are free visual overrides; shop equipment and rewards are unchanged.';
 }
+
+/* Local feedback preview: never transmits reports or reads game save data. */
+function initFeedback(){
+ const key='miguru-feedback-draft-v1',ids=['feedbackType','feedbackCategory','feedbackDescription','feedbackSteps','feedbackTechnical'];
+ const status=message=>{$('feedbackStatus').textContent=message};
+ const draft=()=>Object.fromEntries(ids.map(id=>[id,id==='feedbackTechnical'?$(id).checked:$(id).value]));
+ try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved&&typeof saved==='object')for(const id of ids){if(id==='feedbackTechnical'){if(typeof saved[id]==='boolean')$(id).checked=saved[id]}else if(typeof saved[id]==='string')$(id).value=saved[id].slice(0,id==='feedbackDescription'?4000:2000)}}catch{}
+ function store(){try{localStorage.setItem(key,JSON.stringify(draft()));status('Draft saved on this device. Not submitted.')}catch{status('Local draft storage unavailable. Copy or export to keep it.')}}
+ for(const id of ids)$(id).oninput=store;
+ function report(){const d=draft();if(!d.feedbackDescription.trim()){status('Enter a description first.');return null}return ['Miguru feedback',d.feedbackType,d.feedbackCategory,'Description: '+d.feedbackDescription,'Steps: '+d.feedbackSteps,...(d.feedbackTechnical?['Version: '+(window.miguruDesktop?'1.0.0-beta.6 (renderer 0.9.38)':'0.9.38'),'Platform: '+(navigator.userAgentData?.platform||navigator.platform||'Unknown')]:[])].join('\n')}
+ $('feedbackCopy').onclick=async()=>{const value=report();if(!value)return;try{await navigator.clipboard.writeText(value);status('Report copied. Not submitted.')}catch{status('Clipboard unavailable. Use Export report.')}};
+ $('feedbackExport').onclick=()=>{const value=report();if(!value)return;const url=URL.createObjectURL(new Blob([value],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='miguru-feedback.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Report export requested. Not submitted.')};
+ $('feedbackClear').onclick=()=>{$('feedbackType').value='bug';$('feedbackCategory').value='General';$('feedbackDescription').value='';$('feedbackSteps').value='';$('feedbackTechnical').checked=true;try{localStorage.removeItem(key);status('Draft cleared.')}catch{status('Draft cleared on screen; local storage unavailable.')}};
+}
+initFeedback();
 
 /* Native-only view adapter; all modes use the same renderer and save. */
 function syncQuizAlert(){

@@ -1,11 +1,11 @@
-import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
+import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
 import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=091';
 // Standard kana table, including the gaps in the Y and W rows.
 const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
-export function mountNotebook(state,play,practice,save){
+export function mountNotebook(state,play,practice,save,personal,kanjiView,grammarView){
  const el=id=>document.getElementById(id);
  const dialog=el('notebook'),grid=el('kanaGrid'),detail=el('kanaDetail'),summary=el('kanaSummary');
- let script=0,selected=null,draft=null,draftMode='auto',draftExcluded=null,vocab=false;const expanded=new Set();
+ let script=0,selected=null,draft=null,draftMode='auto',draftExcluded=null,vocab=false,personalMode=false,kanjiMode=false,grammarMode=false;const expanded=new Set();let showAllTabs=false;
  const list=()=>kana.filter(k=>k.script===script);
  const editing=()=>draft!==null;
  const active=k=>draftMode==='auto'?k.script<=automaticScript(state()):draft.has(k.char);
@@ -15,7 +15,7 @@ export function mountNotebook(state,play,practice,save){
    render();
  }
  function setMode(mode){draftMode=mode;render()}
- function begin(){
+ function begin(){showAllTabs=true;
    draftMode=state().poolMode==='custom'?'custom':'auto';
    draft=new Set((state().activeKana||[]).filter(ch=>kana.some(k=>k.char===ch)));
    // When switching from automatic, preserve the current curriculum's eligible alphabet.
@@ -30,6 +30,11 @@ export function mountNotebook(state,play,practice,save){
  }
  function close(){draft=null;dialog.close()}
  function render(){
+   const focus=studyFocusView(state().studyFocus),all=showAllTabs||editing()||focus.all;for(const id of ['hiraTab','kataTab','vocabTab','kanjiTab','grammarTab','personalTab'])el(id).hidden=!all&&!focus.tabs.includes(id);el('notebookFocusNote').hidden=focus.all||editing();el('notebookFocusText').textContent=showAllTabs?'All notebook tabs shown for this visit.':'Showing tabs for your study focus.';el('notebookShowAll').textContent=showAllTabs?'Return to study focus':'Show all tabs';el('notebookShowAll').setAttribute('aria-pressed',String(showAllTabs));
+   el('notebookCurriculum').hidden=personalMode||kanjiMode||grammarMode;el('grammarNotebook').hidden=!grammarMode;el('grammarTab').setAttribute('aria-pressed',String(grammarMode));el('kanjiNotebook').hidden=!kanjiMode;el('kanjiTab').setAttribute('aria-pressed',String(kanjiMode));el('personalNotebook').hidden=!personalMode;el('personalTab').setAttribute('aria-pressed',String(personalMode));
+   if(grammarMode){for(const id of ['hiraTab','kataTab','vocabTab','kanjiTab','personalTab'])el(id).setAttribute('aria-pressed','false');grammarView.render();return}
+   if(kanjiMode){for(const id of ['hiraTab','kataTab','vocabTab','personalTab'])el(id).setAttribute('aria-pressed','false');kanjiView.render();return}
+   if(personalMode){for(const id of ['hiraTab','kataTab','vocabTab'])el(id).setAttribute('aria-pressed','false');personal.render();return}
    const isEdit=editing(),items=list(),records=state().learning,now=Date.now();
    el('poolEdit').hidden=isEdit;el('poolEditor').hidden=!isEdit;el('poolActions').hidden=!isEdit;
    el('kanaLegend').hidden=isEdit;detail.hidden=isEdit;el('wordNotebook').hidden=!vocab;el('kanaPanel').hidden=vocab;el('poolAll').hidden=vocab;el('poolNone').hidden=vocab;el('vocabTab').setAttribute('aria-pressed',String(vocab));
@@ -135,10 +140,22 @@ export function mountNotebook(state,play,practice,save){
  el('wordFilter').value='matching';el('wordFilter').onchange=showWords;
  el('wordsAll').onclick=()=>{if(editing()){for(const w of shownWords(wordView()))draftExcluded.delete(w.char);showWords()}};
  el('wordsNone').onclick=()=>{if(editing()){for(const w of shownWords(wordView()))draftExcluded.add(w.char);showWords()}};
- el('vocabTab').onclick=()=>{vocab=true;render()};
- el('openNotebook').onclick=()=>{draft=null;draftExcluded=null;vocab=false;render();dialog.showModal()};
- el('hiraTab').onclick=()=>{script=0;vocab=false;selected=null;render()};
- el('kataTab').onclick=()=>{script=1;vocab=false;selected=null;render()};
+ el('grammarTab').onclick=()=>{if(editing()&&!confirm('Discard unsaved quiz selection changes?'))return;draft=null;draftExcluded=null;personalMode=false;kanjiMode=false;grammarMode=true;grammarView.reset();render()};
+ el('kanjiTab').onclick=()=>{if(editing()&&!confirm('Discard unsaved quiz selection changes?'))return;draft=null;draftExcluded=null;grammarMode=false;personalMode=false;kanjiMode=true;kanjiView.reset();render()};
+ el('personalTab').onclick=()=>{if(editing()&&!confirm('Discard unsaved quiz selection changes?'))return;draft=null;draftExcluded=null;grammarMode=false;kanjiMode=false;personalMode=true;personal.reset();render()};
+ el('vocabTab').onclick=()=>{grammarMode=false;kanjiMode=false;personalMode=false;vocab=true;render()};
+ el('notebookShowAll').onclick=()=>{
+  if(editing())return;
+  showAllTabs=!showAllTabs;
+  if(!showAllTabs){
+   const focus=studyFocusView(state().studyFocus),activeTab=grammarMode?'grammarTab':kanjiMode?'kanjiTab':personalMode?'personalTab':vocab?'vocabTab':script?'kataTab':'hiraTab';
+   if(!focus.tabs.includes(activeTab)){el(focus.tabs[0]).onclick();return}
+  }
+  render()
+ };
+ el('openNotebook').onclick=()=>{showAllTabs=false;draft=null;draftExcluded=null;grammarMode=false;kanjiMode=false;personalMode=false;personal.reset();kanjiView.reset();grammarView.reset();vocab=!studyFocusView(state().studyFocus).tabs.includes('hiraTab');render();dialog.showModal()};
+ el('hiraTab').onclick=()=>{grammarMode=false;kanjiMode=false;personalMode=false;script=0;vocab=false;selected=null;render()};
+ el('kataTab').onclick=()=>{grammarMode=false;kanjiMode=false;personalMode=false;script=1;vocab=false;selected=null;render()};
  el('closeNotebook').onclick=close;
  dialog.oncancel=()=>{draft=null};
  dialog.onclose=()=>{draft=null};

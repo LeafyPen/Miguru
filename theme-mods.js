@@ -1,11 +1,11 @@
 // Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
-import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0921';
+import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0932';
 import {validateThemeTokens} from './themes.js?v=0915';
-import {validateCosmeticPayload} from './cosmetic-assets.js?v=0921';
-import {validateBehaviorPayload} from './behavior-mods.js?v=0921';
-import {validateMediaPayload} from './media-mods.js?v=0921';
-import {validateStudyRoomPayload} from './study-room-mods.js?v=0921';
-import {validateWorkshopMetadata,defaultWorkshopMetadata,activeModEntries} from './workshop-packaging.js?v=0921';
+import {validateCosmeticPayload} from './cosmetic-assets.js?v=0932';
+import {validateBehaviorPayload} from './behavior-mods.js?v=0932';
+import {validateMediaPayload} from './media-mods.js?v=0932';
+import {validateStudyRoomPayload} from './study-room-mods.js?v=0932';
+import {validateWorkshopMetadata,defaultWorkshopMetadata,activeModEntries} from './workshop-packaging.js?v=0932';
 export const MOD_STORAGE_KEY='miguru-mods-v1';
 export const MOD_LIMITS=Object.freeze({fileBytes:524288,themeBytes:65536,behaviorBytes:65536,packs:16,themesPerPack:4,storageBytes:1048576});
 const modKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));

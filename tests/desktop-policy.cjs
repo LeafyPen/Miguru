@@ -35,3 +35,6 @@ assert.deepEqual(iconDragTarget(origin,start,{x:140,y:150},area),{x:110,y:120});
 assert.deepEqual(iconDragTarget(origin,start,{x:-500,y:950},area),{x:0,y:640});
 assert.deepEqual(iconDragTarget(origin,start,start,area,0),{x:100,y:100});
 console.log('Nine icon size, legacy migration and drag threshold/clamping checks passed');
+
+// Every static module import in the native package must be explicitly allowlisted.
+for(const file of PUBLIC_FILES){if(!file.endsWith('.js'))continue;const source=fs.readFileSync(path.join(root,file),'utf8');for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/([^'"?]+)(?:\?[^'"]*)?['"]/g)){assert.ok(PUBLIC_FILES.has(match[1]),file+' imports '+match[1])}}

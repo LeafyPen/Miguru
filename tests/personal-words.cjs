@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+(async()=>{
+ const m=await import('../personal-words.js');let count=0;const check=fn=>{fn();count++};
+ const now=Date.UTC(2026,11,6),word={written:'猫',reading:'ねこ',meaning:'cat',note:'家の猫'};
+ const empty=m.normalizePersonalWords(undefined);
+ check(()=>assert.deepEqual(empty,{version:1,nextId:1,words:[]}));
+ const lib=m.addPersonalWord(empty,word,now),id=lib.words[0].id;
+ check(()=>assert.equal(empty.words.length,0));check(()=>assert.equal(lib.words.length,1));check(()=>assert.equal(lib.words[0].due,now));check(()=>assert.equal(m.personalDue(lib,now).length,1));
+ check(()=>assert.deepEqual(m.normalizePersonalWords(JSON.parse(JSON.stringify(lib))),lib));
+ for(const w of [{...word,written:''},{...word,written:'cat'},{...word,reading:'neko'},{...word,reading:'猫'},{...word,reading:'・'},{...word,meaning:'<script>'},{...word,note:'a\u202eb'},{...word,meaning:'x'.repeat(161)},{...word,reading:'ね'.repeat(121)}])check(()=>assert.throws(()=>m.addPersonalWord(empty,w,now)));
+ check(()=>assert.throws(()=>m.addPersonalWord(lib,word,now)));check(()=>assert.throws(()=>m.addPersonalWord(lib,{...word,written:' 猫 '},now)));
+ const second=m.addPersonalWord(lib,{written:'猫',reading:'ネコ',meaning:'cat'},now);
+ check(()=>assert.equal(second.words.length,2));
+ const rated=m.ratePersonalWord(lib,id,'remembered',now);check(()=>assert.equal(rated.words[0].level,1));check(()=>assert.equal(rated.words[0].due,now+86400000));check(()=>assert.equal(rated.words[0].reviews,1));check(()=>assert.equal(m.personalDue(rated,now).length,0));
+ const again=m.ratePersonalWord(rated,id,'again',now);check(()=>assert.equal(again.words[0].level,0));check(()=>assert.equal(again.words[0].due,now+600000));check(()=>assert.equal(again.words[0].reviews,2));
+ let high=lib;for(let i=0;i<10;i++)high=m.ratePersonalWord(high,id,'remembered',now);check(()=>assert.equal(high.words[0].level,6));check(()=>assert.equal(high.words[0].due,now+60*86400000));
+ const note=m.editPersonalWord(rated,id,{...word,note:'new'},now);check(()=>assert.equal(note.words[0].level,1));check(()=>assert.equal(note.words[0].due,rated.words[0].due));
+ const edited=m.editPersonalWord(rated,id,{...word,meaning:'a cat'},now);check(()=>assert.equal(edited.words[0].level,0));check(()=>assert.equal(edited.words[0].reviews,0));check(()=>assert.equal(edited.words[0].id,id));check(()=>assert.equal(edited.words[0].due,now));
+ const removed=m.removePersonalWord(lib,id);check(()=>assert.equal(removed.words.length,0));check(()=>assert.equal(m.addPersonalWord(removed,word,now).words[0].id,'pw-2'));
+ for(const raw of [null,{}, {...lib,version:2},{...lib,nextId:1},{...lib,words:[lib.words[0],lib.words[0]]},{...lib,words:[{...lib.words[0],due:NaN}]},{...lib,words:[{...lib.words[0],level:7}]},{...lib,words:[{...lib.words[0],reviews:-1}]}])check(()=>assert.throws(()=>m.normalizePersonalWords(raw)));
+ check(()=>assert.throws(()=>m.ratePersonalWord(lib,id,'bad',now)));check(()=>assert.throws(()=>m.removePersonalWord(lib,'pw-99')));
+ let full=empty;for(let i=0;i<250;i++)full=m.addPersonalWord(full,{written:'猫'+i,reading:'ねこ',meaning:'cat'},now);check(()=>assert.equal(full.words.length,250));check(()=>assert.throws(()=>m.addPersonalWord(full,word,now)));
+ console.log(count+' personal vocabulary validation, migration, review and persistence checks passed');
+})().catch(e=>{console.error(e);process.exitCode=1});
