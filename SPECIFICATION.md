@@ -275,3 +275,6 @@ Profile Identity offers Generate name and Use this name. Curated offline list of
 
 ### Phase 9M — Manga interface style (web v0.9.34 candidate)
 Add Manga as an optional built-in UI style using existing device-scoped theme preference. Original ink-like panel framing, speech bubble outlines and restrained stage-only dot screentone use palette-relative ink (dark on light, light on dark), without changing palette, artwork, fonts or gameplay. No new animation, assets, schema or entitlement. Forced-colors removes decorative texture. Existing styles and restore defaults retained. Browser checks cover palette combinations, reload, mobile offline and layout; manual visual review pending. Windows Beta 5 unchanged. Next 9N font options.
+
+### Phase 9M.1 — Classic manga
+Manga now overrides displayed palette tokens with monochrome ink and paper while retaining the saved palette reference. Grayscale artwork is presentation-only; no asset changes. Strong panel borders, halftone and radial texture, bold controls and comic dialogue. Forced-colors suppresses decorative backgrounds. Manual visual review pending. Font options deferred to 9N.

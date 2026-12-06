@@ -1,4 +1,7 @@
 # Changelog
+## 0.9.35 — Classic manga overhaul (Phase 9M.1 candidate)
+- Black ink, white paper, stronger halftone and radial lines, squared comic panels, grayscale companion presentation and bold controls.
+- Selected palette is retained and restored when leaving Manga. No save schema, learning, rewards or Windows changes.
 ## 0.9.34 — Manga interface style (Phase 9M candidate)
 - Optional original comic panel outlines, speech bubble shapes and subtle stage screentone in Theme Studio.
 - Independent of palette, fonts and companion artwork; existing device preference and offline cache retained.

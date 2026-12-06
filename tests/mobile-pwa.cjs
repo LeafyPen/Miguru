@@ -27,7 +27,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.locator('#styleChoices button[data-style=manga]').tap();await page.locator('#settingsClose').tap();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
-   assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).borderTopWidth),'2px');
+   assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).borderTopWidth),'4px');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    const offlineProfile=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
    await page.locator('#profileOpen').tap();await page.locator('#profileGenerateName').tap();
