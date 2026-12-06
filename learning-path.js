@@ -1,5 +1,5 @@
-import {kana,MASTERY_MAX} from './learning.js?v=0969';
-import {shortWords} from './words.js?v=0969';
+import {kana,MASTERY_MAX} from './learning.js?v=0970';
+import {shortWords} from './words.js?v=0970';
 import {kanjiSummary,STARTER_KANJI} from './kanji.js?v=0932';
 import {grammarSummary,GRAMMAR_LESSONS} from './grammar.js?v=0932';
 // Broad goals paraphrased from official JLPT level summary; not an exam syllabus.

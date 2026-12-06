@@ -1,5 +1,5 @@
 import {createLanguagePreferenceStore} from './language-catalog.js?v=0951';
-import {createLocaleRuntime} from './locale-runtime.js?v=0969';
+import {createLocaleRuntime} from './locale-runtime.js?v=0970';
 const t=createLocaleRuntime(createLanguagePreferenceStore(()=>localStorage).read()).translator.t;
 // Optional web-only installation; never registers a worker on the native desktop origin.
 const panel=document.getElementById('mobileInstallPanel'),status=document.getElementById('mobileOfflineStatus'),install=document.getElementById('mobileInstall'),help=document.getElementById('mobileInstallHelp');

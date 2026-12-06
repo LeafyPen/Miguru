@@ -1,5 +1,5 @@
-import {kana,eligibleKana,shuffle,kanaChoices,kanaSoundGroup} from './learning.js?v=0969';
-import {eligibleWords} from './words.js?v=0969';
+import {kana,eligibleKana,shuffle,kanaChoices,kanaSoundGroup} from './learning.js?v=0970';
+import {eligibleWords} from './words.js?v=0970';
 export const PRACTICE_MODES=[
  {id:'writing',name:'Writing practice',symbol:'あ',description:'Trace or recall kana on a drawing pad.'},
  {id:'listening',name:'Listening practice',symbol:'♫',description:'Hear a Japanese sound and select its kana.'},
@@ -24,7 +24,7 @@ export function listeningChoices(s,k){
  return kanaChoices(k,practicePool(s,'listening')).map(x=>x.char);
 }
 export function wordTiles(s,w){
- const letters=Array.from(w.char),others=eligibleKana(s).filter(k=>k.script===w.script&&!letters.includes(k.char)&&(s.learning[k.char]?.level||0)>=5);
+ const letters=Array.from(w.char),others=eligibleKana(s).filter(k=>k.script===w.script&&k.char.length===1&&!letters.includes(k.char)&&(s.learning[k.char]?.level||0)>=5);
  return shuffle([...letters,...shuffle(others).slice(0,3).map(k=>k.char)]).map((char,id)=>({char,id}));
 }
 export function pointOnPad(event,rect){return {x:Math.min(1,Math.max(0,(event.clientX-rect.left)/Math.max(1,rect.width))),y:Math.min(1,Math.max(0,(event.clientY-rect.top)/Math.max(1,rect.height)))}}

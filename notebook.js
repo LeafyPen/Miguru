@@ -1,8 +1,8 @@
-import {createUiTranslator} from './localization.js?v=0969';
-import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MASTERY_MAX,eligibleKana} from './learning.js?v=0969';
-import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=0969';
+import {createUiTranslator} from './localization.js?v=0970';
+import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MASTERY_MAX,eligibleKana} from './learning.js?v=0970';
+import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=0970';
 // Standard kana table, including the gaps in the Y and W rows.
-const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]],['G',46,51,[0,1,2,3,4]],['Z',51,56,[0,1,2,3,4]],['D',56,61,[0,1,2,3,4]],['B',61,66,[0,1,2,3,4]],['P',66,71,[0,1,2,3,4]]];
+const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]],['G',46,51,[0,1,2,3,4]],['Z',51,56,[0,1,2,3,4]],['D',56,61,[0,1,2,3,4]],['B',61,66,[0,1,2,3,4]],['P',66,71,[0,1,2,3,4]],...['KY','SH','CH','NY','HY','MY','RY','GY','J','BY','PY'].map((label,i)=>[label,71+3*i,74+3*i,[0,1,2]])];
 export function mountNotebook(state,play,practice,save,personal,kanjiView,grammarView,translate=createUiTranslator().t,explanations=null,writeSelection=null){
  const el=id=>document.getElementById(id);
  const dialog=el('notebook'),grid=el('kanaGrid'),detail=el('kanaDetail'),summary=el('kanaSummary');
@@ -58,8 +58,8 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    summary.textContent=isEdit?translate('notebook.saveOnly'):translate('notebook.kanaSummary',{mastered:items.filter(k=>records[k.char]?.level===MASTERY_MAX).length,total:items.length,learning:items.filter(k=>records[k.char]&&records[k.char].level<MASTERY_MAX).length,due:items.filter(k=>records[k.char]&&records[k.char].due<=now).length});
    grid.classList.toggle('editing',isEdit);grid.replaceChildren();
    for(const [label,start,end,positions] of rows){
-     if(start===46||start===66){const heading=document.createElement('h3');heading.className='kana-section-title';heading.textContent=translate(start===46?'notebook.dakuten':'notebook.handakuten');grid.append(heading)}
-     const group=items.slice(start,end);const row=document.createElement('div');row.className='kana-row';
+     if(start===46||start===66||start===71){const heading=document.createElement('h3');heading.className='kana-section-title';heading.textContent=translate(start===46?'notebook.dakuten':start===66?'notebook.handakuten':'notebook.yoon');grid.append(heading)}
+     const group=items.slice(start,end);const row=document.createElement('div');row.className='kana-row'+(start>=71?' kana-yoon-row':'');
      const labelText=label==='N (ん)'?(script===0?'ん':'ン'):label==='Vowels'?translate('notebook.vowels'):label;
      const rowLabel=document.createElement(isEdit?'button':'span');rowLabel.className='kana-row-label';rowLabel.textContent=labelText;
      if(isEdit){
@@ -69,7 +69,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
        rowLabel.setAttribute('aria-label',translate('notebook.rowToggle',{row:labelText}));rowLabel.onclick=()=>{if(custom)toggleGroup(group)};
      }
      row.append(rowLabel);
-     for(let col=0;col<5;col++){
+     for(let col=0;col<(start>=71?3:5);col++){
        const i=positions.indexOf(col);
        if(i<0){const empty=document.createElement('span');empty.className='kana-gap';empty.setAttribute('aria-hidden','true');row.append(empty);continue}
        const k=group[i],r=records[k.char],b=document.createElement('button');b.type='button';b.className='kana '+(!r?'new':r.level===MASTERY_MAX?'mastered':'learning');b.textContent=k.char;b.dataset.kana=k.char;
@@ -141,6 +141,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    const k=selected,r=state().learning[k.char];const h=document.createElement('h3');h.textContent=k.char+' · '+k.sound;detail.append(h);
    const p=document.createElement('p');p.textContent=r?translate('notebook.kanaDetail',{mastery:mastery[r.level],right:r.right,wrong:r.wrong,date:r.due<=Date.now()?translate('notebook.dueNow'):new Date(r.due).toLocaleString()}):translate('notebook.notIntroduced');detail.append(p);
    if(['じ','ぢ','ジ','ヂ','ず','づ','ズ','ヅ'].includes(k.char)){const note=document.createElement('p');note.textContent=translate(['じ','ぢ','ジ','ヂ'].includes(k.char)?'notebook.sharedJi':'notebook.sharedZu');detail.append(note)}
+   if(k.char.length===2){const note=document.createElement('p');note.textContent=translate('notebook.yoonDetail');detail.append(note)}
    const history=document.createElement('p');history.textContent=r?.history?.length?translate('notebook.recentAnswers',{history:r.history.slice(-8).map(x=>translate(x.ok?'notebook.historyCorrect':'notebook.historyIncorrect',{date:new Date(x.at).toLocaleDateString()})).join(' · ')}):translate('notebook.noHistory');detail.append(history);
    if(state().poolMode==='custom'){const info=document.createElement('p');info.textContent=(state().activeKana||[]).includes(k.char)?translate('notebook.included'):translate('notebook.excludedQuiz');detail.append(info)}
    for(const [label,fn] of [[translate('common.listen'),()=>play(k.char)],[translate('notebook.practise'),()=>{if(practice(k))close()}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;detail.append(b)}

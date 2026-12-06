@@ -1,5 +1,5 @@
-import {baseKana,MASTERY_MAX} from './learning.js?v=0969';
-import {statisticsSnapshot} from './statistics.js?v=0969';
+import {baseKana,MASTERY_MAX} from './learning.js?v=0970';
+import {statisticsSnapshot} from './statistics.js?v=0970';
 import {ORIGINAL_ITEMS,ITEMS} from './rewards.js?v=0932';
 import {friendshipLevel} from './friendship.js?v=0910';
 // Stable IDs for saved achievements. Unlocks are permanent, not recurring rewards.

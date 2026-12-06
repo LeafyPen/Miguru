@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 (async()=>{
  const {kana,baseKana,extendedKana,eligibleKana,automaticScript,kanaChoices,kanaSoundGroup,options,matches,buildQuiz,grade,migrateLearning,LEARNING_SCHEMA,MASTERY_MAX}=await import('../learning.js');
  const {listeningChoices,practicePool}=await import('../practice.js');
- assert.equal(kana.length,142);assert.equal(baseKana.length,92);assert.equal(extendedKana.length,50);assert.equal(new Set(kana.map(k=>k.char)).size,142);
- assert.deepEqual([0,1].map(s=>kana.filter(k=>k.script===s).length),[71,71]);
+ assert.equal(kana.length,208);assert.equal(baseKana.length,92);assert.equal(extendedKana.length,50);assert.equal(new Set(kana.map(k=>k.char)).size,208);
+ assert.deepEqual([0,1].map(s=>kana.filter(k=>k.script===s).length),[104,104]);
  const fresh={learning:{},learningSchema:LEARNING_SCHEMA};assert.equal(eligibleKana(fresh).length,46);assert.equal(automaticScript(fresh),0);
  const learned={...fresh,learning:Object.fromEntries(baseKana.filter(k=>k.script===0).map(k=>[k.char,{level:5,due:0,right:1,wrong:0}]))};
  const before=JSON.stringify(learned.learning);assert.equal(automaticScript(learned),1);assert.equal(eligibleKana(learned).length,117);assert.ok(!eligibleKana(learned).some(k=>k.char==='ガ'));assert.equal(migrateLearning(learned),false);assert.equal(JSON.stringify(learned.learning),before);

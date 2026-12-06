@@ -1,7 +1,7 @@
 // Catalog metadata only: no loader, executable scripts, files, or gameplay mutation.
 import {FORMS} from './appearance.js?v=097';
 import {ITEMS} from './rewards.js?v=0932';
-import {MILESTONES} from './achievements.js?v=0969';
+import {MILESTONES} from './achievements.js?v=0970';
 import {PERSONALITIES} from './personality.js?v=0932';
 import {THEMES} from './themes.js?v=0915';
 export const CONTENT_API=1;

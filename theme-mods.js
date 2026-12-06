@@ -1,5 +1,5 @@
 // Declarative theme and raster cosmetic packs. No code, archives, paths or remote assets.
-import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0969';
+import {validatePackManifest,createContentRegistry} from './content-registry.js?v=0970';
 import {validateThemeTokens} from './themes.js?v=0915';
 import {validateCosmeticPayload} from './cosmetic-assets.js?v=0932';
 import {validateBehaviorPayload} from './behavior-mods.js?v=0932';

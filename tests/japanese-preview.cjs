@@ -66,9 +66,9 @@ async function settingsGroup(page,id,group){await settingsPage(page,id);const de
     if(id==='openNotebook'){
      await page.locator('#notebookShowAll').click();
      await page.locator('#hiraTab').click();
-     assert.match(await page.locator('#kanaSummary').textContent(),/習得済み 0\/71/);
+     assert.match(await page.locator('#kanaSummary').textContent(),/習得済み 0\/104/);
      await page.locator('#poolEdit').click();
-     assert.match(await page.locator('#poolCount').textContent(),/全142文字/);
+     assert.match(await page.locator('#poolCount').textContent(),/全208項目/);
      assert.match(await page.locator('#kanaGrid [data-kana="あ"]').getAttribute('aria-label'),/選択済み/);
      await page.locator('#poolCancel').click();
      await page.locator('#kataTab').click();

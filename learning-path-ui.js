@@ -1,5 +1,5 @@
 import {createUiTranslator} from './localization.js?v=0963';
-import {PATH_LEVELS,learningPathSnapshot,pathSuggestion} from './learning-path.js?v=0969';
+import {PATH_LEVELS,learningPathSnapshot,pathSuggestion} from './learning-path.js?v=0970';
 export function mountLearningPath(get,canOpen,openStudy,initialFocus=()=> 'all',t=createUiTranslator().t){
  const el=id=>document.getElementById(id),dialog=el('learningPathDialog');
  let level='N5';

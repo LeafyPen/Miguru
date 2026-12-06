@@ -350,3 +350,6 @@
 - Add 25 voiced/semi-voiced kana per script (142 total), grouped charts, canonical written IDs and homophone-safe quiz/listening choices. Preserve basic katakana unlock and original 46-character achievements. Automatic voiced rows unlock after the corresponding basic script reaches 50%; custom pools remain explicit. Preserve progress and save schema; update stats and learning path totals. Yōon follows separately.
 
 - Phase 12D.1 QA follow-up: align mod-manager content-registry dependency with the expanded curriculum, and add static verification of every cached module's transitive import URLs.
+
+## Development candidate 0.9.70 — Phase 12D.2 yōon
+- Add 33 standard contracted sounds per script, 208 study items total. Separate study IDs, three-column chart rows, staged automatic unlock after corresponding 71 single kana reach 50%, explicit custom selection, reading aliases, independent mastery and import persistence. Existing word-building tiles remain individual kana. No new vocabulary or small-kana/foreign-sound curriculum yet.
