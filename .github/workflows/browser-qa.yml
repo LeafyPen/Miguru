@@ -1,7 +1,7 @@
 name: Browser QA
 on:
   push:
-    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, phase-7d-personality-mods, phase-7e-media-mods, phase-7f-learning-room-mods, phase-7g-workshop-packaging, phase-8c-edition-preview, phase-9a-word-of-day, phase-9b-personal-vocabulary, phase-9c-kanji-foundation, phase-9d-grammar, phase-9e-listening, phase-9f-conversation, phase-9g-learning-paths, phase-9h-weekly-recap, phase-9i-study-focus, phase-9j-chest-interaction, phase-9k-learning-polish, phase-9l-companion-names, phase-9m-manga-style, phase-9m-classic-manga, phase-9n-font-options, phase-9l-profile-card, phase-9o-feedback, phase-11a-refinement, phase-11b-settings, phase-11c-interface, phase-11d-save-recovery, phase-11e-localization, phase-11e-settings-localization, phase-11f-japanese-draft, phase-11e-profile-shop-localization, phase-11e-language-preferences, phase-11e-translation-runtime, phase-11f-interactive-localization, main]
+    branches: [v0.9.9-quality, mobile-pwa-foundation, focus-companion, phase-1-profile-foundation, phase-2-character-profile, phase-3-personality, phase-4-theme-studio, phase-7-theme-mods, phase-7c-cosmetic-mods, phase-7d-personality-mods, phase-7e-media-mods, phase-7f-learning-room-mods, phase-7g-workshop-packaging, phase-8c-edition-preview, phase-9a-word-of-day, phase-9b-personal-vocabulary, phase-9c-kanji-foundation, phase-9d-grammar, phase-9e-listening, phase-9f-conversation, phase-9g-learning-paths, phase-9h-weekly-recap, phase-9i-study-focus, phase-9j-chest-interaction, phase-9k-learning-polish, phase-9l-companion-names, phase-9m-manga-style, phase-9m-classic-manga, phase-9n-font-options, phase-9l-profile-card, phase-9o-feedback, phase-11a-refinement, phase-11b-settings, phase-11c-interface, phase-11d-save-recovery, phase-11e-localization, phase-11e-settings-localization, phase-11f-japanese-draft, phase-11e-profile-shop-localization, phase-11e-language-preferences, phase-11e-translation-runtime, phase-11f-interactive-localization, phase-11f-notebook-localization, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,7 @@ jobs:
       - run: node tests/japanese-draft.cjs
       - run: node tests/localization-audit.cjs
       - run: node tests/locale-runtime.cjs
+      - run: node tests/explanation-runtime.cjs
       - run: node tests/save-recovery.cjs
       - run: node tests/daily-word.cjs
       - run: node tests/personal-words.cjs
