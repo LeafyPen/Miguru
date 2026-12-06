@@ -264,3 +264,6 @@
 
 ## 0.9.44 — Learning screen localization coverage
 - Add static practice, notebook, focus, daily word and learning path translation keys and matching draft Japanese strings. English remains the active language.
+
+## 0.9.45 — Profile, shop and statistics localization coverage
+- Register static controls and selected dynamic strings in profile, shop, statistics, friendship and Ask dialogs, with matching draft Japanese text. No changes to saved identities, prices, odds, XP or progress.

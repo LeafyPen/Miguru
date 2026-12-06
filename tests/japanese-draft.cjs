@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
  const {JA_UI_DRAFT}=await import('../locales/ja-draft.js');
  const validated=validateUiMessages(JA_UI_DRAFT);
  assert.ok(Object.isFrozen(JA_UI_DRAFT));
+ assert.equal(createUiTranslator('ja',validated).t('study.feedNamed',{name:'Riku'}),'勉強してRikuにごはんをあげる');
  assert.deepEqual(Object.keys(validated).sort(),Object.keys(EN_UI_MESSAGES).sort(),'Draft must cover every currently registered UI key');
  const t=createUiTranslator('ja',validated);
  assert.equal(t.t('home.settings'),'設定');
