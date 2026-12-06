@@ -270,3 +270,6 @@
 
 ## 0.9.46 — Language preferences foundation
 - Device-local independent interface and explanation preferences, separate reviewed availability lists, safe fallback and settings panel. Only English is currently available; Japanese remains a draft.
+
+## 0.9.47 — Dynamic localisation and coverage audit
+- Register additional runtime messages for save recovery, feedback, audio, focus, daily words and statistics. Add static-binding and detected dynamic-key audit. English remains the active language.
