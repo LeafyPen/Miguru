@@ -8,7 +8,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
  let browser;
  try{
    const base='http://127.0.0.1:8766/Miguru/';
-   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+   for(let i=0;i<50;i++){try{if((await fetch(base,{method:'HEAD'})).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
    browser=await chromium.launch({headless:true});
    const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',serviceWorkers:'allow'});
    const page=await ctx.newPage(),errors=[];

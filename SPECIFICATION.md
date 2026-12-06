@@ -329,3 +329,6 @@ Resolve device-local request at startup using explicit build-approved dictionary
 
 ### Phase 11E.7 — Left-to-right language scope
 Owner removed Arabic before release; catalogue now contains 31 provisional languages (14 standard, 17 expanded). No right-to-left UI implementation or testing requirement. Keep Japanese horizontal left-to-right and retain unrestricted Unicode user text. Former unsupported ar preferences resolve to English/default; no paid language has been released. No changes to gameplay or other allocations.
+
+### Japanese preview QA harness (development only)
+Isolated Playwright request override supplies the draft dictionary only during testing. Verify representative dialogs at mobile/desktop widths and English return. No public registry, URL flags, source imports or save changes. Browser readiness probes use HEAD instead of abandoning GET bodies to avoid observed Node HTTP parser assertion; rerun full QA. No Arcade or Beta 6 changes.

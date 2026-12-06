@@ -1,0 +1,49 @@
+// Isolated QA-only preview: inject a draft into a fresh browser context.
+ // Never change the release registry or allow URL flags to activate a draft.
+const {chromium}=require('playwright');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs'),assert=require('node:assert/strict');
+(async()=>{
+ const base='http://127.0.0.1:8767/';
+ const server=spawn('python3',['-m','http.server','8767','--bind','127.0.0.1'],{stdio:'ignore'});
+ let browser;
+ try{
+  let ready=false;
+  for(let i=0;i<50;i++){try{if((await fetch(base,{method:'HEAD'})).ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}
+  assert.ok(ready,'Preview test server started');
+  const {JA_UI_DRAFT}=await import('../locales/ja-draft.js');
+  const source=fs.readFileSync('locale-runtime.js','utf8');
+  const preview=source.replace('const RELEASE_UI_DICTIONARIES=Object.freeze({});','const RELEASE_UI_DICTIONARIES=Object.freeze({ja:'+JSON.stringify(JA_UI_DRAFT)+'});').replace('approved=RELEASE_LANGUAGE_AVAILABILITY','approved={interface:["en","ja"],explanations:["en"]}');
+  assert.notEqual(preview,source);
+  browser=await chromium.launch({headless:true});
+  for(const width of [320,390,1280]){
+   const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:'block',reducedMotion:'reduce'});
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   await context.route('**/locale-runtime.js?*',route=>route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:preview}));
+   await page.addInitScript(()=>{if(!localStorage.getItem('miguru-language-preferences-v1'))localStorage.setItem('miguru-language-preferences-v1',JSON.stringify({interface:'ja',explanations:'en'}))});
+   await page.goto(base);await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('html').getAttribute('lang'),'ja');assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+   assert.equal(await page.locator('#settings').textContent(),'設定');assert.equal(await page.locator('#companionHeading').textContent(),'Miguru');assert.equal(await page.locator('#feedLabel').textContent(),'勉強してMiguruにごはんをあげる');
+   const fit=async(label,selector)=>{const overflow=await page.locator(selector).evaluate(e=>e.scrollWidth>e.clientWidth+2);assert.ok(!overflow,label+' horizontal overflow at '+width)};
+   await fit('Home','html');
+   const screenshots=['settings','profileOpen','studyNotebookOpen','practiceOpen','statisticsOpen','friendOpen','shopOpen'];
+   for(const id of screenshots){
+    await page.locator('#'+id).click();
+    const dialog=page.locator('dialog[open]');await dialog.waitFor({state:'visible'});
+    await fit(id,'dialog[open]');assert.ok((await dialog.locator('header h2').textContent()).trim());
+    if(id==='settings'){
+     await page.locator('#languagePanel > summary').click();
+     assert.equal(await page.locator('#interfaceLanguage').inputValue(),'ja');assert.equal(await page.locator('#explanationLanguage').inputValue(),'en');
+     assert.deepEqual(await page.locator('#explanationLanguage option').evaluateAll(es=>es.map(e=>e.value)),['match','en']);
+     await fit('Language panel','dialog[open]');
+    }
+    await dialog.locator('header button').click();await dialog.waitFor({state:'hidden'});
+   }
+   await page.locator('#settings').click();if(!(await page.locator('#languagePanel').getAttribute('open')!==null))await page.locator('#languagePanel > summary').click();
+   await page.locator('#interfaceLanguage').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
+   assert.equal(await page.locator('#settings').textContent(),'Settings');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-language-preferences-v1')).interface),'en');
+   assert.deepEqual(errors,[]);await context.close();console.log('Japanese draft preview and English return: '+width+'px passed');
+  }
+ }finally{await browser?.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});
