@@ -314,3 +314,6 @@ Register 109 more strings and keep the Japanese draft aligned (338 total registe
 
 ### Future Phase 12H — Commercial release hardening (mandatory before Steam release)
 See [production release hardening roadmap](docs/release-hardening.md). Dedicated tested production pipeline covering private source, build minimization and selective obfuscation, allowlisted public artifacts, Electron security/ASAR integrity, signing, Steam ownership and optional DRM, mod boundaries, licensing and offline/Workshop compatibility. Apply equivalent standards to independently developed Arcade. Owner approval required before visibility changes or commercial release. No runtime or development workflow changes in this roadmap commit.
+
+### Phase 11E.3 — Profile, shop and statistics localization
+Add 122 UI keys (460 total) with matching Japanese draft. Preserve stable option IDs, user-chosen names and game rules. Dynamic age and identity, shop counts and streak labels use named parameters. English only at runtime; remaining dynamic messages, content, language preferences and linguistic QA are outstanding. Arcade, release hardening and Beta 6 unchanged.
