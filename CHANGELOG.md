@@ -306,3 +306,6 @@
 
 ## 0.9.58 — Base companion dialogue translation
 - Add display-only translation support for core greetings, chatter and pet reactions, preserving Japanese speech and owner-name formatting. No released languages or behavior changes.
+
+## Unreleased — Localization coverage audit
+- Add repeatable untranslated-text candidate inventory and Japanese release checklist; no runtime or language availability changes.

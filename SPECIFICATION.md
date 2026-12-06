@@ -361,3 +361,6 @@ Use display-only vocabulary meaning labels in character questions, reverse promp
 
 ### Phase 11F.9 — Base companion dialogue translation
 Add stable named catalogue entries for base greetings, chatter, pet and return lines. Display-only translation lookup matches the full Japanese/romaji/English triplet; preserve canonical line identity and speech, timing, personality and friendship behavior. Owner-name formatting retains original speech pronunciation and uses ephemeral WeakMap metadata to translate the base line before adding the name. Unknown, composed, mod and personality-specific lines fall back to their original English explanation. Existing visibility preferences remain unchanged; language-neutral setting labels and broader dialogue coverage remain to be audited. No packs activated. QA pending.
+
+### Phase 11F.10 — Localization coverage audit
+Development-only inventory of unbound static leaf text and literal dynamic assignments, plus registered UI/draft parity and educational source counts by domain. Heuristic review queue, not a completeness claim; explicit Japanese linguistic, integration, offline, accessibility and release gates. No runtime changes, new language activation or version bump. See docs/localization-coverage.md.
