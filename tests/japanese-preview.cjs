@@ -27,8 +27,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    assert.equal(await page.locator('#settings').textContent(),'設定');assert.equal(await page.locator('#companionHeading').textContent(),'Miguru');assert.equal(await page.locator('#feedLabel').textContent(),'勉強してMiguruにごはんをあげる');
    const fit=async(label,selector)=>{const overflow=await page.locator(selector).evaluate(e=>e.scrollWidth>e.clientWidth+2);assert.ok(!overflow,label+' horizontal overflow at '+width)};
    await fit('Home','html');
-   const screenshots=['settings','profileOpen','studyNotebookOpen','practiceOpen','statisticsOpen','friendOpen','shopOpen'];
+   const screenshots=['settings','profileOpen','openNotebook','practiceOpen','statisticsOpen','friendOpen','shopOpen'];
    for(const id of screenshots){
+    if(id==='practiceOpen'&&await page.locator('#archivedActivities').getAttribute('open')===null)await page.locator('#archivedActivities > summary').click();
     await page.locator('#'+id).click();
     const dialog=page.locator('dialog[open]');await dialog.waitFor({state:'visible'});
     await fit(id,'dialog[open]');assert.ok((await dialog.locator('header h2').textContent()).trim());
@@ -59,7 +60,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      if(await page.locator('#mobileInstallPanel').count()&&!(await page.locator('#mobileInstallPanel').getAttribute('hidden')!==null))assert.match(await page.locator('#mobileInstallHelp').textContent(),/インストール/);
      await fit('Mod manager','dialog[open]');
     }
-    if(id==='studyNotebookOpen'){
+    if(id==='openNotebook'){
      await page.locator('#notebookShowAll').click();
      await page.locator('#hiraTab').click();
      assert.match(await page.locator('#kanaSummary').textContent(),/習得済み 0\/46/);

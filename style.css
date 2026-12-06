@@ -345,3 +345,11 @@ html[data-ui-style=manga] :where(select,textarea,input:not([type]),input[type=te
 @media(forced-colors:active){:where(button,input,select,textarea,summary,a):focus-visible{outline-color:Highlight}}
 
 #saveRecoveryWarning{border:1px solid var(--ui-danger-border);background:var(--ui-danger-soft);color:var(--ui-danger-text);padding:12px;border-radius:10px;line-height:1.5}.save-history{border-top:1px solid var(--ui-border);margin-top:12px;padding-top:12px;min-width:0}.save-history h3{font-size:15px;margin:0 0 6px}.save-history label{display:grid;gap:4px}.save-history-actions{display:flex;gap:6px;flex-wrap:wrap}.save-history-actions button{min-height:36px}.save-history p{font-size:12px;overflow-wrap:anywhere}
+
+/* Phase 12A — companion-first home and stable browsing surfaces. */
+.home-nav,.home-nav button{min-width:0}.home-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+#studyHome .archived-activities{margin:2px 0 0;padding:10px 12px;border-radius:calc(14px * var(--ui-radius-scale,1));box-shadow:none}
+#studyHome .archived-activities>summary{cursor:pointer;font-size:12px;color:var(--ui-text);font-weight:600}
+#studyHome .archive-note{font-size:11px;min-height:0;margin:8px 0 0;line-height:1.5}
+#studyHome .archive-links{display:grid;gap:6px}
+#notebook,#settingsDialog{box-sizing:border-box;height:min(740px,90vh);height:min(740px,90dvh);overflow-y:auto;scrollbar-gutter:stable}

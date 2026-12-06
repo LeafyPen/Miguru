@@ -25,6 +25,8 @@ export const EN_UI_MESSAGES=Object.freeze({
  "study.all": "Show all activities",
  "study.feed": "Study & feed Miguru",
  "study.ownPace": "Study at your own pace",
+ "study.archive": "Archived activities",
+ "study.archiveNote": "Optional activities and display preferences. Your quiz selection is in Notebook.",
  "study.kanaNotebook": "Hiragana & katakana notebook",
  "study.japaneseNotebook": "Japanese notebook",
  "study.advancedNotebook": "Vocabulary, kanji & grammar",

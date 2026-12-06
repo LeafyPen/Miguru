@@ -2,6 +2,8 @@
 const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
+async function openArchive(page){if(await page.locator('#archivedActivities').getAttribute('open')===null)await page.locator('#archivedActivities > summary').click()}
+
 (async()=>{
  const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
  let browser;
@@ -14,7 +16,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.64/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.66/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -22,21 +24,21 @@ const assert=require('node:assert/strict');
    assert.ok(await page.locator('#profileDialog [data-i18n]').count()>=30);assert.ok(await page.locator('#shopDialog [data-i18n]').count()>=20);assert.ok(await page.locator('#statisticsDialog [data-i18n]').count()>=10);assert.equal(await page.locator('#profileGender option[value=male]').textContent(),'Male');
    assert.ok(await page.locator('#practiceDialog [data-i18n]').count()>=20);assert.ok(await page.locator('#notebook [data-i18n]').count()>=25);assert.equal(await page.locator('#practiceBack').textContent(),'Modes');
    assert.ok(await page.locator('[data-i18n]').count()>=100);assert.equal(await page.locator('#settings').textContent(),'Settings');assert.equal(await page.locator('#settings').getAttribute('lang'),'en');assert.equal(await page.locator('#speak').getAttribute('aria-label'),'Replay Japanese phrase');assert.equal(await page.locator('#talk span[aria-hidden=true]').count(),1);
-   assert.equal(await page.locator('dialog').count(),11);
+   assert.equal(await page.locator('dialog').count(),10);assert.equal(await page.locator('#askOpen,#askDialog,#studyNotebookOpen').count(),0);assert.equal(await page.locator('a[href*="chatgpt.com"]').count(),0);assert.equal(await page.locator('.home-nav button').count(),4);assert.equal(await page.locator('#archivedActivities').getAttribute('open'),null);assert.equal(await page.locator('#practiceOpen').isVisible(),false);assert.equal(await page.locator('#focusOpen').isVisible(),false);
    assert.ok(await page.locator('dialog').evaluateAll(es=>es.every(e=>{const id=e.getAttribute('aria-labelledby'),heading=document.getElementById(id);return heading&&e.contains(heading)&&heading.textContent.trim()})),'Every dialog has a visible heading as accessible name');
    await page.locator('#settings').click();assert.equal(await page.getByRole('dialog',{name:'Settings',exact:true}).count(),1);
-   await page.locator('#settingsClose').focus();await page.keyboard.press('Shift+Tab');assert.ok(await page.evaluate(()=>document.activeElement.closest('#settingsDialog')));
+   const settingsBox=await page.locator('#settingsDialog').boundingBox();await page.locator('#languagePanel > summary').click();assert.deepEqual(await page.locator('#settingsDialog').boundingBox(),settingsBox,'Settings bounds stay fixed when expanding a category');await page.locator('#languagePanel > summary').click();await page.locator('#settingsClose').focus();await page.keyboard.press('Shift+Tab');assert.ok(await page.evaluate(()=>document.activeElement.closest('#settingsDialog')));
    await page.locator('#settingsClose').click();
-   assert.equal(await page.locator('#studyFocusSelect').inputValue(),'kana');assert.equal(await page.locator('#dailyWordOpen').isVisible(),false);assert.equal(await page.locator('#learningPathOpen').isVisible(),false);
+   assert.equal(await page.locator('#studyFocusSelect').inputValue(),'kana');assert.equal(await page.locator('#dailyWordOpen').isVisible(),true);assert.equal(await page.locator('#learningPathOpen').isVisible(),false);
    const core=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,activeKana:s.activeKana,poolMode:s.poolMode,quizTypes:s.quizTypes,shortWordsEnabled:s.shortWordsEnabled}});
    const initialCore=await core();
-   assert.match(await page.locator('#studyNotebookLabel').textContent(),/Hiragana & katakana/);await page.locator('#studyNotebookOpen').click();assert.equal(await page.locator('#hiraTab').isVisible(),true);assert.equal(await page.locator('#grammarTab').isVisible(),false);await page.locator('#notebookShowAll').click();assert.equal(await page.locator('#grammarTab').isVisible(),true);await page.locator('#grammarTab').click();await page.locator('#notebookShowAll').click();assert.equal(await page.locator('#grammarNotebook').isVisible(),false);assert.equal(await page.locator('#hiraTab').getAttribute('aria-pressed'),'true');await page.locator('#closeNotebook').click();
-   await page.locator('#practiceOpen').click();assert.equal(await page.locator('#studioListeningMenu').isVisible(),false);assert.equal(await page.locator('#studioConversationMenu').isVisible(),false);await page.locator('#studioShowAll').click();assert.equal(await page.locator('#studioConversationMenu').isVisible(),true);await page.locator('#challengeWords').click();await page.locator('#challengeBack').click();assert.equal(await page.locator('#studioShowAll').getAttribute('aria-pressed'),'true');await page.locator('#studioShowAll').click();assert.equal(await page.locator('#studioConversationMenu').isVisible(),false);await page.locator('#studioShowAll').click();await page.locator('#practiceClose').click();await page.locator('#practiceOpen').click();assert.equal(await page.locator('#studioListeningMenu').isVisible(),false);await page.locator('#practiceClose').click();
-   await page.locator('#studyFocusSelect').selectOption('N3');assert.match(await page.locator('#studyFocusNotice').textContent(),/future curriculum/);await page.locator('#learningPathOpen').click();assert.equal(await page.locator('#pathLevel').inputValue(),'N3');assert.equal(await page.locator('#pathFuture').isVisible(),true);await page.locator('#pathClose').click();await page.locator('#studyNotebookOpen').click();assert.equal(await page.locator('#hiraTab').isVisible(),false);assert.equal(await page.locator('#grammarTab').isVisible(),true);assert.equal(await page.locator('#wordNotebook').isVisible(),true);await page.locator('#closeNotebook').click();
-   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});assert.equal(await page.locator('#studyFocusSelect').inputValue(),'N3');await page.locator('#studyFocusAll').click();assert.equal(await page.locator('#studyFocusSelect').inputValue(),'all');assert.deepEqual(await core(),initialCore);
+   await page.locator('#openNotebook').click();assert.equal(await page.locator('#hiraTab').isVisible(),true);assert.equal(await page.locator('#grammarTab').isVisible(),false);const notebookBox=await page.locator('#notebook').boundingBox();await page.locator('#notebookShowAll').click();assert.equal(await page.locator('#grammarTab').isVisible(),true);await page.locator('#grammarTab').click();assert.deepEqual(await page.locator('#notebook').boundingBox(),notebookBox,'Notebook bounds stay fixed across tabs');await page.locator('#notebookShowAll').click();assert.equal(await page.locator('#grammarNotebook').isVisible(),false);assert.equal(await page.locator('#hiraTab').getAttribute('aria-pressed'),'true');await page.locator('#closeNotebook').click();
+   await openArchive(page);await page.locator('#practiceOpen').click();assert.equal(await page.locator('#studioListeningMenu').isVisible(),false);assert.equal(await page.locator('#studioConversationMenu').isVisible(),false);await page.locator('#studioShowAll').click();assert.equal(await page.locator('#studioConversationMenu').isVisible(),true);await page.locator('#challengeWords').click();await page.locator('#challengeBack').click();assert.equal(await page.locator('#studioShowAll').getAttribute('aria-pressed'),'true');await page.locator('#studioShowAll').click();assert.equal(await page.locator('#studioConversationMenu').isVisible(),false);await page.locator('#studioShowAll').click();await page.locator('#practiceClose').click();await openArchive(page);await page.locator('#practiceOpen').click();assert.equal(await page.locator('#studioListeningMenu').isVisible(),false);await page.locator('#practiceClose').click();
+   await openArchive(page);await page.locator('#studyFocusSelect').selectOption('N3');assert.match(await page.locator('#studyFocusNotice').textContent(),/future curriculum/);await openArchive(page);await page.locator('#learningPathOpen').click();assert.equal(await page.locator('#pathLevel').inputValue(),'N3');assert.equal(await page.locator('#pathFuture').isVisible(),true);await page.locator('#pathClose').click();await page.locator('#openNotebook').click();assert.equal(await page.locator('#hiraTab').isVisible(),false);assert.equal(await page.locator('#grammarTab').isVisible(),true);assert.equal(await page.locator('#wordNotebook').isVisible(),true);await page.locator('#closeNotebook').click();
+   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});assert.equal(await page.locator('#studyFocusSelect').inputValue(),'N3');await openArchive(page);await page.locator('#studyFocusAll').click();assert.equal(await page.locator('#studyFocusSelect').inputValue(),'all');assert.deepEqual(await core(),initialCore);
  
    // Default headless browser has no local Japanese speech; no score without audio.
-   await page.locator('#practiceOpen').click();await page.locator('#challengeWords').click();
+   await openArchive(page);await page.locator('#practiceOpen').click();await page.locator('#challengeWords').click();
    assert.equal(await page.locator('#challengeJapanese').textContent(),'');
    assert.equal(await page.locator('#challengeChoices button:enabled').count(),0);
    await page.locator('#challengeReveal').click();assert.match(await page.locator('#challengeFeedback').textContent(),/not scored/);assert.ok(await page.locator('#challengeJapanese').textContent());
@@ -47,12 +49,12 @@ const assert=require('node:assert/strict');
    assert.match(await page.locator('#learningPathOpen').textContent(),/JLPT learning paths/);
    await page.locator('#statisticsOpen').click();assert.equal(await page.locator('#weeklyCalendar .journey-day').count(),7);assert.match(await page.locator('#weeklyDays').textContent(),/^[0-7] \/ 7$/);assert.match(await page.locator('#weeklyNote').textContent(),/completed standard quizzes/);assert.ok(await page.locator('#weeklyMessage').textContent());await fit('weekly recap');await page.locator('#statisticsClose').click();assert.deepEqual(await dailyProgress(),beforeDaily);
  
-   await page.locator('#learningPathOpen').click();assert.equal(await page.locator('#pathMetrics [data-goal]').count(),5);assert.match(await page.locator('#pathCoverage').textContent(),/additional study/);assert.match(await page.locator('#pathMetrics [data-goal="hiragana"]').textContent(),/46 mastered/);
+   await openArchive(page);await page.locator('#learningPathOpen').click();assert.equal(await page.locator('#pathMetrics [data-goal]').count(),5);assert.match(await page.locator('#pathCoverage').textContent(),/additional study/);assert.match(await page.locator('#pathMetrics [data-goal="hiragana"]').textContent(),/46 mastered/);
    for(const level of ['N4','N3','N2','N1']){await page.locator('#pathLevel').selectOption(level);assert.equal(await page.locator('#pathStarter').isVisible(),false);assert.equal(await page.locator('#pathFuture').isVisible(),true)}
    await page.locator('#pathLevel').selectOption('N5');await fit('learning paths');await page.locator('#pathMetrics [data-goal="grammar"] button').click();assert.equal(await page.locator('#grammarNotebook').isVisible(),true);await page.locator('#closeNotebook').click();
-   await page.locator('#learningPathOpen').click();await page.locator('#pathPractice').click();assert.equal(await page.locator('#practiceMenu').isVisible(),true);await page.locator('#practiceClose').click();assert.deepEqual(await dailyProgress(),beforeDaily);
+   await openArchive(page);await page.locator('#learningPathOpen').click();await page.locator('#pathPractice').click();assert.equal(await page.locator('#practiceMenu').isVisible(),true);await page.locator('#practiceClose').click();assert.deepEqual(await dailyProgress(),beforeDaily);
  
-   await page.locator('#practiceOpen').click();await page.locator('#conversationSelect').selectOption('cafe');await page.locator('#conversationStart').click();
+   await openArchive(page);await page.locator('#practiceOpen').click();await page.locator('#conversationSelect').selectOption('cafe');await page.locator('#conversationStart').click();
    assert.match(await page.locator('#conversationCount').textContent(),/Ordering at a café/);assert.equal(await page.locator('#conversationHintText').isVisible(),false);
    await page.locator('#conversationHint').click();assert.ok(await page.locator('#conversationMeaning').textContent());assert.equal(await page.locator('#conversationHintText').isVisible(),true);
    await page.locator('#conversationChoices button[data-response="response-1"]').click();assert.match(await page.locator('#conversationResult').textContent(),/different/);
@@ -147,7 +149,7 @@ const assert=require('node:assert/strict');
      await page.locator('#quizActions button').last().click();
    }
    await page.locator('#quizActions button',{hasText:'Done'}).click();
-   await page.locator('#practiceOpen').click();await page.locator('#practiceModes button').first().click();
+   await openArchive(page);await page.locator('#practiceOpen').click();await page.locator('#practiceModes button').first().click();
    const pad=await page.locator('#writingCanvas').boundingBox();assert.ok(pad);
    await page.mouse.move(pad.x+pad.width*.3,pad.y+pad.height*.3);await page.mouse.down();await page.mouse.move(pad.x+pad.width*.6,pad.y+pad.height*.6,{steps:5});await page.mouse.up();
    await page.locator('#practiceActions button',{hasText:'Done drawing'}).click();assert.match(await page.locator('#practiceFeedback').textContent(),/Compare/);
@@ -166,7 +168,7 @@ const assert=require('node:assert/strict');
    await page.locator('#statisticsOpen').click();assert.equal(await page.locator('#journeyCalendar .journey-day').count(),14);await page.locator('#statisticsClose').click();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('#equippedItem').isVisible(),true);await fit('restored home');
-   await page.locator('#focusOpen').click();await page.locator('#focusWork').fill('5');await page.locator('#focusStart').click();
+   await openArchive(page);await page.locator('#focusOpen').click();await page.locator('#focusWork').fill('5');await page.locator('#focusStart').click();
    assert.equal(await page.locator('#focusActive').isVisible(),true);await page.locator('#focusClose').click();
    await page.reload();await page.locator('#focusMini').waitFor({state:'visible'});
    await page.locator('#focusMiniOpen').click();assert.match(await page.locator('#focusTime').textContent(),/^([45]):[0-5][0-9]$/);
@@ -324,7 +326,7 @@ const assert=require('node:assert/strict');
     const roomBox=await page.locator('#roomDecor').boundingBox(),petBox=await page.locator('#pet').boundingBox();
     assert.ok(roomBox.width>0&&roomBox.y<petBox.y+petBox.height&&roomBox.y+roomBox.height>petBox.y,'Room scene overlaps companion row');
     const snapshot=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,friendship:s.friendship,statistics:s.statistics,milestones:s.milestones}});
-    const before=await snapshot();await page.locator('#practiceOpen').click();await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').click();
+    const before=await snapshot();await openArchive(page);await page.locator('#practiceOpen').click();await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').click();
     assert.equal(await page.locator('#communityJapanese').textContent(),'花');assert.equal(await page.locator('#communityAnswer').isVisible(),false);
     await page.locator('#communityReveal').click();assert.equal(await page.locator('#communityEnglish').textContent(),'flower');
     for(let i=0;i<8;i++){if(i>0)await page.locator('#communityReveal').click();await page.locator('#communityNext').click()}
@@ -332,7 +334,7 @@ const assert=require('node:assert/strict');
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
     await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
     await page.locator('#modSafeMode').check();await page.locator('#settingsClose').click();assert.equal(await page.locator('#roomDecor').isVisible(),false);
-    await page.locator('#practiceOpen').click();assert.equal(await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').count(),0);await page.locator('#practiceClose').click();
+    await openArchive(page);await page.locator('#practiceOpen').click();assert.equal(await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').count(),0);await page.locator('#practiceClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#roomPack').inputValue(),'miguru.garden:little-garden');assert.match(await page.locator('#roomPack option:checked').textContent(),/Unavailable/);await page.locator('#profileClose').click();
     await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();await page.locator('#modSafeMode').uncheck();await page.locator('#settingsClose').click();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);await fit('community room');
    }
@@ -388,7 +390,7 @@ const assert=require('node:assert/strict');
   });
   const speechPage=await speechContext.newPage();await speechPage.goto('http://127.0.0.1:8765/');
   await speechPage.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-  await speechPage.locator('#studyFocusAll').click();await speechPage.locator('#practiceOpen').click();await speechPage.locator('#challengeWords').click();
+  await openArchive(speechPage);await speechPage.locator('#studyFocusAll').click();await openArchive(speechPage);await speechPage.locator('#practiceOpen').click();await speechPage.locator('#challengeWords').click();
   assert.equal(await speechPage.locator('#challengePlay').isEnabled(),true);
   await speechPage.locator('#challengeSlow').click();assert.equal(await speechPage.evaluate(()=>window.__lastSpeech.rate),.75);
   assert.equal(await speechPage.locator('#challengeChoices button:enabled').count(),0);

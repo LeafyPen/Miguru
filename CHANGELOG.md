@@ -334,3 +334,6 @@
 
 ## Phase 11F.17B — Remaining Japanese educational draft (development only)
 - Draft grammar, conversation and companion dialogue explanations: 159 records / 221 fields. Combined batches A+B target every currently registered educational explanation field. Validate exact IDs and field parity, unchanged canonical content and grading, composed dialogue and creator-content fallback. No release activation or runtime/version change.
+
+## Development candidate 0.9.66 — Phase 12A companion-first home
+- Remove Ask/ChatGPT navigation and dialog, remove duplicate Notebook shortcut and the separate study-at-your-own-pace label. Word of the Day remains visible for every study focus. Place existing practice, learning paths, focus timer and display-only Study Focus behind one collapsed archive. Fixed web Notebook/Settings dialog height with internal scrolling. Preserve all learning, rewards, profile, archive logic and existing saves. Independent draft; PR #54 remains frozen.

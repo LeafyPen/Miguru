@@ -25,6 +25,8 @@ export const JA_UI_DRAFT=Object.freeze({
  "study.all": "すべての学習活動を表示",
  "study.feed": "勉強してミグルにごはんをあげる",
  "study.ownPace": "自分のペースで勉強",
+ "study.archive": "以前の学習活動",
+ "study.archiveNote": "追加の学習活動と表示設定です。クイズの出題範囲はノートで選びます。",
  "study.kanaNotebook": "ひらがな・カタカナノート",
  "study.japaneseNotebook": "日本語ノート",
  "study.advancedNotebook": "語彙・漢字・文法",
