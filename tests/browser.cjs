@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.34/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.35/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -206,7 +206,9 @@ const assert=require('node:assert/strict');
    for(const palette of ['core:light','core:dark','core:sakura']){
     await theme(palette);
     assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
-    assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).borderTopWidth),'2px');
+    assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).borderTopWidth),'4px');
+    assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--ui-text').trim()),'#111111');
     assert.match(await page.locator('.stage').evaluate(e=>getComputedStyle(e).backgroundImage),/radial-gradient/);
     await fit('manga '+palette);
    }
@@ -216,6 +218,7 @@ const assert=require('node:assert/strict');
    await page.locator('#profileOpen').click();await fit('manga profile');await page.locator('#profileClose').click();
    await page.locator('#settings').click();if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
    await page.locator('#styleChoices button[data-style=retro]').click();assert.equal(await page.locator('html').getAttribute('data-ui-style'),'retro');
+   assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--ui-text').trim()),'#61374d');
    await page.emulateMedia({colorScheme:'dark'});await page.locator('#themeChoices button[data-palette=system]').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:dark');
    await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
    await theme('core:dark');await page.locator('#settingsClose').click();
