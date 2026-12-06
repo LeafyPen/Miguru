@@ -24,7 +24,7 @@ export function creatorDialogue(line){if(line)creatorDialogueLines.add(line);ret
 import {LISTENING_ITEMS} from './listening.js?v=0932';
 import {GRAMMAR_LESSONS} from './grammar.js?v=0932';
 import {CONVERSATION_SCENARIOS} from './conversation.js?v=0932';
-import {shortWords} from './words.js?v=091';
+import {shortWords} from './words.js?v=0969';
 import {STARTER_KANJI} from './kanji.js?v=0932';
 import {DAILY_WORDS} from './daily-word.js?v=0932';
 import {LANGUAGES,languagePackAllowed} from './language-catalog.js?v=0951';

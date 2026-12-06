@@ -38,6 +38,7 @@ jobs:
       - run: node tests/listening.cjs
       - run: node tests/conversation.cjs
       - run: node tests/learning-path.cjs
+      - run: node tests/extended-kana.cjs
       - run: node tests/weekly-recap.cjs
       - run: node tests/study-focus.cjs
       - run: node tests/name-generator.cjs

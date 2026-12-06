@@ -1,5 +1,5 @@
-import {kana,MASTERY_MAX} from './learning.js?v=066';
-import {shortWords} from './words.js?v=091';
+import {kana,MASTERY_MAX} from './learning.js?v=0969';
+import {shortWords} from './words.js?v=0969';
 import {kanjiSummary,STARTER_KANJI} from './kanji.js?v=0932';
 import {grammarSummary,GRAMMAR_LESSONS} from './grammar.js?v=0932';
 // Broad goals paraphrased from official JLPT level summary; not an exam syllabus.
@@ -15,8 +15,8 @@ function safeSummary(fn){try{return fn()}catch{return null}}
 export function learningPathSnapshot(s={}){
  const k=safeSummary(()=>kanjiSummary(s.kanjiProgress)),g=safeSummary(()=>grammarSummary(s.grammarProgress));
  return [
- {id:'hiragana',label:'Hiragana',done:countMastered(kana.filter(k=>k.script===0),s.learning),total:46,unit:'mastered',tab:'hiraTab'},
- {id:'katakana',label:'Katakana',done:countMastered(kana.filter(k=>k.script===1),s.learning),total:46,unit:'mastered',tab:'kataTab'},
+ {id:'hiragana',label:'Hiragana',done:countMastered(kana.filter(k=>k.script===0),s.learning),total:kana.filter(k=>k.script===0).length,unit:'mastered',tab:'hiraTab'},
+ {id:'katakana',label:'Katakana',done:countMastered(kana.filter(k=>k.script===1),s.learning),total:kana.filter(k=>k.script===1).length,unit:'mastered',tab:'kataTab'},
  {id:'vocabulary',label:'Built-in vocabulary',done:countMastered(shortWords,s.wordLearning),total:shortWords.length,unit:'mastered',tab:'vocabTab'},
  {id:'kanji',label:'Starter kanji',done:k?.practised??null,total:STARTER_KANJI.length,unit:'meaning and reading answered correctly',tab:'kanjiTab'},
  {id:'grammar',label:'Starter grammar',done:g?.completed.length??null,total:GRAMMAR_LESSONS.length,unit:'lessons completed',tab:'grammarTab'}

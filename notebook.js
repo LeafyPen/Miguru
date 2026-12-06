@@ -1,15 +1,15 @@
-import {createUiTranslator} from './localization.js?v=0968';
-import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
-import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=091';
+import {createUiTranslator} from './localization.js?v=0969';
+import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MASTERY_MAX,eligibleKana} from './learning.js?v=0969';
+import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=0969';
 // Standard kana table, including the gaps in the Y and W rows.
-const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
+const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]],['G',46,51,[0,1,2,3,4]],['Z',51,56,[0,1,2,3,4]],['D',56,61,[0,1,2,3,4]],['B',61,66,[0,1,2,3,4]],['P',66,71,[0,1,2,3,4]]];
 export function mountNotebook(state,play,practice,save,personal,kanjiView,grammarView,translate=createUiTranslator().t,explanations=null,writeSelection=null){
  const el=id=>document.getElementById(id);
  const dialog=el('notebook'),grid=el('kanaGrid'),detail=el('kanaDetail'),summary=el('kanaSummary');
  let script=0,selected=null,draft=null,draftMode='auto',draftExcluded=null,vocab=false,personalMode=false,kanjiMode=false,grammarMode=false;const expanded=new Set();let showAllTabs=false;
  const list=()=>kana.filter(k=>k.script===script);
  const editing=()=>draft!==null;
- const active=k=>draftMode==='auto'?k.script<=automaticScript(state()):draft.has(k.char);
+ const active=k=>draftMode==='auto'?eligibleKana({...state(),poolMode:'auto'}).some(x=>x.char===k.char):draft.has(k.char);
  function toggleGroup(group){
    const all=group.every(k=>draft.has(k.char));
    for(const k of group)if(all)draft.delete(k.char);else draft.add(k.char);
@@ -20,7 +20,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    draftMode=state().poolMode==='custom'?'custom':'auto';
    draft=new Set((state().activeKana||[]).filter(ch=>kana.some(k=>k.char===ch)));
    // When switching from automatic, preserve the current curriculum's eligible alphabet.
-   if(draftMode==='auto'&&!draft.size){const unlocked=automaticScript(state())===1;for(const k of kana)if(k.script===0||unlocked)draft.add(k.char)}
+   if(draftMode==='auto')draft=new Set(eligibleKana({...state(),poolMode:'auto'}).map(k=>k.char));
    draftExcluded=new Set(state().excludedWords||[]);if(!vocab)draftMode='custom';render();
  }
  function cancel(){draft=null;draftExcluded=null;el('poolSaveStatus').textContent='';render()}
@@ -46,10 +46,10 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    el('poolMode').value=isEdit?draftMode:state().poolMode;
    const custom=isEdit&&draftMode==='custom';
    const effectiveMode=isEdit?draftMode:state().poolMode;
-   const autoScript=automaticScript(state());
+   const autoEligible=new Set(eligibleKana({...state(),poolMode:'auto'}).map(k=>k.char));
    const selectedKana=new Set(isEdit?draft:state().activeKana||[]);
-   const isIncluded=k=>effectiveMode==='custom'?selectedKana.has(k.char):k.script<=autoScript;
-   const statusFor=k=>effectiveMode==='auto'&&k.script>autoScript?'locked':isIncluded(k)?'studying':'available';
+   const isIncluded=k=>effectiveMode==='custom'?selectedKana.has(k.char):autoEligible.has(k.char);
+   const statusFor=k=>effectiveMode==='auto'&&!autoEligible.has(k.char)?'locked':isIncluded(k)?'studying':'available';
    el('notebookStudyCount').textContent=translate('notebook.studyCount',{studying:items.filter(k=>statusFor(k)==='studying').length,available:items.filter(k=>statusFor(k)==='available').length,locked:items.filter(k=>statusFor(k)==='locked').length});
    el('poolAll').disabled=!custom;el('poolNone').disabled=!custom;
    el('poolSave').disabled=isEdit&&draftMode==='custom'&&!draft.size;
@@ -58,6 +58,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    summary.textContent=isEdit?translate('notebook.saveOnly'):translate('notebook.kanaSummary',{mastered:items.filter(k=>records[k.char]?.level===MASTERY_MAX).length,total:items.length,learning:items.filter(k=>records[k.char]&&records[k.char].level<MASTERY_MAX).length,due:items.filter(k=>records[k.char]&&records[k.char].due<=now).length});
    grid.classList.toggle('editing',isEdit);grid.replaceChildren();
    for(const [label,start,end,positions] of rows){
+     if(start===46||start===66){const heading=document.createElement('h3');heading.className='kana-section-title';heading.textContent=translate(start===46?'notebook.dakuten':'notebook.handakuten');grid.append(heading)}
      const group=items.slice(start,end);const row=document.createElement('div');row.className='kana-row';
      const labelText=label==='N (ん)'?(script===0?'ん':'ン'):label==='Vowels'?translate('notebook.vowels'):label;
      const rowLabel=document.createElement(isEdit?'button':'span');rowLabel.className='kana-row-label';rowLabel.textContent=labelText;
@@ -139,6 +140,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    detail.replaceChildren();if(!selected){detail.textContent=translate('notebook.selectCharacter');return}
    const k=selected,r=state().learning[k.char];const h=document.createElement('h3');h.textContent=k.char+' · '+k.sound;detail.append(h);
    const p=document.createElement('p');p.textContent=r?translate('notebook.kanaDetail',{mastery:mastery[r.level],right:r.right,wrong:r.wrong,date:r.due<=Date.now()?translate('notebook.dueNow'):new Date(r.due).toLocaleString()}):translate('notebook.notIntroduced');detail.append(p);
+   if(['じ','ぢ','ジ','ヂ','ず','づ','ズ','ヅ'].includes(k.char)){const note=document.createElement('p');note.textContent=translate(['じ','ぢ','ジ','ヂ'].includes(k.char)?'notebook.sharedJi':'notebook.sharedZu');detail.append(note)}
    const history=document.createElement('p');history.textContent=r?.history?.length?translate('notebook.recentAnswers',{history:r.history.slice(-8).map(x=>translate(x.ok?'notebook.historyCorrect':'notebook.historyIncorrect',{date:new Date(x.at).toLocaleDateString()})).join(' · ')}):translate('notebook.noHistory');detail.append(history);
    if(state().poolMode==='custom'){const info=document.createElement('p');info.textContent=(state().activeKana||[]).includes(k.char)?translate('notebook.included'):translate('notebook.excludedQuiz');detail.append(info)}
    for(const [label,fn] of [[translate('common.listen'),()=>play(k.char)],[translate('notebook.practise'),()=>{if(practice(k))close()}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;detail.append(b)}

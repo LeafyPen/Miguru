@@ -1,5 +1,16 @@
 const sounds='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ');
-export const kana=['あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん','アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'].flatMap((s,script)=>Array.from(s,(char,i)=>({char,sound:sounds[i],script})));
+export const baseKana=['あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん','アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'].flatMap((s,script)=>Array.from(s,(char,i)=>({char,sound:sounds[i],script})));
+// Original written IDs and order remain unchanged.
+const voicedSounds='ga gi gu ge go za ji zu ze zo da ji zu de do ba bi bu be bo pa pi pu pe po'.split(' ');
+export const extendedKana=['がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ','ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポ'].flatMap((s,script)=>Array.from(s,(char,i)=>({char,sound:voicedSounds[i],script})));
+export const kana=[...baseKana,...extendedKana];
+const baseReady=(state,script)=>baseKana.filter(k=>k.script===script).every(k=>(state.learning?.[k.char]?.level||0)>=5);
+export const kanaSoundGroup=k=>k.sound==='wo'?'o':k.sound;
+export function kanaChoices(k,pool=kana){
+ const seen=new Set([kanaSoundGroup(k)]),others=[];
+ for(const candidate of shuffle(pool.filter(x=>x.script===k.script&&x.char!==k.char))){const key=kanaSoundGroup(candidate);if(!seen.has(key)){seen.add(key);others.push(candidate)}if(others.length===3)break}
+ return shuffle([k,...others]);
+}
 export const mastery=[0,10,20,30,40,50,60,70,80,90,100];
 export const MASTERY_MAX=10, LEARNING_SCHEMA=2;
 // Delay after achieving each level, in milliseconds. Maintenance after 100%: 60 minutes.
@@ -14,10 +25,11 @@ export function migrateLearning(state,now=Date.now()){
  state.learningSchema=LEARNING_SCHEMA;return true;
 }
 export function automaticScript(state){
- return kana.slice(0,46).every(k=>(state.learning[k.char]?.level||0)>=5)?1:0;
+ return baseReady(state,0)?1:0;
 }
 export function eligibleKana(state){
- return kana.filter(k=>state.poolMode==='custom'?(state.activeKana||[]).includes(k.char):k.script<=automaticScript(state));
+ if(state.poolMode==='custom'){const selected=new Set(state.activeKana||[]);return kana.filter(k=>selected.has(k.char))}
+ const script=automaticScript(state),ready=[baseReady(state,0),baseReady(state,1)];return [...baseKana.filter(k=>k.script<=script),...extendedKana.filter(k=>k.script<=script&&(ready[k.script]||!!state.learning?.[k.char]))];
 }
 export function buildQuiz(state,now=Date.now(),questionLimit=state.quizLength??5){
  migrateLearning(state,now);
@@ -58,6 +70,6 @@ export function gradeRecord(r,correct,now=Date.now()){
    r.due=now+30000;
  }
 }
-export function options(k){const choices=[...new Set(kana.filter(x=>x.script===k.script&&x.sound!==k.sound&&!(k.sound==='wo'&&x.sound==='o')).map(x=>x.sound))];shuffle(choices);return shuffle([k.sound,...choices.slice(0,3)])}
+export function options(k){return kanaChoices(k).map(x=>x.sound)}
 export function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-export function matches(k,value){const a=value.trim().toLowerCase();return a===k.sound||({shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu'],wo:['o']}[k.sound]||[]).includes(a)}
+export function matches(k,value){const a=value.trim().toLowerCase();return a===k.sound||(['ぢ','ヂ'].includes(k.char)&&a==='di')||(['づ','ヅ'].includes(k.char)&&a==='du')||({ji:['zi'],shi:['si'],chi:['ti'],tsu:['tu'],fu:['hu'],wo:['o']}[k.sound]||[]).includes(a)}

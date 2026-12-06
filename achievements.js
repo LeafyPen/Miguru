@@ -1,4 +1,5 @@
-import {statisticsSnapshot} from './statistics.js?v=097';
+import {baseKana,MASTERY_MAX} from './learning.js?v=0969';
+import {statisticsSnapshot} from './statistics.js?v=0969';
 import {ORIGINAL_ITEMS,ITEMS} from './rewards.js?v=0932';
 import {friendshipLevel} from './friendship.js?v=0910';
 // Stable IDs for saved achievements. Unlocks are permanent, not recurring rewards.
@@ -9,8 +10,8 @@ export const MILESTONES=[
  {id:'perfect-quiz',name:'Perfect practice',description:'Complete a quiz with every answer correct',group:'Study',icon:'★',goal:1,metric:'perfect'},
  {id:'first-kana',name:'Little linguist',description:'Master your first kana',group:'Japanese',icon:'あ',goal:1,metric:'kana'},
  {id:'ten-kana',name:'Kana explorer',description:'Master 10 kana at the same time',group:'Japanese',icon:'あ',goal:10,metric:'kana'},
- {id:'hiragana',name:'Hiragana hero',description:'Master all 46 hiragana',group:'Japanese',icon:'あ',goal:46,metric:'hiragana'},
- {id:'katakana',name:'Katakana hero',description:'Master all 46 katakana',group:'Japanese',icon:'ア',goal:46,metric:'katakana'},
+ {id:'hiragana',name:'Hiragana hero',description:'Master all 46 basic hiragana',group:'Japanese',icon:'あ',goal:46,metric:'hiragana'},
+ {id:'katakana',name:'Katakana hero',description:'Master all 46 basic katakana',group:'Japanese',icon:'ア',goal:46,metric:'katakana'},
  {id:'first-word',name:'First word',description:'Discover your first vocabulary word',group:'Japanese',icon:'本',goal:1,metric:'words'},
  {id:'master-word',name:'Word wizard',description:'Master your first word',group:'Japanese',icon:'本',goal:1,metric:'masterWords'},
  {id:'streak-3',name:'A little routine',description:'Study for 3 consecutive days',group:'Streaks',icon:'日',goal:3,metric:'streak'},
@@ -27,7 +28,7 @@ export const MILESTONES=[
 export function milestoneMetrics(s,now=Date.now()){
  const st=statisticsSnapshot(s,now);
  // Keep pending prizes out of achievements until the reveal has been acknowledged.
- return {quizzes:st.quizzes,perfect:st.perfect,kana:st.hiragana.mastered+st.katakana.mastered,hiragana:st.hiragana.mastered,katakana:st.katakana.mastered,words:st.words.introduced,masterWords:st.words.mastered,streak:st.best,friend:friendshipLevel(s.friendship),collection:st.collected,originalCollection:ORIGINAL_ITEMS.filter(id=>s.rewards.owned.includes(id)&&s.rewards.pendingReveal?.id!==id).length};
+ return {quizzes:st.quizzes,perfect:st.perfect,kana:st.hiragana.mastered+st.katakana.mastered,hiragana:baseKana.filter(k=>k.script===0&&s.learning[k.char]?.level===MASTERY_MAX).length,katakana:baseKana.filter(k=>k.script===1&&s.learning[k.char]?.level===MASTERY_MAX).length,words:st.words.introduced,masterWords:st.words.mastered,streak:st.best,friend:friendshipLevel(s.friendship),collection:st.collected,originalCollection:ORIGINAL_ITEMS.filter(id=>s.rewards.owned.includes(id)&&s.rewards.pendingReveal?.id!==id).length};
 }
 export function unlockMilestones(s,now=Date.now(),historical=false){
  const metrics=milestoneMetrics(s,now),newly=[];

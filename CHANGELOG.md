@@ -345,3 +345,6 @@
 
 ## Development candidate 0.9.68 — Phase 12C notebook selection
 - Show studying/available/automatic-locked kana independently of mastery, with non-colour markers, counts and accessible labels. Make selection action prominent, preserve pronunciation/detail browsing and draft save/cancel. Write selection before changing live state; failed writes retain the draft and existing progress. Keep existing curriculum and unlock semantics.
+
+## Development candidate 0.9.69 — Phase 12D.1 dakuten and handakuten
+- Add 25 voiced/semi-voiced kana per script (142 total), grouped charts, canonical written IDs and homophone-safe quiz/listening choices. Preserve basic katakana unlock and original 46-character achievements. Automatic voiced rows unlock after the corresponding basic script reaches 50%; custom pools remain explicit. Preserve progress and save schema; update stats and learning path totals. Yōon follows separately.

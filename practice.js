@@ -1,5 +1,5 @@
-import {kana,eligibleKana,shuffle} from './learning.js?v=066';
-import {eligibleWords} from './words.js?v=091';
+import {kana,eligibleKana,shuffle,kanaChoices,kanaSoundGroup} from './learning.js?v=0969';
+import {eligibleWords} from './words.js?v=0969';
 export const PRACTICE_MODES=[
  {id:'writing',name:'Writing practice',symbol:'あ',description:'Trace or recall kana on a drawing pad.'},
  {id:'listening',name:'Listening practice',symbol:'♫',description:'Hear a Japanese sound and select its kana.'},
@@ -10,7 +10,7 @@ export function practicePool(s,mode){
  const selected=eligibleKana(s),known=selected.filter(k=>{const r=s.learning[k.char];return r&&(r.introduced||r.right||r.wrong)});
  if(mode==='writing')return selected;
  if(mode==='building')return eligibleWords(s).filter(w=>Array.from(w.char).length>=2);
- if(mode==='listening')return known.filter(k=>known.some(x=>x.script===k.script&&x.char!==k.char&&!(k.sound==='o'&&x.sound==='wo')&&!(k.sound==='wo'&&x.sound==='o')));
+ if(mode==='listening')return known.filter(k=>known.some(x=>x.script===k.script&&kanaSoundGroup(x)!==kanaSoundGroup(k)));
  if(mode==='weakness')return known.filter(k=>{const r=s.learning[k.char];return r.wrong>0||r.level<10}).sort((a,b)=>{
  const x=s.learning[a.char],y=s.learning[b.char];return Number(y.lastWrong===true)-Number(x.lastWrong===true)||(y.wrong/(y.right+y.wrong||1))-(x.wrong/(x.right+x.wrong||1))||x.level-y.level||x.due-y.due
  });
@@ -21,8 +21,7 @@ export function practiceRound(s,mode,limit=5){
  return (mode==='weakness'?pool:shuffle([...pool])).slice(0,Math.max(1,Math.min(20,limit)));
 }
 export function listeningChoices(s,k){
- const others=practicePool(s,'listening').filter(x=>x.script===k.script&&x.char!==k.char&&!(k.sound==='o'&&x.sound==='wo')&&!(k.sound==='wo'&&x.sound==='o'));
- return shuffle([k,...shuffle(others).slice(0,3)]).map(x=>x.char);
+ return kanaChoices(k,practicePool(s,'listening')).map(x=>x.char);
 }
 export function wordTiles(s,w){
  const letters=Array.from(w.char),others=eligibleKana(s).filter(k=>k.script===w.script&&!letters.includes(k.char)&&(s.learning[k.char]?.level||0)>=5);
