@@ -1,5 +1,5 @@
 import {LANGUAGES,RELEASE_LANGUAGE_AVAILABILITY,createLanguagePlan,normalizeLanguagePreferences,resolveLanguagePreferences} from './language-catalog.js?v=0951';
-import {EN_UI_MESSAGES,validateUiMessages,createUiTranslator,applyUiTranslations} from './localization.js?v=0967';
+import {EN_UI_MESSAGES,validateUiMessages,createUiTranslator,applyUiTranslations} from './localization.js?v=0968';
 
 // Explicit, build-owned registry. Do not discover packs through URLs, saves or mods.
 // Draft Japanese dictionary is intentionally excluded from the release registry.

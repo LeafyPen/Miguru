@@ -342,3 +342,6 @@
 - Eight Settings submenu pages, stable dialog dimensions, language reload returns to the Language page, move immediate companion form and accessories to Profile (hidden during draft edit). Existing settings, save and mod keys unchanged. Device/native settings remain web-only; no public registry change.
 
 - Phase 12B QA follow-up: explicitly wrap Tab/Shift+Tab within the visible Settings index/submenu; verify keyboard wrapping and return navigation. Correct regression tests to close expandable groups and navigate the new save/mod submenus.
+
+## Development candidate 0.9.68 — Phase 12C notebook selection
+- Show studying/available/automatic-locked kana independently of mastery, with non-colour markers, counts and accessible labels. Make selection action prominent, preserve pronunciation/detail browsing and draft save/cancel. Write selection before changing live state; failed writes retain the draft and existing progress. Keep existing curriculum and unlock semantics.
