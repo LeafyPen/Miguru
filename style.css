@@ -317,3 +317,17 @@ html[data-ui-style=manga] .study-activity-label{border-top:3px double #111;font-
 html[data-ui-style=manga] dialog::backdrop{background:#0009}
 html[data-ui-style=manga] .theme-swatches{filter:grayscale(1)}
 @media(forced-colors:active){html[data-ui-style=manga] body,html[data-ui-style=manga] #homeLayout>.stage{background-image:none}html[data-ui-style=manga] :is(#homeLayout>.stage,.study-home,.quiz-card,#stats,.profile-hero,dialog,.theme-example,.bubble){box-shadow:none;border-color:CanvasText}html[data-ui-style=manga] .home-header h1{text-shadow:none}}
+
+/* Phase 9N: independent local font preferences. Defaults preserve original CSS. */
+html[data-latin-font=sans]{--latin-font:Arial,"Helvetica Neue",sans-serif}
+html[data-latin-font=serif]{--latin-font:Georgia,"Times New Roman",serif}
+html[data-latin-font=rounded]{--latin-font:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif}
+html[data-latin-font=mono]{--latin-font:ui-monospace,Consolas,monospace}
+html[data-latin-font]:not([data-latin-font=default]) body{font-family:var(--latin-font)}
+html[data-latin-font]:not([data-latin-font=default]) :is(button,input,select,textarea){font-family:var(--latin-font)}
+html[data-jp-font=gothic]{--jp-font:"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif}
+html[data-jp-font=mincho]{--jp-font:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+html[data-jp-font=rounded]{--jp-font:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Yu Gothic",sans-serif}
+html[data-jp-font]:not([data-jp-font=default]) :is([lang=ja],.kana,#quizPrompt,#grammarPrompt,#grammarExample,#challengeJapanese,#conversationJapanese,#conversationModel,.writing-pad span){font-family:var(--jp-font)}
+html[data-latin-font]:not([data-latin-font=default])[data-jp-font=default] [lang=ja]{font-family:system-ui,sans-serif}
+.font-options{min-width:0}.font-options label{display:grid;gap:4px}.font-options select{min-height:44px;width:100%}.font-preview{display:grid;gap:8px;padding:12px;border:1px solid var(--ui-border);overflow-wrap:anywhere}.font-preview strong{font-size:22px}.font-options button{min-height:44px;margin-top:8px}
