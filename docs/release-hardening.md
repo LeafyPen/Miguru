@@ -44,3 +44,6 @@ Official references:
 - Steam Workshop: https://partner.steamgames.com/doc/features/workshop
 
 All items above are planned, not completed. Beta 6 and Phase 11 development remain unchanged.
+
+### Steam-aware desktop startup
+Before release, validate optional sign-in startup with Steam's own startup configuration, ownership, offline and single-instance behavior. Keep registration device-local and removable; do not force Steam to start or rely on undocumented callbacks. See [desktop startup](desktop-startup.md) for baseline, proposed policy and manual test matrix.
