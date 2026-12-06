@@ -356,3 +356,6 @@
 
 ## Development candidate 0.9.71 — Phase 12D.3 simplified learning controls
 - Direct mixed, reading, listening, recall and choose-a-mix quiz choices map to the existing saved format keys. Hide custom mix and vocabulary controls unless selected; keep advanced progression behind a disclosure. Show answered-question count beside the round progress bar. Preserve existing quiz grading, selection, difficulty and save schema. Positive behaviour/rewards remain separate.
+
+## Development candidate 0.9.72 — Phase 13A gentle reminders
+- Retire negative tallies and deadline-based commitments, even for old enabled flags. Preserve historical counts, scheduled times, points, items and pending treasure. Optional scheduled and interval invitations are silent nonblocking home prompts; expire or decline without consequences. Quiet, focus and busy/hidden states suppress invitations. Move reminder settings to Desktop & companion behaviour. Daily goals, global audio and free treasure follow separately.

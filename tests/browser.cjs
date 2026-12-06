@@ -19,7 +19,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.71/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.72/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -115,8 +115,8 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.locator('#modStorePreview').isVisible(),false);
    assert.equal(await page.locator('#prefs > section > details').first().getAttribute('id'),'themeStudio');
    const ordering=await page.locator('#prefs > section > details').evaluateAll(es=>es.map(e=>e.querySelector('summary strong')?.textContent));
-   assert.deepEqual(ordering,['Theme Studio','Language','Japanese learning','Practice commitments (optional)','Voice','Owner','Speech bubbles and chatter','Mobile and offline','Custom content & mods','Save data','Help & feedback']);
-   assert.equal(await page.locator('#prefs > section').count(),8);
+   assert.deepEqual(ordering,['Theme Studio','Language','Japanese learning','Voice','Gentle study reminders','Owner','Speech bubbles and chatter','Mobile and offline','Custom content & mods','Save data','Help & feedback']);
+   assert.equal(await page.locator('#prefs > section').count(),8);assert.equal(await page.locator('#strikeWrong,#strikeAbandon,#strikeMissed,#strikeDots,#strikeCycles').count(),0);await settingsGroup(page,'behavior','reminderSettings');assert.equal(await page.locator('#inviteInterval').isVisible(),true);await page.locator('#commitTime').fill('18:30');await page.locator('#addCommit').click();assert.match(await page.locator('#commitTimes').textContent(),/18:30/);await page.locator('#commitTimes button').click();assert.match(await page.locator('#commitTimes').textContent(),/No scheduled reminders/);
    await settingsGroup(page,'language','languagePanel');assert.equal(await page.locator('#interfaceLanguage option').count(),1);assert.equal(await page.locator('#explanationLanguage').inputValue(),'match');const progressBeforeLanguage=await core();await page.locator('#explanationLanguage').selectOption('en');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-language-preferences-v1'))),{interface:'en',explanations:'en'});assert.deepEqual(await core(),progressBeforeLanguage);await page.locator('#explanationLanguage').selectOption('match');assert.equal(await page.locator('#settingsPage-language').isVisible(),true);await page.locator('#settingsBack').click();
    assert.equal(await page.locator('#feedbackCategory option').first().getAttribute('value'),'General');assert.equal(await page.locator('#ownerName').getAttribute('placeholder'),'Your name');assert.equal(await page.locator('#quizPreset option').first().getAttribute('value'),'classic');assert.ok(await page.locator('#prefs [data-i18n]').count()>=90);
    assert.equal(await page.locator('#prefs #feedbackPanel').count(),1);
