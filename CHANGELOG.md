@@ -240,3 +240,6 @@
 
 ## 0.9.38 — Feedback preview
 - In-game bug and suggestion drafts, copy/export and clear; no submission backend.
+
+## Unreleased — Phase 11 foundation
+- Record refinement roadmap without onboarding; add tested provisional language catalogue, movable pack policy and effective-language fallback helpers. No runtime change.
