@@ -1,6 +1,7 @@
 // Display-only educational localization. Stable content IDs, not translated answers.
 // Daily words, vocabulary, kanji, grammar and conversation display descriptions.
 // No network, mod discovery, changes to question pools, or save mutations.
+import {CORE_DIALOGUE_ENTRIES} from './dialogue.js?v=0958';
 import {LISTENING_ITEMS} from './listening.js?v=0932';
 import {GRAMMAR_LESSONS} from './grammar.js?v=0932';
 import {CONVERSATION_SCENARIOS} from './conversation.js?v=0932';
@@ -52,7 +53,13 @@ export const listeningExplanationId=item=>'listening:'+item.id;
 const listeningFields=Object.freeze(['meaning','wrong0','wrong1','wrong2']);
 const listeningRecord=item=>({id:item.id,meaning:item.meaning,wrong0:item.wrong[0],wrong1:item.wrong[1],wrong2:item.wrong[2]});
 export const LISTENING_EXPLANATION_SOURCE=buildExplanationSource(LISTENING_ITEMS.map(listeningRecord),listeningExplanationId,listeningFields);
-export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE,LISTENING_EXPLANATION_SOURCE));
+export const dialogueExplanationId=entry=>'dialogue:'+entry.id;
+const dialogueRecords=CORE_DIALOGUE_ENTRIES.map(entry=>({id:entry.id,meaning:entry.line[2]}));
+export const DIALOGUE_EXPLANATION_SOURCE=buildExplanationSource(dialogueRecords,dialogueExplanationId,['meaning']);
+// Match all three canonical fields, never just a Japanese phrase that may have
+// different context-specific meanings. Unknown or composed lines fall back.
+const dialogueByTriplet=new Map(CORE_DIALOGUE_ENTRIES.map(entry=>[JSON.stringify(entry.line),entry]));
+export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE,LISTENING_EXPLANATION_SOURCE,DIALOGUE_EXPLANATION_SOURCE));
 export function validateExplanationPack(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!LANGUAGES.some(l=>l.id===raw.locale)||raw.locale==='en')throw Error('Invalid explanation pack');
  const entries=raw.entries;
@@ -130,8 +137,13 @@ export function createExplanationRuntime(locale='en',{packs=RELEASE_EDUCATIONAL_
   const label=choices.find(entry=>entry.value===word.meaning);
   return label?{text:label.text,lang:label.lang}:fallback;
  }
+ function dialogue(line,owner=''){
+  const entry=dialogueByTriplet.get(JSON.stringify(line.slice(0,3)));
+  const shown=entry?display({id:entry.id,meaning:line[2]},'meaning',dialogueExplanationId,DIALOGUE_EXPLANATION_SOURCE,['meaning']):{text:line[2],lang:'en'};
+  return {text:owner?owner+', '+shown.text:shown.text,lang:shown.lang};
+ }
  return Object.freeze({locale:pack?locale:'en',
-  listeningChoices,vocabularyChoices,kanjiChoices,vocabularyPrompt,
+  listeningChoices,vocabularyChoices,kanjiChoices,vocabularyPrompt,dialogue,
   daily:(word,field)=>display(word,field,dailyExplanationId,DAILY_EXPLANATION_SOURCE,explanationFields),
   vocabulary:(word,field='meaning')=>display(word,field,vocabularyExplanationId,VOCABULARY_EXPLANATION_SOURCE,['meaning']),
   kanji:(word,field)=>display(word,field,kanjiExplanationId,KANJI_EXPLANATION_SOURCE,['meaning','radicalMeaning','gloss']),
