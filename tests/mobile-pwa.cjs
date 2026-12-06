@@ -71,9 +71,9 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    await page.locator('#settings').tap();await page.getByText('Theme Studio',{exact:true}).tap();
-   await page.locator('#themeChoices button[data-palette="core:peach"]').tap();await page.locator('#styleChoices button[data-style="cozy"]').tap();await page.locator('#settingsClose').tap();
+   await page.locator('#jpFont').selectOption('mincho');await page.locator('#latinFont').selectOption('mono');await page.locator('#themeChoices button[data-palette="core:peach"]').tap();await page.locator('#styleChoices button[data-style="cozy"]').tap();await page.locator('#settingsClose').tap();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.equal(await page.locator('html').getAttribute('data-theme'),'core:peach');assert.equal(await page.locator('html').getAttribute('data-ui-style'),'cozy');
+   assert.equal(await page.locator('html').getAttribute('data-theme'),'core:peach');assert.equal(await page.locator('html').getAttribute('data-ui-style'),'cozy');assert.equal(await page.locator('html').getAttribute('data-jp-font'),'mincho');assert.equal(await page.locator('html').getAttribute('data-latin-font'),'mono');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    await page.locator('#settings').tap();await page.getByText('Custom content & mods',{exact:true}).tap();
    await page.locator('#modFile').setInputFiles('examples/moon-garden.json');await page.locator('#modList .mod-entry').waitFor();
    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).tap();
