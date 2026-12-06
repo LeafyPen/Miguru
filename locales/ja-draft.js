@@ -846,7 +846,7 @@ export const JA_UI_DRAFT=Object.freeze({
  "audio.muteVoice": "音声をミュート",
  "audio.voiceMuted": "音声はミュート中です。音量設定は保持されます。",
  "audio.voiceIndependent": "音声の音量は効果音や静かモードとは別に設定できます。",
- "audio.musicTitle": "BGM",
+ "audio.musicTitle": "背景音楽",
  "audio.musicEnable": "BGMを再生（オフでミュート）",
  "audio.musicVolume": "BGMの音量",
  "audio.musicStart": "BGMを再生",
