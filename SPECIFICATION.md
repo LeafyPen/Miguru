@@ -305,3 +305,6 @@ Canonical English UI dictionary, validated key/placeholder contract and text-onl
 
 ### Phase 11E.1 — Static settings and dialog localization
 Expand canonical UI keys for static settings labels, options, headings, placeholders and navigation; keep control IDs and option values stable, including feedback categories. Preserve Japanese heading annotations and custom companion name. Correct navigation label CSS specificity after pilot wrapping. Dynamic settings text and learning content still require coverage. English remains the only active language. Arcade recorded as independent deferred project (docs/arcade-roadmap.md); no game implementation or launcher changes. Beta 6 unchanged.
+
+### Phase 11F preparation — Japanese UI dictionary draft
+All currently registered 229 keys have draft Japanese translations. Validate coverage and parameter contracts in CI. Not active or shipped in offline shell; no new language picker until coverage and review. Actual application translation coverage remains partial. No gameplay, save, Arcade or Windows changes.

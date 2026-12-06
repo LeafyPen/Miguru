@@ -258,3 +258,6 @@
 
 ## 0.9.43 — Localization coverage
 - Static settings and dialog labels, stable form option values, placeholder translation support, navigation typography correction. Document separate deferred Arcade project.
+
+## Unreleased — Japanese immersion preparation
+- Add draft Japanese translations for the 229 registered UI keys and coverage tests; not yet a selectable language.
