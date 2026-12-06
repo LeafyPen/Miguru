@@ -355,3 +355,6 @@ Extend the display-only educational registry to grammar lesson titles, notes, ex
 
 ### Phase 11F.7 — Listening answer presentation
 Add per-item stable listening explanation IDs and four allowlisted meaning fields. Translate only complete, distinct answer sets; incomplete, invalid or duplicate normalized labels fall back together to English. Retain canonical answer values, randomized order, audio gating, reveal and grading. Render labels and reveal text with language metadata; no new released packs. Semantic ambiguity still requires linguistic QA. Other graded quiz formats remain unchanged. QA pending.
+
+### Phase 11F.8 — Standard quiz meaning presentation
+Use display-only vocabulary meaning labels in character questions, reverse prompts and discovery/feedback. Require complete, distinct normalized choice sets; shared canonical meanings must have agreeing translations, otherwise use original English. Kanji meaning choices follow the same rule. Retain original values for correctness and leave kana, romaji, readings, audio, option order, selection, feeding and rewards unchanged. Production language availability unchanged. Synthetic unit fixtures check ambiguity and canonical identity; full localized linguistic and browser QA remain required. No changes to Arcade or Beta 6.

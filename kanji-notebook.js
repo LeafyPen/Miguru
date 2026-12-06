@@ -33,11 +33,12 @@ export function mountKanji(get,commit,play,canPlay,translate=createUiTranslator(
   el('kanjiInstruction').textContent=item.track==='meaning'?translate('kanji.meaningQuestion'):translate('kanji.readingQuestion');
   el('kanjiPrompt').textContent=question.prompt;el('kanjiFeedback').textContent='';el('kanjiNext').hidden=true;
   const choices=el('kanjiChoices');choices.replaceChildren();
-  for(const value of question.choices){const button=document.createElement('button');button.type='button';button.textContent=value;button.dataset.choice=value;button.onclick=()=>{
+  const labels=question.track==='meaning'&&explanations?explanations.kanjiChoices(question.char,question.choices):question.choices.map(value=>({value,text:value,lang:question.track==='reading'?'ja':'en'}));
+  for(const entry of labels){const value=entry.value,button=document.createElement('button');button.type='button';button.textContent=entry.text;button.lang=entry.lang;button.dataset.choice=value;button.onclick=()=>{
    if(answered||!question)return;
    try{const ok=value===question.correct;if(!commit(gradeKanji(get(),question.char,question.track,ok)))throw Error(translate('notebook.saveFailed'));
     answered=true;for(const b of choices.children)b.disabled=true;
-    el('kanjiFeedback').textContent=ok?translate('listen.correct'):translate('kanji.incorrect',{answer:question.correct});
+    el('kanjiFeedback').textContent=ok?translate('listen.correct'):translate('kanji.incorrect',{answer:labels.find(entry=>entry.value===question.correct)?.text||question.correct});
     el('kanjiNext').hidden=false;el('kanjiNext').textContent=index+1===queue.length?translate('common.finish'):translate('common.next');el('kanjiNext').focus();
    }catch(e){message(e.message)}
   };choices.append(button)}
