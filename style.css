@@ -381,3 +381,6 @@ html[data-ui-style=manga] :where(select,textarea,input:not([type]),input[type=te
 #kanaGrid .kana-section-title{font-size:14px;margin:12px 0 3px;color:var(--ui-text);font-weight:700}
 
 #kanaGrid .kana-yoon-row{grid-template-columns:34px repeat(3,minmax(0,1fr))}#kanaGrid .kana-yoon-row .kana{font-size:22px;white-space:nowrap}
+
+/* Phase 12D.3 — simple quiz choices; optional advanced progression. */
+#learningOptions #quizTypeChoices[hidden],#learningOptions #progressionChoices[hidden],#roundProgressText[hidden]{display:none!important}#learningOptions .learning-advanced{margin:8px 0;padding:10px;border:1px solid var(--ui-border);border-radius:calc(12px * var(--ui-radius-scale,1));background:var(--ui-panel)}#learningOptions .learning-advanced>summary{cursor:pointer;font-weight:600;font-size:13px}#roundProgressText{font-size:11px;color:var(--ui-muted);line-height:1.3}

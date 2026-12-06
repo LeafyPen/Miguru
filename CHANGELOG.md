@@ -353,3 +353,6 @@
 
 ## Development candidate 0.9.70 — Phase 12D.2 yōon
 - Add 33 standard contracted sounds per script, 208 study items total. Separate study IDs, three-column chart rows, staged automatic unlock after corresponding 71 single kana reach 50%, explicit custom selection, reading aliases, independent mastery and import persistence. Existing word-building tiles remain individual kana. No new vocabulary or small-kana/foreign-sound curriculum yet.
+
+## Development candidate 0.9.71 — Phase 12D.3 simplified learning controls
+- Direct mixed, reading, listening, recall and choose-a-mix quiz choices map to the existing saved format keys. Hide custom mix and vocabulary controls unless selected; keep advanced progression behind a disclosure. Show answered-question count beside the round progress bar. Preserve existing quiz grading, selection, difficulty and save schema. Positive behaviour/rewards remain separate.
