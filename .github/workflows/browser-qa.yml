@@ -41,6 +41,7 @@ jobs:
       - run: node tests/extended-kana.cjs
       - run: node tests/yoon.cjs
       - run: node tests/offline-graph.cjs
+      - run: node tests/music.cjs
       - run: node tests/weekly-recap.cjs
       - run: node tests/study-focus.cjs
       - run: node tests/name-generator.cjs

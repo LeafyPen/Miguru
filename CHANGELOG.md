@@ -362,3 +362,6 @@
 
 ## Development candidate 0.9.73 — Phase 13B.1 quiet mode and audio independence
 - Quiet Mode pauses unsolicited greetings/chatter/invitations without muting requested interactions; explicit voice playback, study listening and user-driven effects remain available. Independent voice mute retains the existing volume, effects retain their own toggle and volume. Quiet Mode setting mirrors the home toggle. Focus stays a separate timer/activity; its existing listening restrictions remain. No background music source exists yet, so music playback and controls are deferred to a dedicated slice.
+
+## Development candidate 0.9.74 — Phase 13B.2 background music
+- Optional original ambient loop generated locally, independent saved music volume and enable/mute. Default off; explicit start on each load, pauses while hidden, resumes when visible after activation. No external media or autoplay. Existing voice, effects, quiet and save behaviour preserved. Real-device listening review remains outstanding.
