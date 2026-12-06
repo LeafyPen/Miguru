@@ -321,3 +321,7 @@
 
 ## 0.9.62 — Settings, storage and mod localization
 - Translate dynamic audio/quiz settings, built-in themes and styles, save recovery feedback, mod management prompts and compatibility labels, cosmetic settings, and mobile/offline notices. Keep original validation logic, technical diagnostics, user/creator text, IDs and save behavior. Japanese stays QA-only.
+
+## 0.9.63 — Notebook and learning path localization
+- Translate kana selection, mastery, review history, accessibility, vocabulary categories, kanji labels, notebook recovery guidance and learning-path titles and units. Preserve curriculum, records and explanation-language choice. Japanese remains QA-only.
+- Record three switchable pet appearance/theme presets in roadmap (issue #49).

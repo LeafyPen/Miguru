@@ -379,3 +379,6 @@ Presentation-only translations for weekly and 14-day statistics, estimated-histo
 
 ### Phase 11F.14 — Settings, storage and mod localization
 Display-only translation of settings help, save recovery and import messages, themes/styles, mod controls, availability, confirmation prompts, and PWA installation/offline status. Known core errors are mapped at the presentation layer; unfamiliar technical details remain intact. No changes to validators, device storage, mod availability, permissions, or release language registry. Isolated Japanese QA covers mod install/safe mode/removal and rejected import with saved profile retained.
+
+### Phase 11F.15 — Notebook localization
+Presentation-only kana selection summaries and accessibility, vocabulary categories, kanji readings and levels, recovery guidance and learning-path goals. Preserve canonical IDs, curriculum, grading, stored records, player text and independently selected educational explanations. Extended kana and pet presets remain separate future features. Japanese stays development-only.
