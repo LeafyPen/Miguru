@@ -261,3 +261,6 @@
 
 ## Unreleased — Japanese immersion preparation
 - Add draft Japanese translations for the 229 registered UI keys and coverage tests; not yet a selectable language.
+
+## 0.9.44 — Learning screen localization coverage
+- Add static practice, notebook, focus, daily word and learning path translation keys and matching draft Japanese strings. English remains the active language.

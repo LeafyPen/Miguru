@@ -308,3 +308,6 @@ Expand canonical UI keys for static settings labels, options, headings, placehol
 
 ### Phase 11F preparation — Japanese UI dictionary draft
 All currently registered 229 keys have draft Japanese translations. Validate coverage and parameter contracts in CI. Not active or shipped in offline shell; no new language picker until coverage and review. Actual application translation coverage remains partial. No gameplay, save, Arcade or Windows changes.
+
+### Phase 11E.2 — Learning screen localization coverage
+Register 109 more strings and keep the Japanese draft aligned (338 total registered keys). Preserve native-language answer content, grading, option values and handlers. Static labels and selected main-app dynamic labels only; separate UI modules and full linguistic review remain. No selectable translations yet. Arcade and Beta 6 untouched.
