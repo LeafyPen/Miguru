@@ -21,3 +21,6 @@ The 32-language catalogue and 14/18 standard/expanded split are a research-based
 No translation is advertised as available until its actual files and linguistic QA exist. No live Steam entitlement check, purchase UI, translation loading or save schema change in the initial catalogue foundation. Future entitlement facts must come from a trusted adapter, not save data. Requested interface and explanation preferences survive temporary unavailability; use English as effective fallback. Localisation must not change Japanese curriculum, grading, learning progress or rewards.
 
 If allocation changes after a paid release, review existing purchase commitments and player access before applying changes. Do not silently remove a purchased language. Future work: stable translation keys, plural/format support, text-only rendering, missing-key fallbacks, coverage reports, locale-aware layout and RTL, font coverage, native menu/installer review, and native speaker review of educational content.
+
+## Deferred independent Arcade project
+See [Arcade roadmap](arcade-roadmap.md). Actual games will be developed separately later. No changes to the Phase 11 priorities.

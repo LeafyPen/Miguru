@@ -10,5 +10,5 @@ const assert=require('node:assert/strict');
  const node={children:[],textContent:'',attrs:{'data-i18n':'home.settings'},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v}};
  const root={querySelectorAll(sel){return sel==='[data-i18n]'?[node]:[]}};
  applyUiTranslations(root,raw);assert.equal(node.textContent,'<img src=x onerror=alert(1)>');assert.equal(node.attrs.lang,'ja');node.children.push({});assert.throws(()=>applyUiTranslations(root,raw));
- assert.ok(Object.isFrozen(EN_UI_MESSAGES));console.log('Localization: '+Object.keys(EN_UI_MESSAGES).length+' English keys; fallback, interpolation, validation and text-only binding passed');
+ assert.equal(en.t('shop.title',{name:'ミグル'}),'ミグル’s shop');assert.ok(Object.keys(EN_UI_MESSAGES).length>=100);assert.ok(Object.isFrozen(EN_UI_MESSAGES));console.log('Localization: '+Object.keys(EN_UI_MESSAGES).length+' English keys; fallback, interpolation, validation and text-only binding passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

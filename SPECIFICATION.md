@@ -302,3 +302,6 @@ Three local snapshots of previously persisted recoverable state, normally spaced
 
 ### Phase 11E — Localization foundation (first slice)
 Canonical English UI dictionary, validated key/placeholder contract and text-only DOM bindings with language metadata for fallback text. Pilot home, study status and category headings; English runtime only. Learning answers, Japanese content, player names and saved data are untouched. Offline shell includes module. Subsequent slices must cover remaining static/dynamic text, locale selection, separate explanation availability, plural rules beyond English, accessible attributes, RTL, and actual reviewed packs. Existing catalogue assignments remain provisional. No onboarding or Steam connection. Beta 6 unchanged.
+
+### Phase 11E.1 — Static settings and dialog localization
+Expand canonical UI keys for static settings labels, options, headings, placeholders and navigation; keep control IDs and option values stable, including feedback categories. Preserve Japanese heading annotations and custom companion name. Correct navigation label CSS specificity after pilot wrapping. Dynamic settings text and learning content still require coverage. English remains the only active language. Arcade recorded as independent deferred project (docs/arcade-roadmap.md); no game implementation or launcher changes. Beta 6 unchanged.

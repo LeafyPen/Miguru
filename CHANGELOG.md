@@ -255,3 +255,6 @@
 
 ## 0.9.42 — Localization foundation
 - Central English UI keys, validated partial dictionaries, named parameters, text-only binding and English fallback. Pilot home, study and settings labels; no new language advertised.
+
+## 0.9.43 — Localization coverage
+- Static settings and dialog labels, stable form option values, placeholder translation support, navigation typography correction. Document separate deferred Arcade project.
