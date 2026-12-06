@@ -95,8 +95,43 @@ export function createExplanationRuntime(locale='en',{packs=RELEASE_EDUCATIONAL_
   const usePack=!!pack&&!!source&&candidate.every(value=>value.lang===locale)&&new Set(normalized).size===original.length;
   return Object.freeze(original.map((value,index)=>Object.freeze({value,text:usePack?candidate[index].text:value,lang:usePack?locale:'en'})));
  }
+ // Canonical choices may correspond to multiple words with the same English
+ // meaning. Require every relevant source record to agree; otherwise fall back.
+ function meaningChoices(values,items,idFor,source){
+  const fallback=()=>Object.freeze(values.map(value=>Object.freeze({value,text:value,lang:'en'})));
+  if(!pack||!values.length||new Set(values).size!==values.length)return fallback();
+  const normalize=value=>value.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  const labels=[];
+  for(const value of values){
+   const matches=items.filter(item=>item.meaning===value);
+   if(!matches.length)return fallback();
+   const translations=matches.map(item=>display(item,'meaning',idFor,source,['meaning']));
+   if(translations.some(entry=>entry.lang!==locale)||new Set(translations.map(entry=>normalize(entry.text))).size!==1)return fallback();
+   labels.push(translations[0].text);
+  }
+  if(new Set(labels.map(normalize)).size!==values.length)return fallback();
+  return Object.freeze(values.map((value,index)=>Object.freeze({value,text:labels[index],lang:locale})));
+ }
+ function vocabularyChoices(word,values){
+  return meaningChoices(values,shortWords.filter(item=>item.script===word.script),vocabularyExplanationId,VOCABULARY_EXPLANATION_SOURCE);
+ }
+ function kanjiChoices(char,values){
+  const item=STARTER_KANJI.find(k=>k.char===char);
+  return meaningChoices(values,item?STARTER_KANJI.filter(k=>k.group===item.group):[],kanjiExplanationId,KANJI_EXPLANATION_SOURCE);
+ }
+ // Reverse vocabulary prompts must not become ambiguous with another offered
+ // Japanese answer. Check the complete candidate group, not just the prompt.
+ function vocabularyPrompt(word,characters){
+  const fallback={text:word.meaning,lang:'en'};
+  if(!characters.includes(word.char))return fallback;
+  const items=characters.map(char=>shortWords.find(item=>item.char===char));
+  if(items.some(item=>!item||item.script!==word.script))return fallback;
+  const choices=vocabularyChoices(word,items.map(item=>item.meaning));
+  const label=choices.find(entry=>entry.value===word.meaning);
+  return label?{text:label.text,lang:label.lang}:fallback;
+ }
  return Object.freeze({locale:pack?locale:'en',
-  listeningChoices,
+  listeningChoices,vocabularyChoices,kanjiChoices,vocabularyPrompt,
   daily:(word,field)=>display(word,field,dailyExplanationId,DAILY_EXPLANATION_SOURCE,explanationFields),
   vocabulary:(word,field='meaning')=>display(word,field,vocabularyExplanationId,VOCABULARY_EXPLANATION_SOURCE,['meaning']),
   kanji:(word,field)=>display(word,field,kanjiExplanationId,KANJI_EXPLANATION_SOURCE,['meaning','radicalMeaning','gloss']),

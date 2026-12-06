@@ -300,3 +300,6 @@
 
 ## 0.9.56 — Multilingual listening choice foundation
 - Display validated translated listening choices separately from canonical answers, with whole-question fallback for incomplete or duplicate labels. No gameplay or release-language changes.
+
+## 0.9.57 — Multilingual quiz meaning presentation
+- Extend identity-safe meaning labels to standard vocabulary and kanji quizzes, with whole-question fallback for incomplete or ambiguous translations. No gameplay or released language changes.
