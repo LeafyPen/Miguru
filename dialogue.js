@@ -9,3 +9,11 @@ const greetings={morning:[lines.morning,['よくねむれた？','Yoku nemureta?
 export function openingGreeting(now=new Date()){
  const h=now.getHours();return h<12?lines.morning:h<18?lines.day:h<22?lines.evening:['おかえり！またあえてうれしい！','Okaeri! Mata aete ureshii!','Welcome back! I’m happy to see you!'];
 }
+
+// Explicit catalogue for display-only localization. IDs remain stable when pools are reordered.
+export const CORE_DIALOGUE_ENTRIES=Object.freeze([
+ ...Object.entries(lines),
+ ['chatter.day',chatter[2]],['chatter.weather',chatter[3]],['chatter.break',chatter[4]],['chatter.japanese',chatter[5]],['chatter.pace',chatter[6]],['chatter.together',chatter[7]],['chatter.activity',chatter[8]],['chatter.goodWork',chatter[9]],
+ ['pet.more',petLines[3]],['pet.love',petLines[4]],['return.meet',returnLines[1]],['return.waiting',returnLines[2]],
+ ['greeting.sleep',greetings.morning[1]],['greeting.goodDay',greetings.day[1]],['greeting.dayReview',greetings.evening[1]],['greeting.goodNight',greetings.night[0]],['greeting.late',greetings.night[1]],['greeting.lateArrival',openingGreeting(new Date(2026,0,1,23))]
+].map(([id,line])=>Object.freeze({id,line:Object.freeze(line.slice(0,3))})));

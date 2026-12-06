@@ -303,3 +303,6 @@
 
 ## 0.9.57 — Multilingual quiz meaning presentation
 - Extend identity-safe meaning labels to standard vocabulary and kanji quizzes, with whole-question fallback for incomplete or ambiguous translations. No gameplay or released language changes.
+
+## 0.9.58 — Base companion dialogue translation
+- Add display-only translation support for core greetings, chatter and pet reactions, preserving Japanese speech and owner-name formatting. No released languages or behavior changes.
