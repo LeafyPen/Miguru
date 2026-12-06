@@ -290,3 +290,6 @@ Device-local draft separate from game save; optional version/platform, copy/expo
 
 ### Phase 11 — Refinement and language catalogue foundation
 See docs/refinement-roadmap.md. No onboarding. Free English/Japanese and provisional movable standard/expanded allocations, one expanded DLC. Catalogue only; no live translations, availability gate, or save schema changes. Beta 6 remains untouched.
+
+### Phase 11B — Settings organisation
+Six visual sections: Appearance & companion, Audio & dialogue, Learning, Device & storage, Custom content, Help & feedback. Existing disclosure controls, IDs, handlers and automatic saving retained; feedback moved into the common settings container. No additional navigation or onboarding. Future native integration places desktop preferences under Device & storage; language settings will be added when usable translations exist. Beta 6 unchanged.
