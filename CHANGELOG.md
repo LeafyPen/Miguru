@@ -318,3 +318,6 @@
 
 ## 0.9.61 — Statistics and personality localization
 - Translate calendar accessibility, weekly comparisons, history notes, built-in personality names and descriptions, twelve trait labels and descriptions, and profile availability notices. Preserve saved references, mod-provided names/text, personality behavior and statistics. Japanese stays QA-only.
+
+## 0.9.62 — Settings, storage and mod localization
+- Translate dynamic audio/quiz settings, built-in themes and styles, save recovery feedback, mod management prompts and compatibility labels, cosmetic settings, and mobile/offline notices. Keep original validation logic, technical diagnostics, user/creator text, IDs and save behavior. Japanese stays QA-only.
