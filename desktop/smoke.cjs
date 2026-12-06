@@ -208,7 +208,13 @@ async function runDesktopSmoke(win){
  await run("document.querySelector('#profileOpen').click();document.querySelector('#profileEdit').click();for(const [id,value] of [['profilePersonality','miguru.starlight:dreamer'],['profileDialogue','miguru.starlight:stargazer'],['soundPack','miguru.sparkle:soft-chimes'],['animationPack','miguru.sparkle:soft-bounce'],['roomPack','miguru.garden:little-garden']]){const x=document.getElementById(id);x.value=value;x.dispatchEvent(new Event('change'))}document.querySelector('#profileSave').click()");
  for(let i=0;i<50;i++){if(await run("document.querySelector('#roomDecor').naturalWidth===64"))break;await new Promise(r=>setTimeout(r,50))}
  assert.equal(await run("document.querySelector('#roomDecor').naturalWidth"),64);
- await run("document.querySelector('#practiceOpen').click();document.querySelector('#practiceModes [data-deck=\"miguru.garden:garden-words\"]').click()");
+ const studyFocusBefore=await run("JSON.parse(localStorage.getItem('miguru-v1')).studyFocus");
+ await run("document.querySelector('#practiceOpen').click()");
+ assert.equal(await run("document.querySelector('#practiceDialog').open"),true);
+ if(await run("!document.querySelector('#studioShowAll').hidden"))await run("document.querySelector('#studioShowAll').click()");
+ assert.ok(await run("!!document.querySelector('#practiceModes [data-deck=\\\"miguru.garden:garden-words\\\"]')"),'Community deck available in all activities');
+ await run("document.querySelector('#practiceModes [data-deck=\"miguru.garden:garden-words\"]').click()");
+ assert.equal(await run("JSON.parse(localStorage.getItem('miguru-v1')).studyFocus"),studyFocusBefore,'Temporary browse does not change saved study focus');
  assert.equal(await run("document.querySelector('#communityJapanese').textContent"),'花');
  await run("document.querySelector('#communityReveal').click()");assert.equal(await run("document.querySelector('#communityEnglish').textContent"),'flower');
  await run("document.querySelector('#practiceClose').click()");
