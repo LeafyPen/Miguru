@@ -3,7 +3,7 @@ import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MAST
 import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=091';
 // Standard kana table, including the gaps in the Y and W rows.
 const rows=[['Vowels',0,5,[0,1,2,3,4]],['K',5,10,[0,1,2,3,4]],['S',10,15,[0,1,2,3,4]],['T',15,20,[0,1,2,3,4]],['N',20,25,[0,1,2,3,4]],['H',25,30,[0,1,2,3,4]],['M',30,35,[0,1,2,3,4]],['Y',35,38,[0,2,4]],['R',38,43,[0,1,2,3,4]],['W',43,45,[0,4]],['N (ん)',45,46,[0]]];
-export function mountNotebook(state,play,practice,save,personal,kanjiView,grammarView,translate=createUiTranslator().t){
+export function mountNotebook(state,play,practice,save,personal,kanjiView,grammarView,translate=createUiTranslator().t,explanations=null){
  const el=id=>document.getElementById(id);
  const dialog=el('notebook'),grid=el('kanaGrid'),detail=el('kanaDetail'),summary=el('kanaSummary');
  let script=0,selected=null,draft=null,draftMode='auto',draftExcluded=null,vocab=false,personalMode=false,kanjiMode=false,grammarMode=false;const expanded=new Set();let showAllTabs=false;
@@ -116,7 +116,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
      for(const w of group){
        const r=records[w.char],on=!excluded.has(w.char),line=document.createElement('div');line.className='vocab-row';line.dataset.word=w.char;line.classList.toggle('excluded',!on);
        const name=document.createElement('strong');name.textContent=w.char;
-       const gloss=document.createElement('div');gloss.className='vocab-gloss';const meaning=document.createElement('span');meaning.textContent=w.meaning;const sound=document.createElement('small');sound.textContent=w.sound;gloss.append(meaning,sound);
+       const gloss=document.createElement('div');gloss.className='vocab-gloss';const meaning=document.createElement('span');{const display=explanations?.vocabulary(w)||{text:w.meaning,lang:'en'};meaning.textContent=display.text;meaning.lang=display.lang;}const sound=document.createElement('small');sound.textContent=w.sound;gloss.append(meaning,sound);
        const status=document.createElement('small');status.className='vocab-status';status.textContent=!on?translate('notebook.excluded'):!matching.has(w.char)?translate('notebook.kanaNotSelected'):!ready.has(w.char)?translate('notebook.locked'):r?mastery[r.level]+'%':translate('notebook.readyStatus');
        const action=document.createElement('button');action.type='button';action.className='vocab-action';
        if(canEdit){action.textContent=on?'✓':'○';action.setAttribute('aria-pressed',String(on));action.setAttribute('aria-label',(on?'Exclude ':'Include ')+w.char);action.onclick=()=>toggleWords([w]);line.classList.toggle('included',on)}

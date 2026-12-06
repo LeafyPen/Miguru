@@ -1,6 +1,6 @@
 import {createUiTranslator} from './localization.js?v=0951';
 import {STARTER_KANJI,KANJI_GROUPS,normalizeKanjiProgress,kanjiUnlocked,kanjiDue,kanjiQuestion,gradeKanji,kanjiSummary} from './kanji.js?v=0932';
-export function mountKanji(get,commit,play,canPlay,translate=createUiTranslator().t){
+export function mountKanji(get,commit,play,canPlay,translate=createUiTranslator().t,explanations=null){
  const el=id=>document.getElementById(id);
  let group=0,queue=[],index=0,question=null,answered=false;
  const message=s=>{el('kanjiStatus').textContent=s};
@@ -16,10 +16,10 @@ export function mountKanji(get,commit,play,canPlay,translate=createUiTranslator(
    for(const k of STARTER_KANJI.filter(k=>k.group===group)){
     const row=document.createElement('article');row.className='personal-word-row kanji-entry';row.dataset.kanji=k.char;
     const title=document.createElement('strong');title.lang='ja';title.textContent=k.char;
-    const meaning=document.createElement('p');meaning.textContent=k.meaning;
-    const radical=document.createElement('small');radical.textContent='Dictionary radical: '+k.radical+' ('+k.radicalMeaning+')';
+    const meaning=document.createElement('p');{const display=explanations?.kanji(k,'meaning')||{text:k.meaning,lang:'en'};meaning.textContent=display.text;meaning.lang=display.lang;}
+    const radical=document.createElement('small');{const display=explanations?.kanji(k,'radicalMeaning')||{text:k.radicalMeaning,lang:'en'};radical.append('Dictionary radical: '+k.radical+' (');const gloss=document.createElement('span');gloss.textContent=display.text;gloss.lang=display.lang;radical.append(gloss,')')}
     const readings=document.createElement('small');readings.textContent='On: '+k.on+' · Kun: '+(k.kun||translate('kanji.notListed'));
-    const word=document.createElement('p');word.textContent=k.word+' · '+k.reading+' · '+k.gloss;
+    const word=document.createElement('p');{const display=explanations?.kanji(k,'gloss')||{text:k.gloss,lang:'en'};word.append(k.word+' · '+k.reading+' · ');const gloss=document.createElement('span');gloss.textContent=display.text;gloss.lang=display.lang;word.append(gloss)}
     const levels=document.createElement('small');levels.textContent='Meaning '+(p.records[k.char]?.meaning?.level||0)+'/3 · Reading '+(p.records[k.char]?.reading?.level||0)+'/3';
     const listen=document.createElement('button');listen.type='button';listen.textContent=translate('common.listenExample');listen.onclick=()=>{if(canPlay())play(k.reading);else message(translate('notebook.audioPaused'))};
     row.append(title,meaning,radical,readings,word,levels,listen);list.append(row);
