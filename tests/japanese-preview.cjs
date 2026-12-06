@@ -38,6 +38,13 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      assert.deepEqual(await page.locator('#explanationLanguage option').evaluateAll(es=>es.map(e=>e.value)),['match','en']);
      await fit('Language panel','dialog[open]');
     }
+    if(id==='studyNotebookOpen'){
+     await page.locator('#notebookShowAll').click();await page.locator('#personalTab').click();
+     assert.match(await page.locator('#personalCount').textContent(),/単語/);
+     await page.locator('#personalAdd').click();assert.equal(await page.locator('#personalFormTitle').textContent(),"単語を追加");
+     await page.locator('#personalCancel').click();await page.locator('#kanjiTab').click();assert.match(await page.locator('#kanjiSummary').textContent(),/練習済み/);
+     await page.locator('#grammarTab').click();assert.match(await page.locator('#grammarSummary').textContent(),/レッスン/);await fit('Grammar notebook','dialog[open]');
+    }
     if(id==='practiceOpen'){
      await page.locator('#studioShowAll').click();await page.locator('#challengeWords').click();
      assert.equal(await page.locator('#challengeStatus').textContent(),'音声を聞いてから英語の意味を選びましょう。');

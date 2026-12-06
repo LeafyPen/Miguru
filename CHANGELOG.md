@@ -282,3 +282,6 @@
 
 ## 0.9.50 — Interactive learning localization
 - Route listening, conversation and learning-path interface messages through the controlled translator. Japanese draft updated; learning content and grading unchanged.
+
+## 0.9.51 — Interactive notebook localization
+- Extend translated runtime controls, summaries, prompts and status messages across kana, vocabulary, personal words, kanji and grammar notebooks. Preserve learning content and rules.

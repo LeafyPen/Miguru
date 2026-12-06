@@ -337,3 +337,6 @@ Isolated Playwright request override supplies the draft dictionary only during t
 Add 29 registered keys (563 total) across listening, conversation and learning-path UI modules. Inject the controlled UI translator, with English default for standalone callers; preserve content titles, contexts, learning explanations and answer data pending separate educational localization. Extend isolated Japanese QA to listening reveal and conversation hints. No production language activation, Arcade or Beta 6 changes.
 
 Phase 11F.1 QA correction: use a distinct translator identifier in conversation UI so the current turn object cannot shadow it. Exercise Japanese choice rendering, response and next-turn interaction as well as hint text. Keep full English regression tests. No changes to conversation content or scoring.
+
+### Phase 11F.2 — Interactive notebook localization
+Add 57 UI keys (620 registered), injecting a distinct translator into four notebook controllers. Preserve Japanese examples, English learning explanations, user words, option IDs, saved mastery, grading and confirmation semantics. Remaining dynamic labels and domain validation messages require coverage; Japanese remains QA-only. Extend preview to personal, kanji and grammar tabs. No Beta 6 or Arcade changes.
