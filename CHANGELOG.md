@@ -273,3 +273,9 @@
 
 ## 0.9.47 — Dynamic localisation and coverage audit
 - Register additional runtime messages for save recovery, feedback, audio, focus, daily words and statistics. Add static-binding and detected dynamic-key audit. English remains the active language.
+
+## 0.9.48 — Controlled translation runtime
+- Connect stored language preferences to an explicit validated release registry, safe fallback and locale metadata; include runtime in offline cache. Draft Japanese stays unavailable.
+
+## 0.9.49 — Language scope adjustment
+- Remove Arabic from the provisional language catalogue and restrict supported interface layout to left-to-right. Preserve other allocations and Japanese immersion plans.

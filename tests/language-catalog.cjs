@@ -2,10 +2,10 @@ const assert=require('node:assert/strict');
 (async()=>{
  const {LANGUAGES,PROPOSED_FREE_LANGUAGES,EXPANDED_LANGUAGE_ADDON,createLanguagePlan,languagePackAllowed,normalizeLanguagePreferences,resolveLanguagePreferences,createLanguagePreferenceStore,languageChoices,LANGUAGE_PREFS_KEY,RELEASE_LANGUAGE_AVAILABILITY}=await import('../language-catalog.js');
  const plan=createLanguagePlan();
- assert.equal(LANGUAGES.length,32);assert.equal(new Set(LANGUAGES.map(x=>x.id)).size,32);
+ assert.equal(LANGUAGES.length,31);assert.equal(new Set(LANGUAGES.map(x=>x.id)).size,31);
  assert.equal(plan.filter(x=>x.pack==='standard').length,14);
- assert.equal(plan.filter(x=>x.pack===EXPANDED_LANGUAGE_ADDON).length,18);
- assert.equal(plan.find(x=>x.id==='ar').direction,'rtl');
+ assert.equal(plan.filter(x=>x.pack===EXPANDED_LANGUAGE_ADDON).length,17);
+ assert.ok(plan.every(x=>x.direction==='ltr'));assert.ok(!plan.some(x=>x.id==='ar'));assert.equal(languagePackAllowed('ar',{expandedLanguages:'verified-owned'},plan),false);assert.deepEqual(normalizeLanguagePreferences({interface:'ar',explanations:'ar'}),{interface:'en',explanations:'match'});assert.throws(()=>createLanguagePlan(['en','ja','ar']));
  assert.ok(Object.isFrozen(plan)&&plan.every(Object.isFrozen));
  for(const id of ['en','ja'])assert.ok(languagePackAllowed(id,null,plan));
  for(const status of [undefined,null,true,'owned','unverified','verified-not-owned','verified-owned']){

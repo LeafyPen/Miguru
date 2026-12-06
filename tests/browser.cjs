@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
  const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
  let browser;
  try{
-  for(let i=0;i<40;i++){try{if((await fetch('http://127.0.0.1:8765/')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+  for(let i=0;i<40;i++){try{if((await fetch('http://127.0.0.1:8765/',{method:'HEAD'})).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
   browser=await chromium.launch({headless:true});
   for(const width of [320,390,1280]){
    const context=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
@@ -14,10 +14,11 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.47/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.49/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
+   assert.equal(await page.locator('html').getAttribute('lang'),'en');assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
    assert.ok(await page.locator('#profileDialog [data-i18n]').count()>=30);assert.ok(await page.locator('#shopDialog [data-i18n]').count()>=20);assert.ok(await page.locator('#statisticsDialog [data-i18n]').count()>=10);assert.equal(await page.locator('#profileGender option[value=male]').textContent(),'Male');
    assert.ok(await page.locator('#practiceDialog [data-i18n]').count()>=20);assert.ok(await page.locator('#notebook [data-i18n]').count()>=25);assert.equal(await page.locator('#practiceBack').textContent(),'Modes');
    assert.ok(await page.locator('[data-i18n]').count()>=100);assert.equal(await page.locator('#settings').textContent(),'Settings');assert.equal(await page.locator('#settings').getAttribute('lang'),'en');assert.equal(await page.locator('#speak').getAttribute('aria-label'),'Replay Japanese phrase');assert.equal(await page.locator('#talk span[aria-hidden=true]').count(),1);
