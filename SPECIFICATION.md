@@ -296,3 +296,6 @@ Six visual sections: Appearance & companion, Audio & dialogue, Learning, Device 
 
 ### Phase 11C — Interface consistency foundation
 All 11 web dialogs receive accessible names from visible headings. Shared low-specificity theme-aware control defaults, keyboard focus indicators, disabled cursor and heading wrapping preserve specialised controls. Obsolete name-preview CSS removed if unused. No changes to learning, rewards, preferences or assets. Native compact geometry requires later integration QA. Beta 6 unchanged.
+
+### Phase 11D — Local save recovery
+Three local snapshots of previously persisted recoverable state, normally spaced six hours apart; forced snapshot before valid save replacement. Bounded to 700000 UTF-16 code units per snapshot, quota failures leave ordinary save attempts available but block replacement if protection fails. Invalid JSON/non-object active save blocks ordinary writes; explicit import/restore uses existing validation and confirmation; raw damaged data downloadable. No automatic restoration, network transfer or save envelope change. Backups share browser storage and are not protection against site data deletion; independent exports recommended. Oversized or unavailable history may prevent replacing a save; no silent history reset. Native integration and physical QA deferred.

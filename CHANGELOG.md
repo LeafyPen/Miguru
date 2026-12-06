@@ -249,3 +249,6 @@
 
 ## 0.9.40 — Interface consistency foundation
 - Shared theme-aware form control and focus defaults, accessible dialog names, and removal of obsolete name-generator styles. No gameplay changes.
+
+## 0.9.41 — Local save recovery
+- Bounded rolling snapshots, explicit restore/export, and safeguards against silently overwriting unreadable saves. Existing portable save format preserved.
