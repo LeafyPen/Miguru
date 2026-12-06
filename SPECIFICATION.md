@@ -382,3 +382,6 @@ Display-only translation of settings help, save recovery and import messages, th
 
 ### Phase 11F.15 — Notebook localization
 Presentation-only kana selection summaries and accessibility, vocabulary categories, kanji readings and levels, recovery guidance and learning-path goals. Preserve canonical IDs, curriculum, grading, stored records, player text and independently selected educational explanations. Extended kana and pet presets remain separate future features. Japanese stays development-only.
+
+### Phase 11F.16 — Expanded companion dialogue localization
+Stable explanation IDs cover the original dialogue catalogue plus existing friendship, trait, mood and event lines. Full triplet matching; only explicitly composed runtime greetings can be translated as parts, with all-or-English fallback. Creator-provided dialogue retains its supplied gloss. Petting and preview display use explanation preference independently of interface labels. Preserve speech text, pools, weights, friendship rules and saved progress. Release dictionaries stay gated; educational drafts and linguistic review remain pending.

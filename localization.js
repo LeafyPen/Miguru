@@ -954,7 +954,21 @@ export const EN_UI_MESSAGES=Object.freeze({
  "path.level.N2.title": "Upper intermediate",
  "path.level.N2.description": "Understand a wider range of everyday and general-interest reading and listening.",
  "path.level.N1.title": "Advanced comprehension",
- "path.level.N1.description": "Follow complex written arguments and spoken material in varied contexts."
+ "path.level.N1.description": "Follow complex written arguments and spoken material in varied contexts.",
+ "friend.shortLevel": "Lv. {level}",
+ "friend.levelToast": "♡ Friendship Lv. {level} — {name}",
+ "friend.tierLabel": "Lv. {level} · {name}",
+ "friend.dismissReaction": "Dismiss reaction",
+ "friend.tier.0.name": "Meeting Miguru",
+ "friend.tier.0.unlock": "Friendly everyday conversation",
+ "friend.tier.1.name": "Getting familiar",
+ "friend.tier.1.unlock": "Warmer petting reactions and welcome-backs",
+ "friend.tier.2.name": "Growing closer",
+ "friend.tier.2.unlock": "Personalised study encouragement and chatter",
+ "friend.tier.3.name": "Good friends",
+ "friend.tier.3.unlock": "New greetings and affectionate reactions",
+ "friend.tier.4.name": "Best friends",
+ "friend.tier.4.unlock": "Special friendship phrases"
 });
 const localeOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const localeTokens=text=>[...text.matchAll(/\{([a-z][a-zA-Z0-9]*)\}/g)].map(m=>m[1]).sort().join('|');

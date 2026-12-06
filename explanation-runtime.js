@@ -2,6 +2,25 @@
 // Daily words, vocabulary, kanji, grammar and conversation display descriptions.
 // No network, mod discovery, changes to question pools, or save mutations.
 import {CORE_DIALOGUE_ENTRIES} from './dialogue.js?v=0958';
+import {friendDialogue} from './friendship.js?v=0910';
+import {TRAIT_INFO} from './personality.js?v=0932';
+import {moodLines} from './behavior.js?v=0964';
+const supplementalDialogue=Object.freeze({"invite":["おなかすいた！","Onaka suita!","Shall we practise Japanese?"],"later":["またあとでね！","Mata atode ne!","Maybe later!"],"noReviews":["またあとでね！","Mata atode ne!","No reviews available yet. Try again soon or expand your notebook selection."],"expired":["またあとでね！","Mata atode ne!","The committed quiz expired."],"correct":["すごい！","Sugoi!","Amazing!"],"encourage":["だいじょうぶ！","Daijōbu!","It’s okay!"],"meal":["ごちそうさま！","Gochisōsama!","Thank you for the meal!"],"focusWork":["おつかれさま！","Otsukaresama!","Great work! Time for a break."],"focusBreak":["また がんばろう！","Mata ganbarou!","Ready to focus again?"],"shyBond":["えへへ、ありがとう。","Ehehe, arigatō.","Hehe, thank you."]});
+export const EXTENDED_DIALOGUE_ENTRIES=Object.freeze([
+ ...CORE_DIALOGUE_ENTRIES,
+ ...friendDialogue.flatMap(tier=>Object.entries(tier).filter(([kind])=>kind!=='level').flatMap(([kind,lines])=>lines.map((line,i)=>({id:'friend.'+tier.level+'.'+kind+'.'+i,line})))),
+ ...Object.entries(TRAIT_INFO).flatMap(([trait,info])=>Object.entries(info).filter(([,line])=>Array.isArray(line)).map(([event,line])=>({id:'trait.'+trait+'.'+event,line}))),
+ ...Object.entries(moodLines).flatMap(([mood,lines])=>lines.map((line,i)=>({id:'mood.'+mood+'.'+i,line}))),
+ ...Object.entries(supplementalDialogue).map(([id,line])=>({id:'event.'+id,line}))
+].map(entry=>Object.freeze({id:entry.id,line:Object.freeze(entry.line.slice(0,3))})));
+const composedDialogueParts=new WeakMap(),creatorDialogueLines=new WeakSet();
+// Keep the original triplet exactly; only explicit, in-memory composition may be translated.
+export function composeDialogue(base,extra){
+ if(!extra)return base;
+ const combined=base.map((text,i)=>text+' '+extra[i]);
+ composedDialogueParts.set(combined,[base,extra]);return combined;
+}
+export function creatorDialogue(line){if(line)creatorDialogueLines.add(line);return line}
 import {LISTENING_ITEMS} from './listening.js?v=0932';
 import {GRAMMAR_LESSONS} from './grammar.js?v=0932';
 import {CONVERSATION_SCENARIOS} from './conversation.js?v=0932';
@@ -54,11 +73,11 @@ const listeningFields=Object.freeze(['meaning','wrong0','wrong1','wrong2']);
 const listeningRecord=item=>({id:item.id,meaning:item.meaning,wrong0:item.wrong[0],wrong1:item.wrong[1],wrong2:item.wrong[2]});
 export const LISTENING_EXPLANATION_SOURCE=buildExplanationSource(LISTENING_ITEMS.map(listeningRecord),listeningExplanationId,listeningFields);
 export const dialogueExplanationId=entry=>'dialogue:'+entry.id;
-const dialogueRecords=CORE_DIALOGUE_ENTRIES.map(entry=>({id:entry.id,meaning:entry.line[2]}));
+const dialogueRecords=EXTENDED_DIALOGUE_ENTRIES.map(entry=>({id:entry.id,meaning:entry.line[2]}));
 export const DIALOGUE_EXPLANATION_SOURCE=buildExplanationSource(dialogueRecords,dialogueExplanationId,['meaning']);
 // Match all three canonical fields, never just a Japanese phrase that may have
 // different context-specific meanings. Unknown or composed lines fall back.
-const dialogueByTriplet=new Map(CORE_DIALOGUE_ENTRIES.map(entry=>[JSON.stringify(entry.line),entry]));
+const dialogueByTriplet=new Map(EXTENDED_DIALOGUE_ENTRIES.map(entry=>[JSON.stringify(entry.line),entry]));
 export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE,LISTENING_EXPLANATION_SOURCE,DIALOGUE_EXPLANATION_SOURCE));
 export function validateExplanationPack(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!LANGUAGES.some(l=>l.id===raw.locale)||raw.locale==='en')throw Error('Invalid explanation pack');
@@ -138,8 +157,13 @@ export function createExplanationRuntime(locale='en',{packs=RELEASE_EDUCATIONAL_
   return label?{text:label.text,lang:label.lang}:fallback;
  }
  function dialogue(line,owner=''){
-  const entry=dialogueByTriplet.get(JSON.stringify(line.slice(0,3)));
-  const shown=entry?display({id:entry.id,meaning:line[2]},'meaning',dialogueExplanationId,DIALOGUE_EXPLANATION_SOURCE,['meaning']):{text:line[2],lang:'en'};
+  const parts=composedDialogueParts.get(line);
+  const entry=creatorDialogueLines.has(line)?null:dialogueByTriplet.get(JSON.stringify(line.slice(0,3)));
+  let shown=entry?display({id:entry.id,meaning:line[2]},'meaning',dialogueExplanationId,DIALOGUE_EXPLANATION_SOURCE,['meaning']):{text:line[2],lang:'en'};
+  if(parts){
+   const labels=parts.map(part=>dialogue(part));
+   if(labels.every(label=>label.lang===locale)&&pack)shown={text:labels.map(label=>label.text).join(' '),lang:locale};
+  }
   return {text:owner?owner+', '+shown.text:shown.text,lang:shown.lang};
  }
  return Object.freeze({locale:pack?locale:'en',

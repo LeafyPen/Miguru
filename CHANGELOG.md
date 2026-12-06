@@ -325,3 +325,6 @@
 ## 0.9.63 — Notebook and learning path localization
 - Translate kana selection, mastery, review history, accessibility, vocabulary categories, kanji labels, notebook recovery guidance and learning-path titles and units. Preserve curriculum, records and explanation-language choice. Japanese remains QA-only.
 - Record three switchable pet appearance/theme presets in roadmap (issue #49).
+
+## 0.9.64 — Expanded companion dialogue localization foundation
+- Register existing friendship, personality, mood and event dialogue for explanation localization; support explicitly composed greetings with whole-line fallback. Apply explanation display to petting reactions and personality previews while preserving spoken Japanese, owner pronunciation and mod-provided dialogue. Localize friendship tiers, notices and reaction dismissal. No non-English educational pack is released.
