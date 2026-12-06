@@ -82,7 +82,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    await page.locator('#shopOpen').tap();await page.locator('#chestOpen').tap();await page.locator('#revealContinue').tap();await page.locator('#shopClose').tap();
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.balance),940);
-   await page.goto(base+'index.html');await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   await page.goto(base+'index.html');await page.locator('#appearanceChoices button').first().waitFor({state:'attached'}).catch(async error=>{throw Error('Offline navigation failed: '+error.message+'; page errors: '+errors.join('; '))});
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards.owned.length),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    await page.locator('#settings').tap();await settingsGroup(page,'appearance','themeStudio');

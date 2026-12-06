@@ -348,3 +348,5 @@
 
 ## Development candidate 0.9.69 — Phase 12D.1 dakuten and handakuten
 - Add 25 voiced/semi-voiced kana per script (142 total), grouped charts, canonical written IDs and homophone-safe quiz/listening choices. Preserve basic katakana unlock and original 46-character achievements. Automatic voiced rows unlock after the corresponding basic script reaches 50%; custom pools remain explicit. Preserve progress and save schema; update stats and learning path totals. Yōon follows separately.
+
+- Phase 12D.1 QA follow-up: align mod-manager content-registry dependency with the expanded curriculum, and add static verification of every cached module's transitive import URLs.
