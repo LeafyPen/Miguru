@@ -328,3 +328,6 @@
 
 ## 0.9.64 — Expanded companion dialogue localization foundation
 - Register existing friendship, personality, mood and event dialogue for explanation localization; support explicitly composed greetings with whole-line fallback. Apply explanation display to petting reactions and personality previews while preserving spoken Japanese, owner pronunciation and mod-provided dialogue. Localize friendship tiers, notices and reaction dismissal. No non-English educational pack is released.
+
+## Phase 11F.17A — Japanese educational explanation draft (development only)
+- Draft Japanese definitions and contextual paraphrases for daily words, core vocabulary, starter kanji, and listening choices. New QA checks complete field coverage in these domains, unique normalized choice labels, canonical answer values, and release isolation. No runtime or app version change. Independent linguistic and pedagogical review required.
