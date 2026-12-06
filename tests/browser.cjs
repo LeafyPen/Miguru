@@ -19,7 +19,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.78/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.79/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -228,7 +228,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
    assert.equal(await page.locator('html').getAttribute('data-theme'),'core:sakura');
    assert.equal(await page.locator('html').getAttribute('data-jp-font'),'mincho');assert.equal(await page.locator('html').getAttribute('data-latin-font'),'serif');
-   await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await fit('manga profile');await page.locator('#profileClose').click();
+   await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await fit('manga profile');await page.locator('#profileMonochrome').fill('65');assert.match(await page.locator('#profileArt').evaluate(e=>getComputedStyle(e).filter),/grayscale\(0.65\)/);await page.locator('#profileClose').click();assert.match(await page.locator('#petArt').evaluate(e=>getComputedStyle(e).filter),/grayscale\(0\)/);
    await page.locator('#settings').click();await settingsGroup(page,'appearance','themeStudio');
    await page.locator('#fontReset').click();assert.equal(await page.locator('html').getAttribute('data-jp-font'),'default');await page.locator('#styleChoices button[data-style=retro]').click();assert.equal(await page.locator('html').getAttribute('data-ui-style'),'retro');
    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--ui-text').trim()),'#61374d');

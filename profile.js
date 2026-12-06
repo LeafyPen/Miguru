@@ -17,6 +17,10 @@ function estimatedStart(saved,today,now){
  if(Number.isFinite(saved?.last)&&saved.last>=0&&saved.last<=now)candidates.push(civilDay(saved.last));
  return candidates.filter(d=>Number.isFinite(civilNumber(d))&&civilNumber(d)<=civilNumber(today)).sort()[0]||null;
 }
+export function normalizeVisualFilters(raw){
+ const bounded=(v,lo,hi,base)=>Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):base;
+ return {monochrome:bounded(raw?.monochrome,0,100,0),sepia:bounded(raw?.sepia,0,100,0),contrast:bounded(raw?.contrast,80,140,100)};
+}
 export function normalizeProfile(raw,saved={},now=Date.now(),makeId=createProfileId){
  if(!profileVersionSupported(raw))throw Error('Unsupported companion profile version; use a newer Miguru version.');
  const today=civilDay(now),legacy=Object.keys(saved||{}).length>0;
@@ -31,7 +35,7 @@ export function normalizeProfile(raw,saved={},now=Date.now(),makeId=createProfil
  const pronouns=PROFILE_PRONOUNS.includes(raw?.pronouns)?raw.pronouns:'it/its';
  const traits=Object.fromEntries(Object.entries(TRAIT_DEFAULTS).map(([key,value])=>[key,Number.isFinite(raw?.traits?.[key])?Math.max(0,Math.min(100,Math.round(raw.traits[key]))):value]));
  const mediaRefs=Object.fromEntries(['sound','voice','animation','room'].map(k=>[k+'Pack',typeof raw?.[k+'Pack']==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw[k+'Pack'])?raw[k+'Pack']:'core:default']));
- return {...mediaRefs,version:PROFILE_SCHEMA,id:typeof raw?.id==='string'&&identityPattern.test(raw.id)?raw.id:makeId(),name:shortText(raw?.name,40,'Miguru'),createdDay,createdAt,ageBasis,gender,customGender:gender==='custom'?shortText(raw.customGender,40):'',pronouns,customPronouns:pronouns==='custom'?shortText(raw.customPronouns,60):'',personality:typeof raw?.personality==='string'&&/^(?:core|[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}):[a-z][a-z0-9-]{0,47}$/.test(raw.personality)?raw.personality:'core:classic',dialoguePack:typeof raw?.dialoguePack==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw.dialoguePack)?raw.dialoguePack:'core:default',traits};
+ return {...mediaRefs,version:PROFILE_SCHEMA,id:typeof raw?.id==='string'&&identityPattern.test(raw.id)?raw.id:makeId(),name:shortText(raw?.name,40,'Miguru'),createdDay,createdAt,ageBasis,visualFilters:normalizeVisualFilters(raw?.visualFilters),gender,customGender:gender==='custom'?shortText(raw.customGender,40):'',pronouns,customPronouns:pronouns==='custom'?shortText(raw.customPronouns,60):'',personality:typeof raw?.personality==='string'&&/^(?:core|[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}):[a-z][a-z0-9-]{0,47}$/.test(raw.personality)?raw.personality:'core:classic',dialoguePack:typeof raw?.dialoguePack==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw.dialoguePack)?raw.dialoguePack:'core:default',traits};
 }
 export function profileAge(profile,now=Date.now()){return Math.max(0,civilNumber(civilDay(now))-civilNumber(profile.createdDay))||0}
 

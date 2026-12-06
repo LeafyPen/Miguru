@@ -301,14 +301,14 @@ html[data-ui-style=manga] .home-header h1{font-weight:900;letter-spacing:-.045em
 html[data-ui-style=manga] .bubble{background:#fff;border:3px solid #111;border-radius:48% 44% 42% 38% / 24% 25% 24% 22%;box-shadow:3px 3px 0 #111}
 html[data-ui-style=manga] .bubble:after{border-width:3px;background:#fff}
 html[data-ui-style=manga] .bubble strong{font-weight:900}
-html[data-ui-style=manga] :is(#petArt,#profileArt,#roomDecor,#equippedItem,.pet-reactions){filter:grayscale(1)}
-html[data-ui-style=manga] #pet[data-mood=happy] img{filter:grayscale(1) contrast(1.12)}
+
+
 html[data-ui-style=manga] button:not(.pet):not(#speak):not(#dismiss){border:2px solid #111;border-radius:2px;font-weight:700}
 html[data-ui-style=manga] button[aria-pressed=true]:not(.theme-choice){outline:2px solid #111;outline-offset:1px}
 html[data-ui-style=manga] :is(#feed,#studyNotebookOpen){background:#111;color:#fff}
 html[data-ui-style=manga] .study-activity-label{border-top:3px double #111;font-weight:800}
 html[data-ui-style=manga] dialog::backdrop{background:#0009}
-html[data-ui-style=manga] .theme-swatches{filter:grayscale(1)}
+
 @media(forced-colors:active){html[data-ui-style=manga] body,html[data-ui-style=manga] #homeLayout>.stage{background-image:none}html[data-ui-style=manga] :is(#homeLayout>.stage,.study-home,.quiz-card,#stats,.profile-hero,dialog,.theme-example,.bubble){box-shadow:none;border-color:CanvasText}html[data-ui-style=manga] .home-header h1{text-shadow:none}}
 
 /* Phase 9N: independent local font preferences. Defaults preserve original CSS. */
@@ -393,3 +393,8 @@ html[data-ui-style=manga] :where(select,textarea,input:not([type]),input[type=te
 
 /* Phase 13E: local, theme-aware discovery card and compact streak readout. */
 .daily-discovery-art{display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;color:var(--ui-text);min-height:48px}.daily-discovery-art span:nth-child(2){display:grid;place-items:center;border:2px solid var(--ui-border);border-radius:calc(22px * var(--ui-radius-scale,1));padding:12px;background:var(--ui-panel);font-size:24px;transform:rotate(-5deg)}.daily-discovery-label{color:var(--ui-muted)}.daily-word-face{padding:18px 8px;border:1px dashed var(--ui-border);border-radius:calc(16px * var(--ui-radius-scale,1));background:var(--ui-surface)}.daily-word-card.discovered .daily-word-face{border-style:solid}.daily-word-card.discovered #dailyWordAnswer{animation:daily-discover .25s ease-out}@keyframes daily-discover{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.daily-word-card.discovered #dailyWordAnswer{animation:none}}#statsHomeStreak{display:block;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+
+/* Phase 14: artwork-only filters, independent of palette and comic layout. */
+:is(#petArt,#profileArt,#appearanceArt,#friendArt,#collectionArt),#pet[data-mood=happy] #petArt{filter:grayscale(var(--companion-gray,0%)) sepia(var(--companion-sepia,0%)) contrast(var(--companion-contrast,100%))}#profileFilters input[type=range]{width:100%}#profileFilters output{float:right}#profileFilters small{display:block;margin-top:8px}html[data-ui-style=manga] :is(#feed,#studyNotebookOpen){background:var(--ui-accent);color:#fff}html[data-ui-style=manga] button[aria-pressed=true]:not(.theme-choice){outline-color:var(--ui-accent)}
+/* Segments are visual only; native progress retains exact value and accessibility. */
+#stats progress{--care-fill:var(--ui-accent);appearance:none;-webkit-appearance:none;border:0;height:13px;border-radius:3px;background:var(--ui-muted-surface);overflow:hidden;mask-image:repeating-linear-gradient(to right,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)}#stats #fullness{--care-fill:var(--ui-warm-text)}#stats #happiness{--care-fill:var(--ui-success-text)}#stats #affection{--care-fill:var(--ui-pink-text)}#stats progress::-webkit-progress-bar{background:var(--ui-muted-surface);border-radius:0}#stats progress::-webkit-progress-value{background:var(--care-fill);border-radius:0}#stats progress::-moz-progress-bar{background:var(--care-fill);border-radius:0}@media(forced-colors:active){#stats progress{appearance:auto;mask-image:none}}
