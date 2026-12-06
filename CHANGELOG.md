@@ -267,3 +267,6 @@
 
 ## 0.9.45 — Profile, shop and statistics localization coverage
 - Register static controls and selected dynamic strings in profile, shop, statistics, friendship and Ask dialogs, with matching draft Japanese text. No changes to saved identities, prices, odds, XP or progress.
+
+## 0.9.46 — Language preferences foundation
+- Device-local independent interface and explanation preferences, separate reviewed availability lists, safe fallback and settings panel. Only English is currently available; Japanese remains a draft.

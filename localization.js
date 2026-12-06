@@ -460,7 +460,18 @@ export const EN_UI_MESSAGES=Object.freeze({
  "shop.noAccessory": "No accessory equipped",
  "shop.dailyCount": "{count}/1 daily achievements",
  "shop.completedToday": "Completed today!",
- "shop.completeQuiz": "Complete one standard quiz today."
+ "shop.completeQuiz": "Complete one standard quiz today.",
+ "language.title": "Language",
+ "language.subtitle": "Interface and learning explanations",
+ "language.interface": "Interface language",
+ "language.explanations": "Learning explanation language",
+ "language.match": "Same as interface",
+ "language.note": "Only reviewed and available languages appear here. More languages are planned. Japanese study content and progress are unchanged.",
+ "language.local": "Language preferences stay on this device and are not included in your game save.",
+ "language.saved": "Language preference saved.",
+ "language.failed": "Language preference could not be saved. Your previous choice is unchanged.",
+ "language.fallback": "A saved language is not currently available. English is used where needed; your saved choice is retained.",
+ "language.unavailable": "{name} (unavailable)"
 });
 const localeOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const localeTokens=text=>[...text.matchAll(/\{([a-z][a-zA-Z0-9]*)\}/g)].map(m=>m[1]).sort().join('|');

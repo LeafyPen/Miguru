@@ -24,7 +24,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await ctx.setOffline(true);await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.match(await page.locator('#mobileOfflineStatus').textContent(),/Offline · playing/);
    await page.locator('#settings').tap();
-   assert.equal(await page.locator('#prefs > section').count(),6);assert.equal(await page.locator('#prefs #feedbackPanel').count(),1);await page.getByText('Theme Studio',{exact:true}).tap();
+   assert.equal(await page.locator('#prefs > section').count(),7);assert.equal(await page.locator('#prefs #feedbackPanel').count(),1);await page.getByText('Theme Studio',{exact:true}).tap();
    await page.locator('#styleChoices button[data-style=manga]').tap();await page.locator('#settingsClose').tap();
    await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');

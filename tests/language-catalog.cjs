@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 (async()=>{
- const {LANGUAGES,PROPOSED_FREE_LANGUAGES,EXPANDED_LANGUAGE_ADDON,createLanguagePlan,languagePackAllowed,normalizeLanguagePreferences,resolveLanguagePreferences}=await import('../language-catalog.js');
+ const {LANGUAGES,PROPOSED_FREE_LANGUAGES,EXPANDED_LANGUAGE_ADDON,createLanguagePlan,languagePackAllowed,normalizeLanguagePreferences,resolveLanguagePreferences,createLanguagePreferenceStore,languageChoices,LANGUAGE_PREFS_KEY,RELEASE_LANGUAGE_AVAILABILITY}=await import('../language-catalog.js');
  const plan=createLanguagePlan();
  assert.equal(LANGUAGES.length,32);assert.equal(new Set(LANGUAGES.map(x=>x.id)).size,32);
  assert.equal(plan.filter(x=>x.pack==='standard').length,14);
@@ -27,5 +27,14 @@ const assert=require('node:assert/strict');
  assert.deepEqual(resolveLanguagePreferences({interface:'nl',explanations:'match'},['nl'],null,moved),{interface:'nl',explanations:'nl'});
  assert.deepEqual(resolveLanguagePreferences({interface:'nl',explanations:'it'},['nl','it'],{expandedLanguages:'verified-owned'},moved),{interface:'nl',explanations:'it'});
  assert.deepEqual(prefs,{interface:'ja',explanations:'fr'});
+ assert.deepEqual(resolveLanguagePreferences(prefs,{interface:['ja'],explanations:['fr']},null),prefs);
+ assert.deepEqual(resolveLanguagePreferences({interface:'ja',explanations:'match'},{interface:['ja'],explanations:[]},null),{interface:'ja',explanations:'en'});
+ assert.deepEqual(resolveLanguagePreferences({interface:'ja',explanations:'fr'},{interface:[],explanations:['fr']},null),{interface:'en',explanations:'fr'});
+ assert.deepEqual(languageChoices('interface',RELEASE_LANGUAGE_AVAILABILITY,null).map(x=>x.id),['en']);
+ assert.deepEqual(languageChoices('explanations',{explanations:['ja','nl']},null).map(x=>x.id),['en','ja']);
+ let fail=false;const values=new Map([['miguru-v1','untouched']]);const store=createLanguagePreferenceStore(()=>({getItem:k=>values.get(k)??null,setItem(k,v){if(fail)throw Error('quota');values.set(k,v)}}));
+ assert.deepEqual(store.read(),{interface:'en',explanations:'match'});assert.ok(store.write(prefs));assert.deepEqual(store.read(),prefs);
+ assert.deepEqual(resolveLanguagePreferences(store.read(),RELEASE_LANGUAGE_AVAILABILITY,null),{interface:'en',explanations:'en'});
+ assert.deepEqual(store.read(),prefs);assert.equal(values.get('miguru-v1'),'untouched');fail=true;assert.equal(store.write({interface:'en'}),false);assert.deepEqual(store.read(),prefs);values.set(LANGUAGE_PREFS_KEY,'{bad');assert.deepEqual(store.read(),{interface:'en',explanations:'match'});
  console.log('Language catalogue, movable allocation, future entitlement and fallback checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

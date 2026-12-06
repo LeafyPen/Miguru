@@ -460,5 +460,16 @@ export const JA_UI_DRAFT=Object.freeze({
  "shop.noAccessory": "アクセサリー未装着",
  "shop.dailyCount": "{count}/1 今日の実績",
  "shop.completedToday": "今日完了しました！",
- "shop.completeQuiz": "今日の通常のクイズを1回完了しましょう。"
+ "shop.completeQuiz": "今日の通常のクイズを1回完了しましょう。",
+ "language.title": "言語",
+ "language.subtitle": "画面表示と学習の説明",
+ "language.interface": "画面表示の言語",
+ "language.explanations": "学習の説明言語",
+ "language.match": "画面表示と同じ",
+ "language.note": "確認済みで利用可能な言語のみ表示されます。今後さらに言語を追加する予定です。日本語の学習内容と進行状況は変わりません。",
+ "language.local": "言語設定はこの端末に保存され、ゲームの保存データには含まれません。",
+ "language.saved": "言語設定を保存しました。",
+ "language.failed": "言語設定を保存できませんでした。以前の選択は変更されていません。",
+ "language.fallback": "保存した言語は現在利用できません。必要な箇所では英語を使用し、保存した選択は保持されます。",
+ "language.unavailable": "{name}（利用不可）"
 });
