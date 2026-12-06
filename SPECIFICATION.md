@@ -343,3 +343,6 @@ Add 57 UI keys (620 registered), injecting a distinct translator into four noteb
 
 ### Phase 11F.3 — Quiz interface localization
 Add 44 registered keys (664 total), preserve quiz data, options, grading, rewards and discovery mechanics. Japanese preview verifies translated quiz start; explanations remain English. Candidate combined with notebook localization pending QA. No changes to Arcade or Beta 6.
+
+### Phase 11F.4 — Educational explanation runtime pilot
+Separate display-only translation contract for daily word meaning and example translation, keyed by written form and reading; no answer/reading/lesson data replacement. Versioned data-only pack validation, explicit approval and entitlement policy, per-field English fallback, source mismatch fallback. Production registry empty and explanation readiness remains English-only. Daily word screen uses display adapter; saving to My words retains canonical original content. Other educational domains, complete pack readiness and content/answer presentation design remain pending. No changes to grading, saves, Arcade or Beta 6.

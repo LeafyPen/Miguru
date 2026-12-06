@@ -21,7 +21,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    const cached=await page.evaluate(async()=>{const names=await caches.keys();const c=await caches.open(names.find(n=>n.startsWith('miguru-shell:/Miguru/:')));return (await c.keys()).map(r=>r.url)});
    // Check actual versioned imports, rather than an obsolete hard-coded release number.
    const appSource=fs.readFileSync('app.js','utf8');
-   for(const module of ['locale-runtime','language-catalog','conversation-ui','listening-ui','learning-path-ui']){
+   for(const module of ['locale-runtime','explanation-runtime','language-catalog','conversation-ui','listening-ui','learning-path-ui']){
      const importPath=[...appSource.matchAll(/from\s+['"]\.\/([^'"]+)['"]/g)].map(m=>m[1]).find(file=>file.startsWith(module+'.js?'));
      assert.ok(importPath,'Versioned import exists: '+module);
      assert.ok(cached.includes(new URL(importPath,base).href),'Current module cached: '+importPath);

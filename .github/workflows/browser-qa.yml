@@ -26,6 +26,7 @@ jobs:
       - run: node tests/japanese-draft.cjs
       - run: node tests/localization-audit.cjs
       - run: node tests/locale-runtime.cjs
+      - run: node tests/explanation-runtime.cjs
       - run: node tests/save-recovery.cjs
       - run: node tests/daily-word.cjs
       - run: node tests/personal-words.cjs

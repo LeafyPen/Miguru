@@ -288,3 +288,6 @@
 
 ## 0.9.52 — Quiz interface localization
 - Translate discovery, question instructions, answer feedback, mastery notifications and completion summaries without changing questions, grading or rewards.
+
+## 0.9.53 — Educational explanation foundation
+- Add isolated display-only daily word explanation adapter, validated pack structure, safe English fallback and offline cache support. No new released languages.
