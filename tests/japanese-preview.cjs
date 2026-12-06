@@ -112,7 +112,7 @@ async function settingsGroup(page,id,group){await settingsPage(page,id);const de
     }
     if(id==='shopOpen'){
      assert.equal(await page.locator('#shopItems [data-item=chest] strong').textContent(),'宝箱');
-     assert.match(await page.locator('.chest-note').textContent(),/重複なし/);
+     assert.match(await page.locator('.chest-note').textContent(),/出現確率/);
      assert.equal(await page.locator('#equipmentSlots strong').first().textContent(),'空き');
      const rewards=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards);
      const before=await rewards();
@@ -120,12 +120,12 @@ async function settingsGroup(page,id,group){await settingsPage(page,id);const de
      assert.equal(await page.locator('#revealHeading').textContent(),'宝物が待っています！');
      assert.equal(await page.locator('#revealChest').getAttribute('aria-label'),"ミステリー宝箱を開ける");
      assert.equal(await page.locator('#chestPrompt').textContent(),'宝箱をタップして開けましょう！');
-     const sealed=await rewards();assert.equal(sealed.balance,before.balance-60);assert.equal(sealed.pendingReveal.opened,false);
+     const sealed=await rewards();assert.equal(sealed.balance,before.balance);assert.equal(sealed.pendingReveal.opened,false);
      await page.locator('#chestOpen').click();
      assert.equal(await page.locator('#revealHeading').textContent(),'新しいアイテムを発見！');
      assert.match(await page.locator('#revealStatus').textContent(),/コレクションに追加しました/);
      await page.locator('#revealContinue').click();
-     const finished=await rewards();assert.equal(finished.balance,before.balance-60);assert.equal(finished.owned.length,before.owned.length+1);assert.equal(finished.pendingReveal,null);
+     const finished=await rewards();assert.equal(finished.balance,before.balance);assert.equal(finished.owned.length,before.owned.length+1);assert.equal(finished.pendingReveal,null);
      await fit('Shop collection','dialog[open]');
     }
     if(id==='practiceOpen'){

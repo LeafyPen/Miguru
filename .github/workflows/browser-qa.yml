@@ -43,6 +43,7 @@ jobs:
       - run: node tests/offline-graph.cjs
       - run: node tests/music.cjs
       - run: node tests/daily-activities.cjs
+      - run: node tests/free-chests.cjs
       - run: node tests/weekly-recap.cjs
       - run: node tests/study-focus.cjs
       - run: node tests/name-generator.cjs
