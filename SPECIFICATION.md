@@ -367,3 +367,6 @@ Development-only inventory of unbound static leaf text and literal dynamic assig
 
 ### Desktop startup / Steam launch integration
 Owner requests optional automatic launch on computer sign-in, including Steam startup. Existing Beta 6 standalone Windows login item is preserved pending manual QA. Add Steam-aware startup as a native/release integration task with explicit opt-in, bounded readiness, single-instance behavior, device-local preference, OS disablement and clean uninstall. No forced Steam launch, startup setting changes, or entitlement bypass. See docs/desktop-startup.md.
+
+### Phase 11F.11 — Practice and audio localization polish
+Add 27 keys for audio notices, quiz invitations, commitment labels and optional practice instructions, feedback and completion. Preserve English defaults and all activity logic. Japanese remains preview-only; mode descriptions and other dynamic content still require audit.

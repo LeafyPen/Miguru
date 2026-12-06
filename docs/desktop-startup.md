@@ -28,3 +28,6 @@ Windows Beta 6 (branch v1.0-beta.6-integrated-candidate, commit 700de40a0488745a
 - Steamworks API launch/restart behavior: https://partner.steamgames.com/doc/api/steam_api
 
 No Steam startup implementation, new native build, actual registry changes or public activation is introduced by this planning document.
+
+## Optional presentation follow-up
+Proposed (not yet confirmed): support the existing last-used desktop mode by default, with optional explicit full/compact startup mode and quiet startup. Do not change persistent quiet preferences, force focus, begin a quiz or launch Arcade on login. Startup is proposed as a standard feature in both Classic and Full, independent of paid language DLC. Web/PWA does not expose a native registration toggle. Preserve existing owner-approved Steam startup constraints above.
