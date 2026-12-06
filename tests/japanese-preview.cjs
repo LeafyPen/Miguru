@@ -64,7 +64,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      assert.equal(await slider.getAttribute('aria-label'),'意地っ張り');
      await slider.fill('91');
      assert.equal(await page.locator('#profilePersonality').inputValue(),'core:custom');
-     assert.match(await page.locator('#profileTraits div').filter({has:slider}).first().textContent(),/91\/100/);
+     assert.match(await page.locator('#profileTraits > div:has(input[data-trait=stubbornness]) > small').textContent(),/91\/100/);
      assert.deepEqual(await savedProfile(),before);
      await fit('Personality draft','dialog[open]');
     }
