@@ -1,4 +1,4 @@
-import {createUiTranslator} from './localization.js?v=0951';
+import {createUiTranslator} from './localization.js?v=0963';
 import {studyFocusView} from './study-focus.js?v=0932';import {kana,mastery,MASTERY_MAX,automaticScript} from './learning.js?v=066';
 import {shortWords,eligibleWords,familiarWords,matchingWords,WORD_CATEGORIES,wordCategory} from './words.js?v=091';
 // Standard kana table, including the gaps in the Y and W rows.
@@ -45,19 +45,19 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    const custom=isEdit&&draftMode==='custom';
    el('poolAll').disabled=!custom;el('poolNone').disabled=!custom;
    el('poolSave').disabled=isEdit&&draftMode==='custom'&&!draft.size;
-   el('poolCount').textContent=isEdit?(draftMode==='auto'?translate('notebook.autoChoose'):draft.size+' of 92 selected · '+items.filter(k=>draft.has(k.char)).length+' in this alphabet'):'';
+   el('poolCount').textContent=isEdit?(draftMode==='auto'?translate('notebook.autoChoose'):translate('notebook.poolCount',{count:draft.size,total:kana.length,alphabet:items.filter(k=>draft.has(k.char)).length})):'';
    el('poolWarning').hidden=!(custom&&!draft.size);
-   summary.textContent=isEdit?translate('notebook.saveOnly'):items.filter(k=>records[k.char]?.level===MASTERY_MAX).length+'/46 mastered · '+items.filter(k=>records[k.char]&&records[k.char].level<MASTERY_MAX).length+' learning · '+items.filter(k=>records[k.char]&&records[k.char].due<=now).length+' due';
+   summary.textContent=isEdit?translate('notebook.saveOnly'):translate('notebook.kanaSummary',{mastered:items.filter(k=>records[k.char]?.level===MASTERY_MAX).length,total:items.length,learning:items.filter(k=>records[k.char]&&records[k.char].level<MASTERY_MAX).length,due:items.filter(k=>records[k.char]&&records[k.char].due<=now).length});
    grid.classList.toggle('editing',isEdit);grid.replaceChildren();
    for(const [label,start,end,positions] of rows){
      const group=items.slice(start,end);const row=document.createElement('div');row.className='kana-row';
-     const labelText=label==='N (ん)'?(script===0?'ん':'ン'):label;
+     const labelText=label==='N (ん)'?(script===0?'ん':'ン'):label==='Vowels'?translate('notebook.vowels'):label;
      const rowLabel=document.createElement(isEdit?'button':'span');rowLabel.className='kana-row-label';rowLabel.textContent=labelText;
      if(isEdit){
        rowLabel.type='button';rowLabel.disabled=!custom;
        const count=group.filter(active).length;rowLabel.setAttribute('aria-pressed',count===group.length?'true':count?'mixed':'false');
        rowLabel.classList.toggle('selected',count===group.length);rowLabel.classList.toggle('partial',count>0&&count<group.length);
-       rowLabel.setAttribute('aria-label','Toggle '+labelText+' row');rowLabel.onclick=()=>{if(custom)toggleGroup(group)};
+       rowLabel.setAttribute('aria-label',translate('notebook.rowToggle',{row:labelText}));rowLabel.onclick=()=>{if(custom)toggleGroup(group)};
      }
      row.append(rowLabel);
      for(let col=0;col<5;col++){
@@ -66,11 +66,11 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
        const k=group[i],r=records[k.char],b=document.createElement('button');b.type='button';b.className='kana '+(!r?'new':r.level===MASTERY_MAX?'mastered':'learning');b.textContent=k.char;b.dataset.kana=k.char;
        const sub=document.createElement('small');sub.textContent=isEdit?k.sound:k.sound+' · '+(r?mastery[r.level]+'%':'—');b.append(sub);
        if(isEdit){
-         const on=active(k);b.classList.toggle('included',on);b.classList.toggle('excluded',!on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',k.char+' '+k.sound+(on?' included':' excluded'));b.disabled=!custom;
+         const on=active(k);b.classList.toggle('included',on);b.classList.toggle('excluded',!on);b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',translate(on?'notebook.kanaIncluded':'notebook.kanaExcluded',{char:k.char,sound:k.sound}));b.disabled=!custom;
          const mark=document.createElement('span');mark.className='kana-toggle-mark';mark.textContent=on?'✓':'○';mark.setAttribute('aria-hidden','true');b.append(mark);
          b.onclick=()=>{if(custom){if(draft.has(k.char))draft.delete(k.char);else draft.add(k.char);render()}};
        }else{
-         if(state().poolMode==='custom'){const on=(state().activeKana||[]).includes(k.char);b.classList.toggle('excluded',!on);b.setAttribute('aria-label',k.char+' '+k.sound+(on?' included in quizzes':' excluded from quizzes'))}
+         if(state().poolMode==='custom'){const on=(state().activeKana||[]).includes(k.char);b.classList.toggle('excluded',!on);b.setAttribute('aria-label',translate(on?'notebook.kanaIncludedQuiz':'notebook.kanaExcludedQuiz',{char:k.char,sound:k.sound}))}
          b.onclick=()=>{selected=k;play(k.char);showDetail()};
        }
        row.append(b);
@@ -102,15 +102,15 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
    el('wordsAll').hidden=!canEdit;el('wordsNone').hidden=!canEdit;
    el('wordsAll').disabled=!shown.length;el('wordsNone').disabled=!shown.length;
    el('wordNotebookSummary').textContent=translate('notebook.wordSummary',{ready:available.length,introduced:introduced.length,mastered:introduced.filter(w=>records[w.char].level===MASTERY_MAX).length});
-   el('wordHelp').textContent=canEdit?'Toggle words or whole categories in the current filter, then save. Future words unlock as you learn their kana.':'Browse by category. Words unlock when their kana and progression requirements are met. Edit quiz selection to choose quiz targets.';
+   el('wordHelp').textContent=translate(canEdit?'notebook.wordEditHelp':'notebook.wordBrowseHelp');
    const list=el('wordNotebookList');list.replaceChildren();
    if(!shown.length){list.textContent=translate('notebook.noWords');return}
    for(const category of WORD_CATEGORIES){
      const group=shown.filter(w=>wordCategory(w)===category);if(!group.length)continue;
      const section=document.createElement('section');section.className='vocab-category';section.dataset.category=category;
      const header=document.createElement('div');header.className='vocab-category-header';
-     const expand=document.createElement('button');expand.type='button';expand.className='vocab-expand';expand.textContent=category+' · '+group.length;expand.setAttribute('aria-expanded',String(expanded.has(category)));expand.onclick=()=>{if(expanded.has(category))expanded.delete(category);else expanded.add(category);showWords()};header.append(expand);
-     if(canEdit){const count=group.filter(w=>!excluded.has(w.char)).length;const toggle=document.createElement('button');toggle.type='button';toggle.className='vocab-category-toggle';toggle.textContent=count===group.length?'✓ All':count?'− '+count+'/'+group.length:'○ None';toggle.setAttribute('aria-pressed',count===group.length?'true':count?'mixed':'false');toggle.onclick=()=>toggleWords(group);header.append(toggle)}
+     const expand=document.createElement('button');expand.type='button';expand.className='vocab-expand';expand.textContent=translate('notebook.category.'+WORD_CATEGORIES.indexOf(category))+' · '+group.length;expand.setAttribute('aria-expanded',String(expanded.has(category)));expand.onclick=()=>{if(expanded.has(category))expanded.delete(category);else expanded.add(category);showWords()};header.append(expand);
+     if(canEdit){const count=group.filter(w=>!excluded.has(w.char)).length;const toggle=document.createElement('button');toggle.type='button';toggle.className='vocab-category-toggle';toggle.textContent=count===group.length?translate('notebook.allCategory'):count?'− '+count+'/'+group.length:translate('notebook.noneCategory');toggle.setAttribute('aria-pressed',count===group.length?'true':count?'mixed':'false');toggle.onclick=()=>toggleWords(group);header.append(toggle)}
      section.append(header);
      const body=document.createElement('div');body.className='vocab-list';body.hidden=!expanded.has(category);
      for(const w of group){
@@ -119,7 +119,7 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
        const gloss=document.createElement('div');gloss.className='vocab-gloss';const meaning=document.createElement('span');{const display=explanations?.vocabulary(w)||{text:w.meaning,lang:'en'};meaning.textContent=display.text;meaning.lang=display.lang;}const sound=document.createElement('small');sound.textContent=w.sound;gloss.append(meaning,sound);
        const status=document.createElement('small');status.className='vocab-status';status.textContent=!on?translate('notebook.excluded'):!matching.has(w.char)?translate('notebook.kanaNotSelected'):!ready.has(w.char)?translate('notebook.locked'):r?mastery[r.level]+'%':translate('notebook.readyStatus');
        const action=document.createElement('button');action.type='button';action.className='vocab-action';
-       if(canEdit){action.textContent=on?'✓':'○';action.setAttribute('aria-pressed',String(on));action.setAttribute('aria-label',(on?'Exclude ':'Include ')+w.char);action.onclick=()=>toggleWords([w]);line.classList.toggle('included',on)}
+       if(canEdit){action.textContent=on?'✓':'○';action.setAttribute('aria-pressed',String(on));action.setAttribute('aria-label',translate(on?'notebook.excludeWord':'notebook.includeWord',{word:w.char}));action.onclick=()=>toggleWords([w]);line.classList.toggle('included',on)}
        else{action.textContent=translate('common.listen');action.onclick=()=>play(w.char)}
        line.append(name,gloss,status,action);body.append(line);
      }
@@ -129,8 +129,8 @@ export function mountNotebook(state,play,practice,save,personal,kanjiView,gramma
  function showDetail(){
    detail.replaceChildren();if(!selected){detail.textContent=translate('notebook.selectCharacter');return}
    const k=selected,r=state().learning[k.char];const h=document.createElement('h3');h.textContent=k.char+' · '+k.sound;detail.append(h);
-   const p=document.createElement('p');p.textContent=r?'Mastery '+mastery[r.level]+'% · '+r.right+' correct · '+r.wrong+' incorrect · Next review: '+(r.due<=Date.now()?'Due now':new Date(r.due).toLocaleString()):translate('notebook.notIntroduced');detail.append(p);
-   const history=document.createElement('p');history.textContent=r?.history?.length?'Recent answers: '+r.history.slice(-8).map(x=>(x.ok?'Correct':'Incorrect')+' ('+new Date(x.at).toLocaleDateString()+')').join(' · '):translate('notebook.noHistory');detail.append(history);
+   const p=document.createElement('p');p.textContent=r?translate('notebook.kanaDetail',{mastery:mastery[r.level],right:r.right,wrong:r.wrong,date:r.due<=Date.now()?translate('notebook.dueNow'):new Date(r.due).toLocaleString()}):translate('notebook.notIntroduced');detail.append(p);
+   const history=document.createElement('p');history.textContent=r?.history?.length?translate('notebook.recentAnswers',{history:r.history.slice(-8).map(x=>translate(x.ok?'notebook.historyCorrect':'notebook.historyIncorrect',{date:new Date(x.at).toLocaleDateString()})).join(' · ')}):translate('notebook.noHistory');detail.append(history);
    if(state().poolMode==='custom'){const info=document.createElement('p');info.textContent=(state().activeKana||[]).includes(k.char)?translate('notebook.included'):translate('notebook.excludedQuiz');detail.append(info)}
    for(const [label,fn] of [[translate('common.listen'),()=>play(k.char)],[translate('notebook.practise'),()=>{if(practice(k))close()}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;detail.append(b)}
  }

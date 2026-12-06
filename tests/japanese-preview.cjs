@@ -60,10 +60,21 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      await fit('Mod manager','dialog[open]');
     }
     if(id==='studyNotebookOpen'){
-     await page.locator('#notebookShowAll').click();await page.locator('#personalTab').click();
+     await page.locator('#notebookShowAll').click();
+     await page.locator('#hiraTab').click();
+     assert.match(await page.locator('#kanaSummary').textContent(),/習得済み 0\/46/);
+     await page.locator('#poolEdit').click();
+     assert.match(await page.locator('#poolCount').textContent(),/全92文字/);
+     assert.match(await page.locator('#kanaGrid [data-kana="あ"]').getAttribute('aria-label'),/選択済み/);
+     await page.locator('#poolCancel').click();
+     await page.locator('#kataTab').click();
+     assert.match(await page.locator('#kanaSummary').textContent(),/習得済み/);
+     await page.locator('#personalTab').click();
      assert.match(await page.locator('#personalCount').textContent(),/単語/);
      await page.locator('#personalAdd').click();assert.equal(await page.locator('#personalFormTitle').textContent(),"単語を追加");
      await page.locator('#personalCancel').click();await page.locator('#kanjiTab').click();assert.match(await page.locator('#kanjiSummary').textContent(),/練習済み/);
+     assert.match(await page.locator('#kanjiGroup option').first().textContent(),/数字/);
+     assert.match(await page.locator('#kanjiList .kanji-entry').first().textContent(),/音読み/);
      await page.locator('#grammarTab').click();assert.match(await page.locator('#grammarSummary').textContent(),/レッスン/);await fit('Grammar notebook','dialog[open]');
     }
     if(id==='statisticsOpen'){

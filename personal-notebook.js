@@ -1,4 +1,4 @@
-import {createUiTranslator} from './localization.js?v=0951';
+import {createUiTranslator} from './localization.js?v=0963';
 
 // Personal notebook view controller: all mutations go through the app's transactional save callback.
 import {normalizePersonalWords,addPersonalWord,editPersonalWord,removePersonalWord,personalDue,ratePersonalWord,PERSONAL_WORD_LIMIT} from './personal-words.js?v=0932';
@@ -29,7 +29,7 @@ export function mountPersonalWords(get,commit,play,canPlay,translate=createUiTra
     row.append(title,gloss,note,review,actions);list.append(row);
    }
    if(!list.children.length)list.textContent=q?translate('personal.noMatches'):translate('personal.empty');
-  }catch(e){el('personalCount').textContent=translate('personal.unavailable');el('personalAdd').disabled=el('personalReview').disabled=true;status(e.message+' Export a backup before using a newer version or repairing the data.')}
+  }catch(e){el('personalCount').textContent=translate('personal.unavailable');el('personalAdd').disabled=el('personalReview').disabled=true;status(e.message+' '+translate('personal.repairBackup'))}
  }
  function openForm(w=null){
   editId=w?.id||null;el('personalFormTitle').textContent=editId?translate('personal.editWord'):translate('notebook.addWord');

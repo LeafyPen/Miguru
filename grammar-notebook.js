@@ -1,4 +1,4 @@
-import {createUiTranslator} from './localization.js?v=0951';
+import {createUiTranslator} from './localization.js?v=0963';
 import {GRAMMAR_LESSONS,normalizeGrammarProgress,grammarSummary,grammarLessonAvailable,grammarCheck,recordGrammarAnswer} from './grammar.js?v=0932';
 export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslator().t,explanations=null){
  const el=id=>document.getElementById(id);
@@ -17,7 +17,7 @@ export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslato
    el('grammarLesson').replaceChildren();for(let i=0;i<GRAMMAR_LESSONS.length;i++){const row=GRAMMAR_LESSONS[i];el('grammarLesson').append(new Option(lessonText(row,'title').text+(summary.completed.includes(row.id)?translate('grammar.completeSuffix'):grammarLessonAvailable(p,row.id)?'':translate('grammar.previewSuffix')),String(i)))}
    el('grammarLesson').value=String(lesson);el('grammarStart').disabled=!available;
    el('grammarAccess').textContent=available?translate('grammar.ready'):translate('grammar.preview');
-  }catch(e){el('grammarSummary').textContent=translate('grammar.unavailable');el('grammarLesson').replaceChildren();el('grammarStart').disabled=true;el('grammarAccess').textContent='Export a backup before repair or using a newer version.';message(e.message)}
+  }catch(e){el('grammarSummary').textContent=translate('grammar.unavailable');el('grammarLesson').replaceChildren();el('grammarStart').disabled=true;el('grammarAccess').textContent=translate('notebook.repairBackup');message(e.message)}
   for(const [id,key] of [['grammarTitle','title'],['grammarExplanation','note'],['grammarTranslation','translation']])setDisplay(id,lessonText(l,key));
   for(const [id,key] of [['grammarPattern','pattern'],['grammarExample','example'],['grammarReading','reading']])el(id).textContent=l[key];
   el('grammarListen').disabled=!canPlay();
