@@ -287,3 +287,6 @@ Permanent Miguru heading; saved custom name shown on profile card. Explicit edit
 
 ### Feedback preview
 Device-local draft separate from game save; optional version/platform, copy/export only. No network submission or external accounts. Screenshot and backend deferred.
+
+### Phase 11 — Refinement and language catalogue foundation
+See docs/refinement-roadmap.md. No onboarding. Free English/Japanese and provisional movable standard/expanded allocations, one expanded DLC. Catalogue only; no live translations, availability gate, or save schema changes. Beta 6 remains untouched.
