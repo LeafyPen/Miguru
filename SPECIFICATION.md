@@ -346,3 +346,6 @@ Add 44 registered keys (664 total), preserve quiz data, options, grading, reward
 
 ### Phase 11F.4 — Educational explanation runtime pilot
 Separate display-only translation contract for daily word meaning and example translation, keyed by written form and reading; no answer/reading/lesson data replacement. Versioned data-only pack validation, explicit approval and entitlement policy, per-field English fallback, source mismatch fallback. Production registry empty and explanation readiness remains English-only. Daily word screen uses display adapter; saving to My words retains canonical original content. Other educational domains, complete pack readiness and content/answer presentation design remain pending. No changes to grading, saves, Arcade or Beta 6.
+
+### Phase 11F.5 — Vocabulary and kanji explanation adapters
+Extend versioned display-only pack registry with stable namespaced vocabulary and kanji IDs. Allow only vocabulary meaning and kanji meaning, radical meaning and example gloss; reject answer/reading/unknown fields. Notebook renderers use text nodes and language metadata; canonical learning content, answer choices, grading, progression and saves remain unchanged. No reviewed pack is activated. English remains effective for explanations; future localized quiz choice presentation requires a separate identity-safe design. QA pending.

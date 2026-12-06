@@ -291,3 +291,6 @@
 
 ## 0.9.53 — Educational explanation foundation
 - Add isolated display-only daily word explanation adapter, validated pack structure, safe English fallback and offline cache support. No new released languages.
+
+## 0.9.54 — Vocabulary and kanji explanation foundation
+- Extend validated explanation packs to vocabulary and kanji notebook display fields. No learning data or released language changes.
