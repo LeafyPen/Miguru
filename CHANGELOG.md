@@ -279,3 +279,6 @@
 
 ## 0.9.49 — Language scope adjustment
 - Remove Arabic from the provisional language catalogue and restrict supported interface layout to left-to-right. Preserve other allocations and Japanese immersion plans.
+
+## 0.9.50 — Interactive learning localization
+- Route listening, conversation and learning-path interface messages through the controlled translator. Japanese draft updated; learning content and grading unchanged.
