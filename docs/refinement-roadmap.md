@@ -30,5 +30,5 @@ Phase 12H: [commercial release hardening](release-hardening.md). Independent pro
 
 Owner decision (6 December 2026): remove Arabic from the provisional expanded pack and exclude right-to-left interface layouts from scope. Japanese uses horizontal left-to-right text. Other allocations remain flexible; no replacement language added. Unicode player text and content are not restricted.
 
-## 11J — Optional native launch at login
-Owner requested configurable automatic startup. See [startup launch plan](startup-launch.md). Native opt-in, default off, Steam compatibility and entitlement validation before release; frozen Beta 6 remains unchanged.
+### Desktop integration follow-up — startup
+Preserve existing Beta 6 login-item toggle and saved window modes; harden startup status, cleanup and test coverage in a future isolated Windows candidate. Steam-aware launch belongs to the Steam integration track, after App ID and platform readiness. See [desktop startup](desktop-startup.md). This does not block the current localization work and introduces no onboarding.

@@ -45,4 +45,5 @@ Official references:
 
 All items above are planned, not completed. Beta 6 and Phase 11 development remain unchanged.
 
-Native launch-at-login release checks: see [startup launch plan](startup-launch.md). Verify actual Steam launch and offline entitlement behavior, single instance, registration cleanup and user opt-in before distribution.
+### Steam-aware desktop startup
+Before release, validate optional sign-in startup with Steam's own startup configuration, ownership, offline and single-instance behavior. Keep registration device-local and removable; do not force Steam to start or rely on undocumented callbacks. See [desktop startup](desktop-startup.md) for baseline, proposed policy and manual test matrix.

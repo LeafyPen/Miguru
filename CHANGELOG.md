@@ -311,4 +311,4 @@
 - Add repeatable untranslated-text candidate inventory and Japanese release checklist; no runtime or language availability changes.
 
 ## 0.9.59 — Practice and audio localization polish
-- Translate common optional practice instructions, quiz invitations, commitment and audio notices. Document configurable native startup as future work; no startup registration or released language changes.
+- Translate common optional practice instructions, quiz invitations, commitment and audio notices. Consolidate optional startup presentation proposals into the existing desktop startup roadmap; no startup registration or released language changes.

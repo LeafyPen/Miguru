@@ -365,7 +365,8 @@ Add stable named catalogue entries for base greetings, chatter, pet and return l
 ### Phase 11F.10 — Localization coverage audit
 Development-only inventory of unbound static leaf text and literal dynamic assignments, plus registered UI/draft parity and educational source counts by domain. Heuristic review queue, not a completeness claim; explicit Japanese linguistic, integration, offline, accessibility and release gates. No runtime changes, new language activation or version bump. See docs/localization-coverage.md.
 
+### Desktop startup / Steam launch integration
+Owner requests optional automatic launch on computer sign-in, including Steam startup. Existing Beta 6 standalone Windows login item is preserved pending manual QA. Add Steam-aware startup as a native/release integration task with explicit opt-in, bounded readiness, single-instance behavior, device-local preference, OS disablement and clean uninstall. No forced Steam launch, startup setting changes, or entitlement bypass. See docs/desktop-startup.md.
+
 ### Phase 11F.11 — Practice and audio localization polish
 Add 27 keys for audio notices, quiz invitations, commitment labels and optional practice instructions, feedback and completion. Preserve English defaults and all activity logic. Japanese remains preview-only; mode descriptions and other dynamic content still require audit.
-### Phase 11J — Native launch at login (planned)
-Owner requested configurable startup; see docs/startup-launch.md. Opt-in, OS state verification, Steam compatibility and separate native QA. No startup registration implemented yet.
