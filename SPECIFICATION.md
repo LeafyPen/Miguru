@@ -349,3 +349,6 @@ Separate display-only translation contract for daily word meaning and example tr
 
 ### Phase 11F.5 — Vocabulary and kanji explanation adapters
 Extend versioned display-only pack registry with stable namespaced vocabulary and kanji IDs. Allow only vocabulary meaning and kanji meaning, radical meaning and example gloss; reject answer/reading/unknown fields. Notebook renderers use text nodes and language metadata; canonical learning content, answer choices, grading, progression and saves remain unchanged. No reviewed pack is activated. English remains effective for explanations; future localized quiz choice presentation requires a separate identity-safe design. QA pending.
+
+### Phase 11F.6 — Grammar and conversation explanations
+Extend the display-only educational registry to grammar lesson titles, notes, example translations, exercise targets and feedback explanations; conversation scenario titles, roles, contexts, turn meanings, goals and explanatory feedback, plus response meanings namespaced by turn ID. Text-only rendering and per-field fallback preserve original Japanese patterns, readings, options, answer IDs, grading and saves. Grammar exercise prompts are not yet translated. Production language registry remains unchanged. QA pending.

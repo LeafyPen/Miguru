@@ -1,6 +1,8 @@
 // Display-only educational localization. Stable content IDs, not translated answers.
-// Daily words, vocabulary and kanji display descriptions.
+// Daily words, vocabulary, kanji, grammar and conversation display descriptions.
 // No network, mod discovery, changes to question pools, or save mutations.
+import {GRAMMAR_LESSONS} from './grammar.js?v=0932';
+import {CONVERSATION_SCENARIOS} from './conversation.js?v=0932';
 import {shortWords} from './words.js?v=091';
 import {STARTER_KANJI} from './kanji.js?v=0932';
 import {DAILY_WORDS} from './daily-word.js?v=0932';
@@ -28,7 +30,24 @@ function buildExplanationSource(items,idFor,fields){
 }
 export const VOCABULARY_EXPLANATION_SOURCE=buildExplanationSource(shortWords,vocabularyExplanationId,['meaning']);
 export const KANJI_EXPLANATION_SOURCE=buildExplanationSource(STARTER_KANJI,kanjiExplanationId,['meaning','radicalMeaning','gloss']);
-export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE));
+export const grammarLessonExplanationId=lesson=>'grammar:lesson:'+lesson.id;
+export const grammarExerciseExplanationId=exercise=>'grammar:exercise:'+exercise.id;
+export const conversationScenarioExplanationId=scenario=>'conversation:scenario:'+scenario.id;
+export const conversationTurnExplanationId=turn=>'conversation:turn:'+turn.id;
+export const conversationResponseExplanationId=(turn,response)=>'conversation:response:'+turn.id+':'+response.id;
+const grammarLessonFields=Object.freeze(['title','note','translation']);
+const grammarExerciseFields=Object.freeze(['translation','explanation']);
+const conversationScenarioFields=Object.freeze(['title','role','context']);
+const conversationTurnFields=Object.freeze(['meaning','goal','explanation']);
+const responseFields=Object.freeze(['meaning']);
+const turnRecord=turn=>({id:turn.id,meaning:turn.prompt.meaning,goal:turn.goal,explanation:turn.explanation});
+const turns=CONVERSATION_SCENARIOS.flatMap(s=>s.turns);
+export const GRAMMAR_LESSON_EXPLANATION_SOURCE=buildExplanationSource(GRAMMAR_LESSONS,grammarLessonExplanationId,grammarLessonFields);
+export const GRAMMAR_EXERCISE_EXPLANATION_SOURCE=buildExplanationSource(GRAMMAR_LESSONS.flatMap(l=>l.exercises),grammarExerciseExplanationId,grammarExerciseFields);
+export const CONVERSATION_SCENARIO_EXPLANATION_SOURCE=buildExplanationSource(CONVERSATION_SCENARIOS,conversationScenarioExplanationId,conversationScenarioFields);
+export const CONVERSATION_TURN_EXPLANATION_SOURCE=buildExplanationSource(turns.map(turnRecord),conversationTurnExplanationId,conversationTurnFields);
+export const CONVERSATION_RESPONSE_EXPLANATION_SOURCE=buildExplanationSource(turns.flatMap(turn=>turn.options.map(response=>({id:conversationResponseExplanationId(turn,response),meaning:response.meaning}))),item=>item.id,responseFields);
+export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE));
 export function validateExplanationPack(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!LANGUAGES.some(l=>l.id===raw.locale)||raw.locale==='en')throw Error('Invalid explanation pack');
  const entries=raw.entries;
@@ -63,6 +82,11 @@ export function createExplanationRuntime(locale='en',{packs=RELEASE_EDUCATIONAL_
  return Object.freeze({locale:pack?locale:'en',
   daily:(word,field)=>display(word,field,dailyExplanationId,DAILY_EXPLANATION_SOURCE,explanationFields),
   vocabulary:(word,field='meaning')=>display(word,field,vocabularyExplanationId,VOCABULARY_EXPLANATION_SOURCE,['meaning']),
-  kanji:(word,field)=>display(word,field,kanjiExplanationId,KANJI_EXPLANATION_SOURCE,['meaning','radicalMeaning','gloss'])
+  kanji:(word,field)=>display(word,field,kanjiExplanationId,KANJI_EXPLANATION_SOURCE,['meaning','radicalMeaning','gloss']),
+  grammarLesson:(lesson,field)=>display(lesson,field,grammarLessonExplanationId,GRAMMAR_LESSON_EXPLANATION_SOURCE,grammarLessonFields),
+  grammarExercise:(exercise,field)=>display(exercise,field,grammarExerciseExplanationId,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,grammarExerciseFields),
+  conversationScenario:(scenario,field)=>display(scenario,field,conversationScenarioExplanationId,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,conversationScenarioFields),
+  conversationTurn:(turn,field)=>display(turnRecord(turn),field,conversationTurnExplanationId,CONVERSATION_TURN_EXPLANATION_SOURCE,conversationTurnFields),
+  conversationResponse:(turn,response)=>display(response,'meaning',()=>conversationResponseExplanationId(turn,response),CONVERSATION_RESPONSE_EXPLANATION_SOURCE,responseFields)
  });
 }

@@ -294,3 +294,6 @@
 
 ## 0.9.54 — Vocabulary and kanji explanation foundation
 - Extend validated explanation packs to vocabulary and kanji notebook display fields. No learning data or released language changes.
+
+## 0.9.55 — Grammar and conversation explanation foundation
+- Integrate display-only educational translation adapters for grammar and guided conversation. Keep original learning material and scoring intact. No additional released languages.

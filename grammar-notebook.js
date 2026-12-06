@@ -1,9 +1,12 @@
 import {createUiTranslator} from './localization.js?v=0951';
 import {GRAMMAR_LESSONS,normalizeGrammarProgress,grammarSummary,grammarLessonAvailable,grammarCheck,recordGrammarAnswer} from './grammar.js?v=0932';
-export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslator().t){
+export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslator().t,explanations=null){
  const el=id=>document.getElementById(id);
  let lesson=0,index=0,exercise=null,answered=false,built=[],tileButtons=[];
  const message=s=>{el('grammarStatus').textContent=s};
+ const lessonText=(lesson,field)=>explanations?.grammarLesson(lesson,field)||{text:lesson[field],lang:'en'};
+ const exerciseText=(exercise,field)=>explanations?.grammarExercise(exercise,field)||{text:exercise[field],lang:'en'};
+ function setDisplay(id,display){el(id).textContent=display.text;el(id).lang=display.lang}
  function render(){
   exercise=null;answered=false;built=[];tileButtons=[];message('');
   el('grammarBrowse').hidden=false;el('grammarRound').hidden=true;
@@ -11,11 +14,12 @@ export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslato
   try{
    const p=normalizeGrammarProgress(get()),summary=grammarSummary(p),available=grammarLessonAvailable(p,l.id);
    el('grammarSummary').textContent=translate('grammar.summary',{count:summary.completed.length,total:GRAMMAR_LESSONS.length,correct:summary.correctExercises,exercises:summary.totalExercises});
-   el('grammarLesson').replaceChildren();for(let i=0;i<GRAMMAR_LESSONS.length;i++){const row=GRAMMAR_LESSONS[i];el('grammarLesson').append(new Option(row.title+(summary.completed.includes(row.id)?translate('grammar.completeSuffix'):grammarLessonAvailable(p,row.id)?'':translate('grammar.previewSuffix')),String(i)))}
+   el('grammarLesson').replaceChildren();for(let i=0;i<GRAMMAR_LESSONS.length;i++){const row=GRAMMAR_LESSONS[i];el('grammarLesson').append(new Option(lessonText(row,'title').text+(summary.completed.includes(row.id)?translate('grammar.completeSuffix'):grammarLessonAvailable(p,row.id)?'':translate('grammar.previewSuffix')),String(i)))}
    el('grammarLesson').value=String(lesson);el('grammarStart').disabled=!available;
    el('grammarAccess').textContent=available?translate('grammar.ready'):translate('grammar.preview');
   }catch(e){el('grammarSummary').textContent=translate('grammar.unavailable');el('grammarLesson').replaceChildren();el('grammarStart').disabled=true;el('grammarAccess').textContent='Export a backup before repair or using a newer version.';message(e.message)}
-  for(const [id,key] of [['grammarTitle','title'],['grammarPattern','pattern'],['grammarExplanation','note'],['grammarExample','example'],['grammarReading','reading'],['grammarTranslation','translation']])el(id).textContent=l[key];
+  for(const [id,key] of [['grammarTitle','title'],['grammarExplanation','note'],['grammarTranslation','translation']])setDisplay(id,lessonText(l,key));
+  for(const [id,key] of [['grammarPattern','pattern'],['grammarExample','example'],['grammarReading','reading']])el(id).textContent=l[key];
   el('grammarListen').disabled=!canPlay();
  }
  function updateBuilt(){
@@ -32,7 +36,7 @@ export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslato
    if(!commit(recordGrammarAnswer(get(),exercise.id,answer)))throw Error(translate('notebook.saveFailed'));
    answered=true;for(const b of el('grammarChoices').children)b.disabled=true;
    if(exercise.kind==='build')updateBuilt();
-   el('grammarFeedback').textContent=translate(ok?'listen.correct':'listen.incorrect')+' '+exercise.explanation;
+   const feedback=el('grammarFeedback'),display=exerciseText(exercise,'explanation'),detail=document.createElement('span');detail.textContent=display.text;detail.lang=display.lang;feedback.replaceChildren(translate(ok?'listen.correct':'listen.incorrect')+' ',detail);
    el('grammarNext').hidden=false;el('grammarNext').textContent=index+1===GRAMMAR_LESSONS[lesson].exercises.length?translate('common.finish'):translate('common.next');el('grammarNext').focus();message('');
   }catch(e){message(e.message)}
  }
@@ -40,7 +44,7 @@ export function mountGrammar(get,commit,play,canPlay,translate=createUiTranslato
   const l=GRAMMAR_LESSONS[lesson];if(index>=l.exercises.length){render();const complete=grammarSummary(get()).completed.includes(l.id);message(complete?translate('grammar.lessonComplete'):translate('grammar.practiceFinished'));return}
   exercise=l.exercises[index];answered=false;built=[];tileButtons=[];message('');
   el('grammarRoundCount').textContent=(index+1)+' / '+l.exercises.length;el('grammarInstruction').textContent=exercise.kind==='choice'?translate('grammar.choose'):translate('grammar.arrange');
-  el('grammarPrompt').textContent=exercise.prompt;el('grammarTarget').textContent=exercise.translation;el('grammarFeedback').textContent='';el('grammarNext').hidden=true;
+  el('grammarPrompt').textContent=exercise.prompt;setDisplay('grammarTarget',exerciseText(exercise,'translation'));el('grammarFeedback').textContent='';el('grammarNext').hidden=true;
   const choices=el('grammarChoices');choices.replaceChildren();el('grammarAssembly').hidden=exercise.kind!=='build';
   const values=[...(exercise.kind==='choice'?exercise.options:exercise.tiles)];
   for(let i=values.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]]}
