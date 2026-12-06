@@ -17,7 +17,10 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
    assert.match(await page.locator('#mobileOfflineStatus').textContent(),/Ready for offline/);
    const manifest=await page.evaluate(()=>fetch('manifest.webmanifest').then(r=>r.json()));assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'./');
+   assert.equal(await page.locator('html').getAttribute('lang'),'en');
    const cached=await page.evaluate(async()=>{const names=await caches.keys();const c=await caches.open(names.find(n=>n.startsWith('miguru-shell:/Miguru/:')));return (await c.keys()).map(r=>r.url)});
+   assert.ok(cached.some(u=>u.endsWith('/locale-runtime.js?v=0948')),'Locale runtime cached');
+   assert.ok(!cached.some(u=>u.includes('ja-draft')),'Draft not cached');
    assert.ok(cached.some(u=>u.endsWith('/rewards.js?v=068')),'Transitive imports cached');
    assert.ok(cached.some(u=>u.endsWith('/name-generator.js?v=0933')),'Name generator cached');
    const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).affection);

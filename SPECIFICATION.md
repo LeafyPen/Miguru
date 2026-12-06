@@ -323,3 +323,6 @@ Separate device-local preference key miguru-language-preferences-v1, independent
 
 ### Phase 11E.5 — Dynamic message and coverage audit
 Add 63 interface keys and matching Japanese draft (534 registered). Audit known static bindings and detectable main-app translation calls against the dictionary and enforce draft key parity. Audit is not proof of complete translation: unmarked strings, separate modules, content and linguistic review remain. Preserve feedback export format, saved preferences, gameplay and reward rules. Arcade and Beta 6 unchanged.
+
+### Phase 11E.6 — Controlled locale runtime
+Resolve device-local request at startup using explicit build-approved dictionary registry, complete validated key/placeholder contract, pack policy and separate explanation availability. Invalid or missing dictionaries fall back without mutating requests. Document language/direction metadata and offline cache coverage. Release registry contains no non-English dictionaries; no explanation adapter beyond English yet. Future interface selection changes reload after preference persistence; no live switching or draft activation. Unit fixtures exercise Japanese and RTL policy, not full translated UI QA. Arcade, Beta 6 and production hardening unaffected.
