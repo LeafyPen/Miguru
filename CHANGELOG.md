@@ -359,3 +359,6 @@
 
 ## Development candidate 0.9.72 — Phase 13A gentle reminders
 - Retire negative tallies and deadline-based commitments, even for old enabled flags. Preserve historical counts, scheduled times, points, items and pending treasure. Optional scheduled and interval invitations are silent nonblocking home prompts; expire or decline without consequences. Quiet, focus and busy/hidden states suppress invitations. Move reminder settings to Desktop & companion behaviour. Daily goals, global audio and free treasure follow separately.
+
+## Development candidate 0.9.73 — Phase 13B.1 quiet mode and audio independence
+- Quiet Mode pauses unsolicited greetings/chatter/invitations without muting requested interactions; explicit voice playback, study listening and user-driven effects remain available. Independent voice mute retains the existing volume, effects retain their own toggle and volume. Quiet Mode setting mirrors the home toggle. Focus stays a separate timer/activity; its existing listening restrictions remain. No background music source exists yet, so music playback and controls are deferred to a dedicated slice.
