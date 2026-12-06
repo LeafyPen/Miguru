@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.33 — Companion name generator (Phase 9L candidate)
+- 48 offline pet-name suggestions with kana reading guides; avoid immediately repeating suggestions and the current name.
+- Generate previews only; Use this name fills the editable draft and the existing Profile Save commits it. Cancel, Close and Escape discard drafts.
+- No profile schema, owner pronunciation, learning, rewards, identity, friendship or Windows Beta 5 changes. Manga style and fonts remain separate future phases.
 ## 0.9.32 — Learning interface polish (Phase 9K)
 - Direct notebook access from Study together, distinct feeding quiz status and optional study activities.
 - Temporary show-all controls in notebook and Practice Studio; restore study focus without changing the saved preference.
