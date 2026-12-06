@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.34 — Manga interface style (Phase 9M candidate)
+- Optional original comic panel outlines, speech bubble shapes and subtle stage screentone in Theme Studio.
+- Independent of palette, fonts and companion artwork; existing device preference and offline cache retained.
+- No gameplay, learning, rewards or Windows Beta 5 changes.
 ## 0.9.33 — Companion name generator (Phase 9L candidate)
 - 48 offline pet-name suggestions with kana reading guides; avoid immediately repeating suggestions and the current name.
 - Generate previews only; Use this name fills the editable draft and the existing Profile Save commits it. Cancel, Close and Escape discard drafts.

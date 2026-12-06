@@ -23,6 +23,12 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),asse
    const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).affection);
    await ctx.setOffline(true);await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.match(await page.locator('#mobileOfflineStatus').textContent(),/Offline · playing/);
+   await page.locator('#settings').tap();await page.getByText('Theme Studio',{exact:true}).tap();
+   await page.locator('#styleChoices button[data-style=manga]').tap();await page.locator('#settingsClose').tap();
+   await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   assert.equal(await page.locator('html').getAttribute('data-ui-style'),'manga');
+   assert.equal(await page.locator('.stage').evaluate(e=>getComputedStyle(e).borderTopWidth),'2px');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    const offlineProfile=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
    await page.locator('#profileOpen').tap();await page.locator('#profileGenerateName').tap();
    const offlineName=(await page.locator('#profileNameSuggestion').textContent()).split(' · ')[0];
