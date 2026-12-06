@@ -45,6 +45,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      await page.locator('#challengeBack').click();await page.locator('#conversationStart').click();
      assert.equal(await page.locator('#conversationHint').textContent(),'読み方と意味を表示');
      await page.locator('#conversationHint').click();assert.equal(await page.locator('#conversationHint').textContent(),'読み方と意味を隠す');
+     assert.ok(await page.locator('#conversationChoices button').count()>1);
+     const choice=page.locator('#conversationChoices button[data-response="response-0"]');await choice.click();
+     assert.equal(await page.locator('#conversationResult').textContent(),'よい返事です！');
+     await page.locator('#conversationNext').click();assert.ok(await page.locator('#conversationChoices button').count()>1);
      await page.locator('#conversationBack').click();
     }
     await dialog.locator('header button').click();await dialog.waitFor({state:'hidden'});
