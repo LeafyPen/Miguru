@@ -285,3 +285,6 @@
 
 ## 0.9.51 — Interactive notebook localization
 - Extend translated runtime controls, summaries, prompts and status messages across kana, vocabulary, personal words, kanji and grammar notebooks. Preserve learning content and rules.
+
+## 0.9.52 — Quiz interface localization
+- Translate discovery, question instructions, answer feedback, mastery notifications and completion summaries without changing questions, grading or rewards.

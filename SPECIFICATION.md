@@ -340,3 +340,6 @@ Phase 11F.1 QA correction: use a distinct translator identifier in conversation 
 
 ### Phase 11F.2 — Interactive notebook localization
 Add 57 UI keys (620 registered), injecting a distinct translator into four notebook controllers. Preserve Japanese examples, English learning explanations, user words, option IDs, saved mastery, grading and confirmation semantics. Remaining dynamic labels and domain validation messages require coverage; Japanese remains QA-only. Extend preview to personal, kanji and grammar tabs. No Beta 6 or Arcade changes.
+
+### Phase 11F.3 — Quiz interface localization
+Add 44 registered keys (664 total), preserve quiz data, options, grading, rewards and discovery mechanics. Japanese preview verifies translated quiz start; explanations remain English. Candidate combined with notebook localization pending QA. No changes to Arcade or Beta 6.

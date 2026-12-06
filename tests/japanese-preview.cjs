@@ -60,6 +60,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     }
     await dialog.locator('header button').click();await dialog.waitFor({state:'hidden'});
    }
+   await page.locator('#feed').click();assert.match(await page.locator('#quizCount').textContent(),/新しい|問題/);
+   await page.locator('#endPractice').click();
    await page.locator('#settings').click();if(!(await page.locator('#languagePanel').getAttribute('open')!==null))await page.locator('#languagePanel > summary').click();
    await page.locator('#interfaceLanguage').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
    assert.equal(await page.locator('#settings').textContent(),'Settings');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-language-preferences-v1')).interface),'en');
