@@ -22,7 +22,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await context.route('**/locale-runtime.js?*',route=>route.fulfill({status:200,contentType:'text/javascript; charset=utf-8',body:preview}));
    await page.addInitScript(()=>{if(!localStorage.getItem('miguru-language-preferences-v1'))localStorage.setItem('miguru-language-preferences-v1',JSON.stringify({interface:'ja',explanations:'en'}))});
-   await page.goto(base);await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
+   await page.goto(base+'?test=1');await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('html').getAttribute('lang'),'ja');assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
    assert.equal(await page.locator('#settings').textContent(),'設定');assert.equal(await page.locator('#companionHeading').textContent(),'Miguru');assert.equal(await page.locator('#feedLabel').textContent(),'勉強してMiguruにごはんをあげる');
    const fit=async(label,selector)=>{const overflow=await page.locator(selector).evaluate(e=>e.scrollWidth>e.clientWidth+2);assert.ok(!overflow,label+' horizontal overflow at '+width)};
@@ -44,6 +44,24 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      await page.locator('#personalAdd').click();assert.equal(await page.locator('#personalFormTitle').textContent(),"単語を追加");
      await page.locator('#personalCancel').click();await page.locator('#kanjiTab').click();assert.match(await page.locator('#kanjiSummary').textContent(),/練習済み/);
      await page.locator('#grammarTab').click();assert.match(await page.locator('#grammarSummary').textContent(),/レッスン/);await fit('Grammar notebook','dialog[open]');
+    }
+    if(id==='shopOpen'){
+     assert.equal(await page.locator('#shopItems [data-item=chest] strong').textContent(),'宝箱');
+     assert.match(await page.locator('.chest-note').textContent(),/重複なし/);
+     assert.equal(await page.locator('#equipmentSlots strong').first().textContent(),'空き');
+     const rewards=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards);
+     const before=await rewards();
+     await page.locator('#shopItems [data-item=chest] button').click();
+     assert.equal(await page.locator('#revealHeading').textContent(),'宝物が待っています！');
+     assert.equal(await page.locator('#revealChest').getAttribute('aria-label'),"ミステリー宝箱を開ける");
+     assert.equal(await page.locator('#chestPrompt').textContent(),'宝箱をタップして開けましょう！');
+     const sealed=await rewards();assert.equal(sealed.balance,before.balance-60);assert.equal(sealed.pendingReveal.opened,false);
+     await page.locator('#chestOpen').click();
+     assert.equal(await page.locator('#revealHeading').textContent(),'新しいアイテムを発見！');
+     assert.match(await page.locator('#revealStatus').textContent(),/コレクションに追加しました/);
+     await page.locator('#revealContinue').click();
+     const finished=await rewards();assert.equal(finished.balance,before.balance-60);assert.equal(finished.owned.length,before.owned.length+1);assert.equal(finished.pendingReveal,null);
+     await fit('Shop collection','dialog[open]');
     }
     if(id==='practiceOpen'){
      await page.locator('#studioShowAll').click();await page.locator('#challengeWords').click();

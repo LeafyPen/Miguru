@@ -312,3 +312,6 @@
 
 ## 0.9.59 — Practice and audio localization polish
 - Translate common optional practice instructions, quiz invitations, commitment and audio notices. Consolidate optional startup presentation proposals into the existing desktop startup roadmap; no startup registration or released language changes.
+
+## 0.9.60 — Shop and treasure chest localization
+- Localize reward balances, shop controls, rarity and slot labels, purchase errors, and chest reveal/save feedback. Preserve canonical accessory and achievement names, IDs, prices, odds, save transitions and English release defaults. Japanese remains QA-only.
