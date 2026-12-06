@@ -25,10 +25,18 @@ export function normalizeProfile(raw,saved={},now=Date.now(),makeId=createProfil
  const validDay=Number.isFinite(civilNumber(raw?.createdDay))&&(existingIdentity||civilNumber(raw.createdDay)<=civilNumber(today));
  const createdDay=validDay?raw.createdDay:known||today;
  const ageBasis=validDay&&['recorded','estimated','tracking-started'].includes(raw?.ageBasis)?raw.ageBasis:legacy?(known?'estimated':'tracking-started'):'recorded';
+ // Exact creation time is recorded only when known; legacy dates stay estimates.
+ const createdAt=Number.isSafeInteger(raw?.createdAt)&&raw.createdAt>=0&&validDay&&raw.ageBasis==='recorded'?raw.createdAt:!legacy&&!validDay?now:null;
  const gender=PROFILE_GENDERS.includes(raw?.gender)?raw.gender:'unspecified';
  const pronouns=PROFILE_PRONOUNS.includes(raw?.pronouns)?raw.pronouns:'it/its';
  const traits=Object.fromEntries(Object.entries(TRAIT_DEFAULTS).map(([key,value])=>[key,Number.isFinite(raw?.traits?.[key])?Math.max(0,Math.min(100,Math.round(raw.traits[key]))):value]));
  const mediaRefs=Object.fromEntries(['sound','voice','animation','room'].map(k=>[k+'Pack',typeof raw?.[k+'Pack']==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw[k+'Pack'])?raw[k+'Pack']:'core:default']));
- return {...mediaRefs,version:PROFILE_SCHEMA,id:typeof raw?.id==='string'&&identityPattern.test(raw.id)?raw.id:makeId(),name:shortText(raw?.name,40,'Miguru'),createdDay,ageBasis,gender,customGender:gender==='custom'?shortText(raw.customGender,40):'',pronouns,customPronouns:pronouns==='custom'?shortText(raw.customPronouns,60):'',personality:typeof raw?.personality==='string'&&/^(?:core|[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}):[a-z][a-z0-9-]{0,47}$/.test(raw.personality)?raw.personality:'core:classic',dialoguePack:typeof raw?.dialoguePack==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw.dialoguePack)?raw.dialoguePack:'core:default',traits};
+ return {...mediaRefs,version:PROFILE_SCHEMA,id:typeof raw?.id==='string'&&identityPattern.test(raw.id)?raw.id:makeId(),name:shortText(raw?.name,40,'Miguru'),createdDay,createdAt,ageBasis,gender,customGender:gender==='custom'?shortText(raw.customGender,40):'',pronouns,customPronouns:pronouns==='custom'?shortText(raw.customPronouns,60):'',personality:typeof raw?.personality==='string'&&/^(?:core|[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}):[a-z][a-z0-9-]{0,47}$/.test(raw.personality)?raw.personality:'core:classic',dialoguePack:typeof raw?.dialoguePack==='string'&&/^[a-z][a-z0-9-]{0,29}\.[a-z][a-z0-9-]{0,29}:[a-z][a-z0-9-]{0,47}$/.test(raw.dialoguePack)?raw.dialoguePack:'core:default',traits};
 }
 export function profileAge(profile,now=Date.now()){return Math.max(0,civilNumber(civilDay(now))-civilNumber(profile.createdDay))||0}
+
+export function profileAgeDisplay(profile,now=Date.now()){
+ const exact=profile.ageBasis==='recorded'&&Number.isSafeInteger(profile.createdAt)&&profile.createdAt>=0;
+ if(exact){const minutes=Math.max(0,Math.floor((now-profile.createdAt)/60000));if(minutes<60)return {unit:'minute',count:minutes};if(minutes<1440)return {unit:'hour',count:Math.floor(minutes/60)};return {unit:'day',count:Math.floor(minutes/1440)}}
+ return {unit:'day',count:profileAge(profile,now)};
+}
