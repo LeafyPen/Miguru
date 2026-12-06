@@ -332,3 +332,6 @@ Owner removed Arabic before release; catalogue now contains 31 provisional langu
 
 ### Japanese preview QA harness (development only)
 Isolated Playwright request override supplies the draft dictionary only during testing. Verify representative dialogs at mobile/desktop widths and English return. No public registry, URL flags, source imports or save changes. Browser readiness probes use HEAD instead of abandoning GET bodies to avoid observed Node HTTP parser assertion; rerun full QA. No Arcade or Beta 6 changes.
+
+### Phase 11F.1 — Interactive learning UI localization
+Add 29 registered keys (563 total) across listening, conversation and learning-path UI modules. Inject the controlled UI translator, with English default for standalone callers; preserve content titles, contexts, learning explanations and answer data pending separate educational localization. Extend isolated Japanese QA to listening reveal and conversation hints. No production language activation, Arcade or Beta 6 changes.

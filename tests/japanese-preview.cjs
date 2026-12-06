@@ -38,6 +38,15 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      assert.deepEqual(await page.locator('#explanationLanguage option').evaluateAll(es=>es.map(e=>e.value)),['match','en']);
      await fit('Language panel','dialog[open]');
     }
+    if(id==='practiceOpen'){
+     await page.locator('#studioShowAll').click();await page.locator('#challengeWords').click();
+     assert.equal(await page.locator('#challengeStatus').textContent(),'音声を聞いてから英語の意味を選びましょう。');
+     await page.locator('#challengeReveal').click();assert.equal(await page.locator('#challengeFeedback').textContent(),'文字を表示しました（採点なし）。');
+     await page.locator('#challengeBack').click();await page.locator('#conversationStart').click();
+     assert.equal(await page.locator('#conversationHint').textContent(),'読み方と意味を表示');
+     await page.locator('#conversationHint').click();assert.equal(await page.locator('#conversationHint').textContent(),'読み方と意味を隠す');
+     await page.locator('#conversationBack').click();
+    }
     await dialog.locator('header button').click();await dialog.waitFor({state:'hidden'});
    }
    await page.locator('#settings').click();if(!(await page.locator('#languagePanel').getAttribute('open')!==null))await page.locator('#languagePanel > summary').click();
