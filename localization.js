@@ -252,7 +252,7 @@ export const EN_UI_MESSAGES=Object.freeze({
  "practice.communityNote": "Community-created content. Translations and readings are not automatically verified. No mastery or rewards.",
  "common.reveal": "Reveal answer",
  "practice.nextCard": "Next card",
- "practice.listenMeaning": "Listen to a word or sentence and choose its English meaning. No points or mastery changes.",
+ "practice.listenMeaning": "Listen to a word or sentence and choose its meaning. No points or mastery changes.",
  "practice.playJapanese": "Play Japanese",
  "practice.playSlowly": "Play slowly",
  "practice.skip": "Reveal text / skip",
@@ -664,7 +664,8 @@ export const EN_UI_MESSAGES=Object.freeze({
  "quiz.fullNamed": "{name} is full and happy!",
  "quiz.fullness": "+{count} fullness",
  "quiz.happyNamed": "Happy {name}!",
- "quiz.masteryGain": "Mastery +{count}%"
+ "quiz.masteryGain": "Mastery +{count}%",
+ "listen.beforeLocalizedChoice": "Listen before choosing the meaning."
 });
 const localeOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const localeTokens=text=>[...text.matchAll(/\{([a-z][a-zA-Z0-9]*)\}/g)].map(m=>m[1]).sort().join('|');

@@ -297,3 +297,6 @@
 
 ## 0.9.55 — Grammar and conversation explanation foundation
 - Integrate display-only educational translation adapters for grammar and guided conversation. Keep original learning material and scoring intact. No additional released languages.
+
+## 0.9.56 — Multilingual listening choice foundation
+- Display validated translated listening choices separately from canonical answers, with whole-question fallback for incomplete or duplicate labels. No gameplay or release-language changes.

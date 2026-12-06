@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 (async()=>{
  const {DAILY_WORDS}=await import('../daily-word.js');
- const {createExplanationRuntime,validateExplanationPack,dailyExplanationId,DAILY_EXPLANATION_SOURCE,vocabularyExplanationId,kanjiExplanationId,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,EDUCATIONAL_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE,grammarLessonExplanationId,grammarExerciseExplanationId,conversationScenarioExplanationId,conversationTurnExplanationId,conversationResponseExplanationId}=await import('../explanation-runtime.js');
+ const {createExplanationRuntime,validateExplanationPack,dailyExplanationId,DAILY_EXPLANATION_SOURCE,vocabularyExplanationId,kanjiExplanationId,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,EDUCATIONAL_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE,grammarLessonExplanationId,grammarExerciseExplanationId,conversationScenarioExplanationId,conversationTurnExplanationId,conversationResponseExplanationId,LISTENING_EXPLANATION_SOURCE,listeningExplanationId}=await import('../explanation-runtime.js');
  const word=DAILY_WORDS[0],id=dailyExplanationId(word),before=JSON.stringify(DAILY_WORDS);
  assert.equal(Object.keys(DAILY_EXPLANATION_SOURCE).length,DAILY_WORDS.length);
  const pack={version:1,locale:'fr',entries:{[id]:{meaning:'chat'}}};
@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');
  const original=JSON.stringify([shortWords,STARTER_KANJI]);
  const extended={version:1,locale:'fr',entries:{[vid]:{meaning:'amour'},[kid]:{meaning:'un',radicalMeaning:'un',gloss:'une chose'}}};
  assert.equal(Object.keys(VOCABULARY_EXPLANATION_SOURCE).length,shortWords.length);assert.equal(Object.keys(KANJI_EXPLANATION_SOURCE).length,STARTER_KANJI.length);
- assert.equal(Object.keys(EDUCATIONAL_EXPLANATION_SOURCE).length,Object.keys(DAILY_EXPLANATION_SOURCE).length+Object.keys(VOCABULARY_EXPLANATION_SOURCE).length+Object.keys(KANJI_EXPLANATION_SOURCE).length+Object.keys(GRAMMAR_LESSON_EXPLANATION_SOURCE).length+Object.keys(GRAMMAR_EXERCISE_EXPLANATION_SOURCE).length+Object.keys(CONVERSATION_SCENARIO_EXPLANATION_SOURCE).length+Object.keys(CONVERSATION_TURN_EXPLANATION_SOURCE).length+Object.keys(CONVERSATION_RESPONSE_EXPLANATION_SOURCE).length);
+ assert.equal(Object.keys(EDUCATIONAL_EXPLANATION_SOURCE).length,Object.keys(DAILY_EXPLANATION_SOURCE).length+Object.keys(VOCABULARY_EXPLANATION_SOURCE).length+Object.keys(KANJI_EXPLANATION_SOURCE).length+Object.keys(GRAMMAR_LESSON_EXPLANATION_SOURCE).length+Object.keys(GRAMMAR_EXERCISE_EXPLANATION_SOURCE).length+Object.keys(CONVERSATION_SCENARIO_EXPLANATION_SOURCE).length+Object.keys(CONVERSATION_TURN_EXPLANATION_SOURCE).length+Object.keys(CONVERSATION_RESPONSE_EXPLANATION_SOURCE).length+Object.keys(LISTENING_EXPLANATION_SOURCE).length);
  const view=createExplanationRuntime('fr',{approved:['fr'],packs:{fr:extended}});
  assert.deepEqual(view.vocabulary(vocab),{text:'amour',lang:'fr'});assert.deepEqual(view.kanji(kanji,'gloss'),{text:'une chose',lang:'fr'});
  assert.deepEqual(view.kanji({...kanji,gloss:'changed'},'gloss'),{text:'changed',lang:'en'});
@@ -58,5 +58,20 @@ const assert=require('node:assert/strict');
  assert.throws(()=>validateExplanationPack({...educational,entries:{[conversationResponseExplanationId(turn,response)]:{japanese:'改変'}}}));
  assert.ok(grammarCheck(exercise.id,exercise.answer));assert.ok(conversationFeedback(turn,response.id).ok);
  assert.equal(JSON.stringify([GRAMMAR_LESSONS,CONVERSATION_SCENARIOS]),beforeContent);
+ const {LISTENING_ITEMS,listeningRound}=await import('../listening.js');
+ const item=LISTENING_ITEMS[0],lid=listeningExplanationId(item),snapshot=JSON.stringify(LISTENING_ITEMS);
+ const translated={meaning:'Eau',wrong0:'Feu',wrong1:'Thé',wrong2:'Lait'};
+ const makeView=fields=>createExplanationRuntime('fr',{approved:['fr'],packs:{fr:{version:1,locale:'fr',entries:{[lid]:fields}}}});
+ const originalLabels=[item.meaning,...item.wrong];
+ const localized=makeView(translated).listeningChoices(item);
+ assert.deepEqual(localized.map(x=>x.value),originalLabels);assert.deepEqual(localized.map(x=>x.text),Object.values(translated));assert.ok(localized.every(x=>x.lang==='fr'));
+ for(const fields of [{meaning:'Eau'},{...translated,wrong1:' eau '},{...translated,wrong0:'Ｅａｕ'},{...translated,wrong2:''}]){
+  const fallback=makeView(fields).listeningChoices(item);assert.deepEqual(fallback.map(x=>x.text),originalLabels);assert.ok(fallback.every(x=>x.lang==='en'));
+ }
+ assert.deepEqual(makeView(translated).listeningChoices({...item,meaning:'Changed'}).map(x=>x.text),['Changed',...item.wrong]);
+ const randomized=listeningRound('word',()=>0.5).find(x=>x.id===item.id);
+ assert.equal(randomized.choices.find(x=>x===item.meaning),localized[0].value);
+ assert.throws(()=>validateExplanationPack({version:1,locale:'fr',entries:{[lid]:{answer:'Eau'}}}));
+ assert.equal(JSON.stringify(LISTENING_ITEMS),snapshot);
  console.log('Explanation runtime: stable IDs, text-only field validation, per-field fallback, ownership and source immutability passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,6 +1,7 @@
 // Display-only educational localization. Stable content IDs, not translated answers.
 // Daily words, vocabulary, kanji, grammar and conversation display descriptions.
 // No network, mod discovery, changes to question pools, or save mutations.
+import {LISTENING_ITEMS} from './listening.js?v=0932';
 import {GRAMMAR_LESSONS} from './grammar.js?v=0932';
 import {CONVERSATION_SCENARIOS} from './conversation.js?v=0932';
 import {shortWords} from './words.js?v=091';
@@ -47,7 +48,11 @@ export const GRAMMAR_EXERCISE_EXPLANATION_SOURCE=buildExplanationSource(GRAMMAR_
 export const CONVERSATION_SCENARIO_EXPLANATION_SOURCE=buildExplanationSource(CONVERSATION_SCENARIOS,conversationScenarioExplanationId,conversationScenarioFields);
 export const CONVERSATION_TURN_EXPLANATION_SOURCE=buildExplanationSource(turns.map(turnRecord),conversationTurnExplanationId,conversationTurnFields);
 export const CONVERSATION_RESPONSE_EXPLANATION_SOURCE=buildExplanationSource(turns.flatMap(turn=>turn.options.map(response=>({id:conversationResponseExplanationId(turn,response),meaning:response.meaning}))),item=>item.id,responseFields);
-export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE));
+export const listeningExplanationId=item=>'listening:'+item.id;
+const listeningFields=Object.freeze(['meaning','wrong0','wrong1','wrong2']);
+const listeningRecord=item=>({id:item.id,meaning:item.meaning,wrong0:item.wrong[0],wrong1:item.wrong[1],wrong2:item.wrong[2]});
+export const LISTENING_EXPLANATION_SOURCE=buildExplanationSource(LISTENING_ITEMS.map(listeningRecord),listeningExplanationId,listeningFields);
+export const EDUCATIONAL_EXPLANATION_SOURCE=Object.freeze(Object.assign(Object.create(null),DAILY_EXPLANATION_SOURCE,VOCABULARY_EXPLANATION_SOURCE,KANJI_EXPLANATION_SOURCE,GRAMMAR_LESSON_EXPLANATION_SOURCE,GRAMMAR_EXERCISE_EXPLANATION_SOURCE,CONVERSATION_SCENARIO_EXPLANATION_SOURCE,CONVERSATION_TURN_EXPLANATION_SOURCE,CONVERSATION_RESPONSE_EXPLANATION_SOURCE,LISTENING_EXPLANATION_SOURCE));
 export function validateExplanationPack(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||raw.version!==1||!LANGUAGES.some(l=>l.id===raw.locale)||raw.locale==='en')throw Error('Invalid explanation pack');
  const entries=raw.entries;
@@ -79,7 +84,19 @@ export function createExplanationRuntime(locale='en',{packs=RELEASE_EDUCATIONAL_
   const translated=canonical&&canonical[field]===item[field]?pack?.entries[id]?.[field]:null;
   return {text:translated??item[field],lang:translated===undefined||translated===null?'en':locale};
  }
+ // A whole choice set is translated or none of it is. Duplicate labels and
+ // incomplete sets fall back together, so language cannot reveal the correct choice.
+ function listeningChoices(item){
+  const record=listeningRecord(item),source=LISTENING_EXPLANATION_SOURCE[listeningExplanationId(item)];
+  const original=listeningFields.map(field=>record[field]);
+  if(original.some(value=>typeof value!=='string')||new Set(original).size!==original.length)throw Error('Invalid listening choices');
+  const candidate=listeningFields.map(field=>display(record,field,listeningExplanationId,LISTENING_EXPLANATION_SOURCE,listeningFields));
+  const normalized=candidate.map(value=>value.text.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase());
+  const usePack=!!pack&&!!source&&candidate.every(value=>value.lang===locale)&&new Set(normalized).size===original.length;
+  return Object.freeze(original.map((value,index)=>Object.freeze({value,text:usePack?candidate[index].text:value,lang:usePack?locale:'en'})));
+ }
  return Object.freeze({locale:pack?locale:'en',
+  listeningChoices,
   daily:(word,field)=>display(word,field,dailyExplanationId,DAILY_EXPLANATION_SOURCE,explanationFields),
   vocabulary:(word,field='meaning')=>display(word,field,vocabularyExplanationId,VOCABULARY_EXPLANATION_SOURCE,['meaning']),
   kanji:(word,field)=>display(word,field,kanjiExplanationId,KANJI_EXPLANATION_SOURCE,['meaning','radicalMeaning','gloss']),
