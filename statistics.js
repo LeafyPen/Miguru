@@ -1,5 +1,5 @@
-import {kana,MASTERY_MAX} from './learning.js?v=066';
-import {shortWords} from './words.js?v=091';
+import {kana,MASTERY_MAX} from './learning.js?v=0970';
+import {shortWords} from './words.js?v=0970';
 import {localDay,ITEMS} from './rewards.js?v=0932';
 // Calendar-day arithmetic uses civil dates, independent of daylight-saving changes.
 const dayNumber=key=>{

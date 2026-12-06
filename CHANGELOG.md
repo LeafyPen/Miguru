@@ -334,3 +334,34 @@
 
 ## Phase 11F.17B — Remaining Japanese educational draft (development only)
 - Draft grammar, conversation and companion dialogue explanations: 159 records / 221 fields. Combined batches A+B target every currently registered educational explanation field. Validate exact IDs and field parity, unchanged canonical content and grading, composed dialogue and creator-content fallback. No release activation or runtime/version change.
+
+## Development candidate 0.9.66 — Phase 12A companion-first home
+- Remove Ask/ChatGPT navigation and dialog, remove duplicate Notebook shortcut and the separate study-at-your-own-pace label. Word of the Day remains visible for every study focus. Place existing practice, learning paths, focus timer and display-only Study Focus behind one collapsed archive. Fixed web Notebook/Settings dialog height with internal scrolling. Preserve all learning, rewards, profile, archive logic and existing saves. Independent draft; PR #54 remains frozen.
+
+## Development candidate 0.9.67 — Phase 12B settings navigation and profile
+- Eight Settings submenu pages, stable dialog dimensions, language reload returns to the Language page, move immediate companion form and accessories to Profile (hidden during draft edit). Existing settings, save and mod keys unchanged. Device/native settings remain web-only; no public registry change.
+
+- Phase 12B QA follow-up: explicitly wrap Tab/Shift+Tab within the visible Settings index/submenu; verify keyboard wrapping and return navigation. Correct regression tests to close expandable groups and navigate the new save/mod submenus.
+
+## Development candidate 0.9.68 — Phase 12C notebook selection
+- Show studying/available/automatic-locked kana independently of mastery, with non-colour markers, counts and accessible labels. Make selection action prominent, preserve pronunciation/detail browsing and draft save/cancel. Write selection before changing live state; failed writes retain the draft and existing progress. Keep existing curriculum and unlock semantics.
+
+## Development candidate 0.9.69 — Phase 12D.1 dakuten and handakuten
+- Add 25 voiced/semi-voiced kana per script (142 total), grouped charts, canonical written IDs and homophone-safe quiz/listening choices. Preserve basic katakana unlock and original 46-character achievements. Automatic voiced rows unlock after the corresponding basic script reaches 50%; custom pools remain explicit. Preserve progress and save schema; update stats and learning path totals. Yōon follows separately.
+
+- Phase 12D.1 QA follow-up: align mod-manager content-registry dependency with the expanded curriculum, and add static verification of every cached module's transitive import URLs.
+
+## Development candidate 0.9.70 — Phase 12D.2 yōon
+- Add 33 standard contracted sounds per script, 208 study items total. Separate study IDs, three-column chart rows, staged automatic unlock after corresponding 71 single kana reach 50%, explicit custom selection, reading aliases, independent mastery and import persistence. Existing word-building tiles remain individual kana. No new vocabulary or small-kana/foreign-sound curriculum yet.
+
+## Development candidate 0.9.71 — Phase 12D.3 simplified learning controls
+- Direct mixed, reading, listening, recall and choose-a-mix quiz choices map to the existing saved format keys. Hide custom mix and vocabulary controls unless selected; keep advanced progression behind a disclosure. Show answered-question count beside the round progress bar. Preserve existing quiz grading, selection, difficulty and save schema. Positive behaviour/rewards remain separate.
+
+## Development candidate 0.9.72 — Phase 13A gentle reminders
+- Retire negative tallies and deadline-based commitments, even for old enabled flags. Preserve historical counts, scheduled times, points, items and pending treasure. Optional scheduled and interval invitations are silent nonblocking home prompts; expire or decline without consequences. Quiet, focus and busy/hidden states suppress invitations. Move reminder settings to Desktop & companion behaviour. Daily goals, global audio and free treasure follow separately.
+
+## Development candidate 0.9.73 — Phase 13B.1 quiet mode and audio independence
+- Quiet Mode pauses unsolicited greetings/chatter/invitations without muting requested interactions; explicit voice playback, study listening and user-driven effects remain available. Independent voice mute retains the existing volume, effects retain their own toggle and volume. Quiet Mode setting mirrors the home toggle. Focus stays a separate timer/activity; its existing listening restrictions remain. No background music source exists yet, so music playback and controls are deferred to a dedicated slice.
+
+## Development candidate 0.9.74 — Phase 13B.2 background music
+- Optional original ambient loop generated locally, independent saved music volume and enable/mute. Default off; explicit start on each load, pauses while hidden, resumes when visible after activation. No external media or autoplay. Existing voice, effects, quiet and save behaviour preserved. Real-device listening review remains outstanding.

@@ -3,6 +3,9 @@
 const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
 const fs=require('node:fs'),assert=require('node:assert/strict');
+async function settingsPage(page,id){if(!await page.locator('#settingsPage-'+id).isVisible()){if(await page.locator('#settingsBack').isVisible())await page.locator('#settingsBack').click();await page.locator('#settingsMenu-'+id).click()}}
+async function settingsGroup(page,id,group){await settingsPage(page,id);const detail=page.locator('#'+group);if(!await detail.evaluate(e=>e.open))await detail.locator(':scope > summary').click()}
+
 (async()=>{
  const base='http://127.0.0.1:8767/';
  const server=spawn('python3',['-m','http.server','8767','--bind','127.0.0.1'],{stdio:'ignore'});
@@ -27,44 +30,45 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    assert.equal(await page.locator('#settings').textContent(),'設定');assert.equal(await page.locator('#companionHeading').textContent(),'Miguru');assert.equal(await page.locator('#feedLabel').textContent(),'勉強してMiguruにごはんをあげる');
    const fit=async(label,selector)=>{const overflow=await page.locator(selector).evaluate(e=>e.scrollWidth>e.clientWidth+2);assert.ok(!overflow,label+' horizontal overflow at '+width)};
    await fit('Home','html');
-   const screenshots=['settings','profileOpen','studyNotebookOpen','practiceOpen','statisticsOpen','friendOpen','shopOpen'];
+   const screenshots=['settings','profileOpen','openNotebook','practiceOpen','statisticsOpen','friendOpen','shopOpen'];
    for(const id of screenshots){
+    if(id==='practiceOpen'&&await page.locator('#archivedActivities').getAttribute('open')===null)await page.locator('#archivedActivities > summary').click();
     await page.locator('#'+id).click();
     const dialog=page.locator('dialog[open]');await dialog.waitFor({state:'visible'});
     await fit(id,'dialog[open]');assert.ok((await dialog.locator('header h2').textContent()).trim());
     if(id==='settings'){
-     await page.locator('#languagePanel > summary').click();
+     await settingsGroup(page,'language','languagePanel');
      assert.equal(await page.locator('#interfaceLanguage').inputValue(),'ja');assert.equal(await page.locator('#explanationLanguage').inputValue(),'en');
      assert.deepEqual(await page.locator('#explanationLanguage option').evaluateAll(es=>es.map(e=>e.value)),['match','en']);
      await fit('Language panel','dialog[open]');
      assert.match(await page.locator('#themeSummary').textContent(),/ライト/);
      assert.equal(await page.locator('#styleChoices [data-style=manga]').textContent(),'マンガ');
-     await page.locator('#modManager > summary').click();
+     await settingsGroup(page,'content','modManager');
      assert.match(await page.locator('#modCount').textContent(),/インストール済み/);
      await page.locator('#modFile').setInputFiles('examples/moon-garden.json');
      const mod=page.locator('#modList [data-pack="miguru.example"]');
      await mod.waitFor();
      assert.equal(await mod.locator('.mod-availability').textContent(),'有効');
      assert.equal(await mod.locator('.mod-toggle').textContent(),'無効にする');
-     await page.locator('#modSafeMode').check();
+     await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').check();
      assert.equal(await mod.locator('.mod-availability').textContent(),'セーフモード');
-     await page.locator('#modSafeMode').uncheck();
+     await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').uncheck();
      const confirmation=page.waitForEvent('dialog').then(async d=>{assert.match(d.message(),/進捗は変わりません/);await d.accept()});
      await Promise.all([confirmation,mod.locator('.mod-remove').click()]);
      await mod.waitFor({state:'detached'});
      const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
-     await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+     await settingsPage(page,'device');if(!await page.locator('#settingsPage-device details').evaluate(e=>e.open))await page.locator('#settingsPage-device details > summary').click();await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
      await page.waitForFunction(()=>document.getElementById('saveHistoryStatus').textContent.includes('無効なセーブデータ'));
      assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile),before);
      if(await page.locator('#mobileInstallPanel').count()&&!(await page.locator('#mobileInstallPanel').getAttribute('hidden')!==null))assert.match(await page.locator('#mobileInstallHelp').textContent(),/インストール/);
      await fit('Mod manager','dialog[open]');
     }
-    if(id==='studyNotebookOpen'){
+    if(id==='openNotebook'){
      await page.locator('#notebookShowAll').click();
      await page.locator('#hiraTab').click();
-     assert.match(await page.locator('#kanaSummary').textContent(),/習得済み 0\/46/);
+     assert.match(await page.locator('#kanaSummary').textContent(),/習得済み 0\/104/);
      await page.locator('#poolEdit').click();
-     assert.match(await page.locator('#poolCount').textContent(),/全92文字/);
+     assert.match(await page.locator('#poolCount').textContent(),/全208項目/);
      assert.match(await page.locator('#kanaGrid [data-kana="あ"]').getAttribute('aria-label'),/選択済み/);
      await page.locator('#poolCancel').click();
      await page.locator('#kataTab').click();
@@ -108,7 +112,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
     }
     if(id==='shopOpen'){
      assert.equal(await page.locator('#shopItems [data-item=chest] strong').textContent(),'宝箱');
-     assert.match(await page.locator('.chest-note').textContent(),/重複なし/);
+     assert.match(await page.locator('.chest-note').textContent(),/出現確率/);
      assert.equal(await page.locator('#equipmentSlots strong').first().textContent(),'空き');
      const rewards=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).rewards);
      const before=await rewards();
@@ -116,12 +120,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      assert.equal(await page.locator('#revealHeading').textContent(),'宝物が待っています！');
      assert.equal(await page.locator('#revealChest').getAttribute('aria-label'),"ミステリー宝箱を開ける");
      assert.equal(await page.locator('#chestPrompt').textContent(),'宝箱をタップして開けましょう！');
-     const sealed=await rewards();assert.equal(sealed.balance,before.balance-60);assert.equal(sealed.pendingReveal.opened,false);
+     const sealed=await rewards();assert.equal(sealed.balance,before.balance);assert.equal(sealed.pendingReveal.opened,false);
      await page.locator('#chestOpen').click();
      assert.equal(await page.locator('#revealHeading').textContent(),'新しいアイテムを発見！');
      assert.match(await page.locator('#revealStatus').textContent(),/コレクションに追加しました/);
      await page.locator('#revealContinue').click();
-     const finished=await rewards();assert.equal(finished.balance,before.balance-60);assert.equal(finished.owned.length,before.owned.length+1);assert.equal(finished.pendingReveal,null);
+     const finished=await rewards();assert.equal(finished.balance,before.balance);assert.equal(finished.owned.length,before.owned.length+1);assert.equal(finished.pendingReveal,null);
      await fit('Shop collection','dialog[open]');
     }
     if(id==='practiceOpen'){
@@ -141,8 +145,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
    }
    await page.locator('#feed').click();assert.match(await page.locator('#quizCount').textContent(),/新しい|問題/);
    await page.locator('#endPractice').click();
-   await page.locator('#settings').click();if(!(await page.locator('#languagePanel').getAttribute('open')!==null))await page.locator('#languagePanel > summary').click();
-   await page.locator('#interfaceLanguage').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');
+   await page.locator('#settings').click();await settingsGroup(page,'language','languagePanel');
+   await page.locator('#interfaceLanguage').selectOption('en');await page.waitForFunction(()=>document.documentElement.lang==='en');await page.locator('#settingsDialog[open]').waitFor();assert.equal(await page.locator('#settingsPage-language').isVisible(),true);assert.equal(await page.locator('#languagePanel').evaluate(e=>e.open),true);assert.equal(await page.locator('#interfaceLanguage').inputValue(),'en');await page.locator('#settingsClose').click();
    assert.equal(await page.locator('#settings').textContent(),'Settings');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-language-preferences-v1')).interface),'en');
    assert.deepEqual(errors,[]);await context.close();console.log('Japanese draft preview and English return: '+width+'px passed');
   }

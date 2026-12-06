@@ -1,4 +1,4 @@
-import {kana,eligibleKana,gradeRecord,shuffle,MASTERY_MAX} from './learning.js?v=066';
+import {kana,baseKana,eligibleKana,gradeRecord,shuffle,MASTERY_MAX} from './learning.js?v=0970';
 // Basic standalone words, written with one or two unmodified kana only.
 const vocabulary=[
 ['あい','love'],['あお','blue'],['あか','red'],['あき','autumn'],['あさ','morning'],['あし','foot'],['あせ','sweat'],['あな','hole'],['あに','older brother'],['あね','older sister'],['あめ','rain'],['いえ','house'],['いけ','pond'],['いし','stone'],['いす','chair'],['いと','thread'],['いぬ','dog'],['いね','rice plant'],['いま','now'],['うえ','above'],['うし','cow'],['うた','song'],['うに','sea urchin'],['うみ','sea'],['うま','horse'],['え','picture'],['えき','station'],['おと','sound'],['おに','ogre'],['おの','axe'],['か','mosquito'],['かお','face'],['かき','persimmon'],['かさ','umbrella'],['かた','shoulder'],['かに','crab'],['かみ','paper'],['かめ','turtle'],['き','tree'],['きく','chrysanthemum'],['きた','north'],['きぬ','silk'],['くち','mouth'],['くつ','shoes'],['くも','cloud'],['け','hair'],['こ','child'],['こい','carp'],['ここ','here'],['こめ','uncooked rice'],['さけ','salmon'],['さと','village'],['した','below'],['すし','sushi'],['すな','sand'],['そと','outside'],['た','rice field'],['たこ','octopus'],['たに','valley'],['ち','blood'],['つき','moon'],['つち','soil'],['て','hand'],['と','door'],['なつ','summer'],['にく','meat'],['ぬの','cloth'],['ねこ','cat'],['は','tooth'],['はな','flower'],['ひ','fire'],['ふね','boat'],['ほし','star'],['まち','town'],['みみ','ear'],['むし','insect'],['め','eye'],['もも','peach'],['やま','mountain'],['ゆ','hot water'],['よる','night'],['りす','squirrel'],['わに','crocodile'],
@@ -35,7 +35,7 @@ export function familiarWords(s){
  const custom=s.progressionPreset==='custom';
  if(custom&&(!s.shortWordsEnabled||s.wordShare===0))return [];
  const required=rowEnds[custom?s.wordRows:5]??25,allowed=new Set(eligibleKana(s).map(k=>k.char));
- const gate=[0,1].map(script=>kana.filter(k=>k.script===script).slice(0,required).every(k=>(s.learning[k.char]?.level||0)>=5));
+ const gate=[0,1].map(script=>baseKana.filter(k=>k.script===script).slice(0,required).every(k=>(s.learning[k.char]?.level||0)>=5));
  return shortWords.filter(w=>gate[w.script]&&Array.from(w.char).every(c=>allowed.has(c)&&(s.learning[c]?.level||0)>=5));
 }
 export function eligibleWords(s){const excluded=new Set(s.excludedWords||[]);return familiarWords(s).filter(w=>!excluded.has(w.char))}
