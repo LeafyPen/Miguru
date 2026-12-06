@@ -243,3 +243,6 @@
 
 ## Unreleased — Phase 11 foundation
 - Record refinement roadmap without onboarding; add tested provisional language catalogue, movable pack policy and effective-language fallback helpers. No runtime change.
+
+## 0.9.39 — Settings organisation
+- Group existing controls into six labelled sections without extra menus; keep feedback inside the settings container. No preference or save changes.
