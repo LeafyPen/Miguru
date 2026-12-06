@@ -237,3 +237,6 @@
 - Japanese speech and voice controls, hourly chatter, tab-return greeting.
 - Feeding intentionally unavailable until quiz engine v0.2.
 - Browser and voice testing still required.
+
+## 0.9.38 — Feedback preview
+- In-game bug and suggestion drafts, copy/export and clear; no submission backend.

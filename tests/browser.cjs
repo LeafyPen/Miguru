@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.37/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.38/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -95,6 +95,7 @@ const assert=require('node:assert/strict');
    await page.locator('#closeNotebook').click();
 
    
+   await page.locator('#settings').click();await page.locator('#feedbackPanel summary').click();await page.locator('#feedbackDescription').fill('Test report');assert.match(await page.locator('#feedbackStatus').textContent(),/Not submitted/);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-feedback-draft-v1')).feedbackDescription),'Test report');await page.locator('#feedbackClear').click();assert.equal(await page.evaluate(()=>localStorage.getItem('miguru-feedback-draft-v1')),null);await page.locator('#settingsClose').click();
    await page.locator('#settings').click();
    assert.equal(await page.locator('#modManager').evaluate(e=>e.open),false);
    assert.equal(await page.locator('#modStorePreview').isVisible(),false);

@@ -284,3 +284,6 @@ Theme Studio stores allowlisted jpFont and latinFont IDs in existing device-loca
 
 ### Profile card redesign
 Permanent Miguru heading; saved custom name shown on profile card. Explicit editing, immediate name generation, randomisation of available options and appearance, transactional save; age and birthday unchanged. Manual QA pending.
+
+### Feedback preview
+Device-local draft separate from game save; optional version/platform, copy/export only. No network submission or external accounts. Screenshot and backend deferred.
