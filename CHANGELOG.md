@@ -276,3 +276,6 @@
 
 ## 0.9.48 — Controlled translation runtime
 - Connect stored language preferences to an explicit validated release registry, safe fallback and locale metadata; include runtime in offline cache. Draft Japanese stays unavailable.
+
+## 0.9.49 — Language scope adjustment
+- Remove Arabic from the provisional language catalogue and restrict supported interface layout to left-to-right. Preserve other allocations and Japanese immersion plans.

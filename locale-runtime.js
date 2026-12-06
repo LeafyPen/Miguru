@@ -1,5 +1,5 @@
-import {LANGUAGES,RELEASE_LANGUAGE_AVAILABILITY,createLanguagePlan,normalizeLanguagePreferences,resolveLanguagePreferences} from './language-catalog.js?v=0948';
-import {EN_UI_MESSAGES,validateUiMessages,createUiTranslator,applyUiTranslations} from './localization.js?v=0948';
+import {LANGUAGES,RELEASE_LANGUAGE_AVAILABILITY,createLanguagePlan,normalizeLanguagePreferences,resolveLanguagePreferences} from './language-catalog.js?v=0949';
+import {EN_UI_MESSAGES,validateUiMessages,createUiTranslator,applyUiTranslations} from './localization.js?v=0949';
 
 // Explicit, build-owned registry. Do not discover packs through URLs, saves or mods.
 // Draft Japanese dictionary is intentionally excluded from the release registry.
@@ -21,7 +21,7 @@ export function createLocaleRuntime(raw,{approved=RELEASE_LANGUAGE_AVAILABILITY,
  const availability=Object.freeze({interface:Object.freeze(['en',...Object.keys(ready)]),explanations:Object.freeze(['en'])});
  const effective=Object.freeze(resolveLanguagePreferences(requested,availability,ownership,plan));
  const translator=createUiTranslator(effective.interface,ready[effective.interface]||{});
- const direction=LANGUAGES.find(entry=>entry.id===effective.interface)?.direction||'ltr';
+ const direction='ltr'; // Supported interface languages use horizontal left-to-right layout.
  return Object.freeze({requested,effective,availability,rejected:Object.freeze(rejected),direction,translator,
   apply(root,params){applyUiTranslations(root,translator,params);if(root.documentElement){root.documentElement.setAttribute('lang',effective.interface);root.documentElement.setAttribute('dir',direction)}}
  });

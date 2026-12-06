@@ -16,10 +16,11 @@ const fs=require('node:fs');
  for(const dictionaries of [{},{ja:null},{ja:{'home.settings':'設定'}},{ja:{...JA_UI_DRAFT,'study.questions':'質問'}}]){
   const result=createLocaleRuntime(prefs,{approved,dictionaries});assert.equal(result.effective.interface,'en');assert.deepEqual(result.rejected,['ja']);assert.deepEqual(result.requested,prefs);
  }
- const paid={interface:'ar',explanations:'ar'},fake={ar:EN_UI_MESSAGES},arApproved={interface:['ar'],explanations:[]};
- assert.equal(createLocaleRuntime(paid,{approved:arApproved,dictionaries:fake}).effective.interface,'en');
- const entitled=createLocaleRuntime(paid,{approved:arApproved,dictionaries:fake,ownership:{expandedLanguages:'verified-owned'}});
- assert.equal(entitled.effective.interface,'ar');assert.equal(entitled.effective.explanations,'en');assert.equal(entitled.direction,'rtl');
+ const paid={interface:'nl',explanations:'nl'},fake={nl:EN_UI_MESSAGES},paidApproved={interface:['nl'],explanations:[]};
+ assert.equal(createLocaleRuntime(paid,{approved:paidApproved,dictionaries:fake}).effective.interface,'en');
+ const entitled=createLocaleRuntime(paid,{approved:paidApproved,dictionaries:fake,ownership:{expandedLanguages:'verified-owned'}});
+ assert.equal(entitled.effective.interface,'nl');assert.equal(entitled.effective.explanations,'en');assert.equal(entitled.direction,'ltr');
+ const removed=createLocaleRuntime({interface:'ar',explanations:'ar'},{approved:{interface:['ar'],explanations:['ar']},dictionaries:{ar:EN_UI_MESSAGES},ownership:{expandedLanguages:'verified-owned'}});assert.deepEqual(removed.effective,{interface:'en',explanations:'en'});assert.deepEqual(removed.availability,{interface:['en'],explanations:['en']});
  assert.equal(createLocaleRuntime(prefs,{approved:{interface:[],explanations:[]},dictionaries:{ja:JA_UI_DRAFT}}).effective.interface,'en');
  assert.ok(!fs.readFileSync('locale-runtime.js','utf8').includes('ja-draft'));assert.ok(!fs.readFileSync('sw.js','utf8').includes('ja-draft'));
  console.log('Locale runtime: release registry, validation, fallback, entitlement, direction and draft isolation passed');
