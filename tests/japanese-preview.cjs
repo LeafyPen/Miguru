@@ -37,6 +37,27 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      assert.equal(await page.locator('#interfaceLanguage').inputValue(),'ja');assert.equal(await page.locator('#explanationLanguage').inputValue(),'en');
      assert.deepEqual(await page.locator('#explanationLanguage option').evaluateAll(es=>es.map(e=>e.value)),['match','en']);
      await fit('Language panel','dialog[open]');
+     assert.match(await page.locator('#themeSummary').textContent(),/ライト/);
+     assert.equal(await page.locator('#styleChoices [data-style=manga]').textContent(),'マンガ');
+     await page.locator('#modManager > summary').click();
+     assert.match(await page.locator('#modCount').textContent(),/インストール済み/);
+     await page.locator('#modFile').setInputFiles('examples/moon-garden.json');
+     const mod=page.locator('#modList [data-pack="miguru.example"]');
+     await mod.waitFor();
+     assert.equal(await mod.locator('.mod-availability').textContent(),'有効');
+     assert.equal(await mod.locator('.mod-toggle').textContent(),'無効にする');
+     await page.locator('#modSafeMode').check();
+     assert.equal(await mod.locator('.mod-availability').textContent(),'セーフモード');
+     await page.locator('#modSafeMode').uncheck();
+     const confirmation=page.waitForEvent('dialog').then(async d=>{assert.match(d.message(),/進捗は変わりません/);await d.accept()});
+     await Promise.all([confirmation,mod.locator('.mod-remove').click()]);
+     await mod.waitFor({state:'detached'});
+     const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
+     await page.locator('#importSave').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+     await page.waitForFunction(()=>document.getElementById('saveHistoryStatus').textContent.includes('無効なセーブデータ'));
+     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile),before);
+     if(await page.locator('#mobileInstallPanel').count()&&!(await page.locator('#mobileInstallPanel').getAttribute('hidden')!==null))assert.match(await page.locator('#mobileInstallHelp').textContent(),/インストール/);
+     await fit('Mod manager','dialog[open]');
     }
     if(id==='studyNotebookOpen'){
      await page.locator('#notebookShowAll').click();await page.locator('#personalTab').click();
