@@ -44,3 +44,5 @@ Official references:
 - Steam Workshop: https://partner.steamgames.com/doc/features/workshop
 
 All items above are planned, not completed. Beta 6 and Phase 11 development remain unchanged.
+
+Native launch-at-login release checks: see [startup launch plan](startup-launch.md). Verify actual Steam launch and offline entitlement behavior, single instance, registration cleanup and user opt-in before distribution.
