@@ -293,3 +293,6 @@ See docs/refinement-roadmap.md. No onboarding. Free English/Japanese and provisi
 
 ### Phase 11B — Settings organisation
 Six visual sections: Appearance & companion, Audio & dialogue, Learning, Device & storage, Custom content, Help & feedback. Existing disclosure controls, IDs, handlers and automatic saving retained; feedback moved into the common settings container. No additional navigation or onboarding. Future native integration places desktop preferences under Device & storage; language settings will be added when usable translations exist. Beta 6 unchanged.
+
+### Phase 11C — Interface consistency foundation
+All 11 web dialogs receive accessible names from visible headings. Shared low-specificity theme-aware control defaults, keyboard focus indicators, disabled cursor and heading wrapping preserve specialised controls. Obsolete name-preview CSS removed if unused. No changes to learning, rewards, preferences or assets. Native compact geometry requires later integration QA. Beta 6 unchanged.

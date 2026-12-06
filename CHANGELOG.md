@@ -246,3 +246,6 @@
 
 ## 0.9.39 — Settings organisation
 - Group existing controls into six labelled sections without extra menus; keep feedback inside the settings container. No preference or save changes.
+
+## 0.9.40 — Interface consistency foundation
+- Shared theme-aware form control and focus defaults, accessible dialog names, and removal of obsolete name-generator styles. No gameplay changes.
