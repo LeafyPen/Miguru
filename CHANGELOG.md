@@ -1,4 +1,8 @@
 # Changelog
+## 0.9.32 — Learning interface polish (Phase 9K)
+- Direct notebook access from Study together, distinct feeding quiz status and optional study activities.
+- Temporary show-all controls in notebook and Practice Studio; restore study focus without changing the saved preference.
+- Open JLPT learning paths at the selected goal. N4–N1 remain previews; no changes to learning progress or rewards.
 ## 0.9.31 — Chest interaction hardening (Phase 9J)
 - Restore chests sealed unless explicitly recorded opened; preserve committed reward and balance.
 - Separate purchase/reopen from opening gesture with short control arming, neutral focus, repeated-key protection and stale callback cancellation. Require a successful save before opening.

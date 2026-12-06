@@ -1,5 +1,5 @@
 // Optional daily exposure, independent of the graded curriculum. Local civil day, no network or saved state.
-import {localDay} from './rewards.js?v=0931';
+import {localDay} from './rewards.js?v=0932';
 // [written form, reading, English gloss, example, example reading, translation]
 const dailyRows=[
  ['猫','ねこ','cat','猫がいます。','ねこがいます。','There is a cat.'],

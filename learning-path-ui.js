@@ -1,5 +1,5 @@
-import {PATH_LEVELS,learningPathSnapshot,pathSuggestion} from './learning-path.js?v=0931';
-export function mountLearningPath(get,canOpen,openStudy){
+import {PATH_LEVELS,learningPathSnapshot,pathSuggestion} from './learning-path.js?v=0932';
+export function mountLearningPath(get,canOpen,openStudy,initialFocus=()=> 'all'){
  const el=id=>document.getElementById(id),dialog=el('learningPathDialog');
  let level='N5';
  function render(){
@@ -21,7 +21,7 @@ export function mountLearningPath(get,canOpen,openStudy){
  }
  el('pathLevel').replaceChildren();for(const p of PATH_LEVELS)el('pathLevel').append(new Option(p.id+' — '+p.title,p.id));
  el('pathLevel').onchange=()=>{level=el('pathLevel').value;render()};
- el('learningPathOpen').onclick=()=>{if(!canOpen())return;level='N5';el('pathLevel').value=level;render();dialog.showModal()};
+ el('learningPathOpen').onclick=()=>{if(!canOpen())return;level=PATH_LEVELS.some(p=>p.id===initialFocus())?initialFocus():'N5';el('pathLevel').value=level;render();dialog.showModal()};
  el('pathClose').onclick=()=>dialog.close();
  el('pathPractice').onclick=()=>{dialog.close();openStudy('practice')};
  el('pathDaily').onclick=()=>{dialog.close();openStudy('daily')};

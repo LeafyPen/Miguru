@@ -1,4 +1,4 @@
-import {GRAMMAR_LESSONS,normalizeGrammarProgress,grammarSummary,grammarLessonAvailable,grammarCheck,recordGrammarAnswer} from './grammar.js?v=0931';
+import {GRAMMAR_LESSONS,normalizeGrammarProgress,grammarSummary,grammarLessonAvailable,grammarCheck,recordGrammarAnswer} from './grammar.js?v=0932';
 export function mountGrammar(get,commit,play,canPlay){
  const el=id=>document.getElementById(id);
  let lesson=0,index=0,exercise=null,answered=false,built=[],tileButtons=[];
