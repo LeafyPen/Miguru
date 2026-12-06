@@ -252,3 +252,6 @@
 
 ## 0.9.41 — Local save recovery
 - Bounded rolling snapshots, explicit restore/export, and safeguards against silently overwriting unreadable saves. Existing portable save format preserved.
+
+## 0.9.42 — Localization foundation
+- Central English UI keys, validated partial dictionaries, named parameters, text-only binding and English fallback. Pilot home, study and settings labels; no new language advertised.
