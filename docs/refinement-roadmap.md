@@ -24,3 +24,6 @@ If allocation changes after a paid release, review existing purchase commitments
 
 ## Deferred independent Arcade project
 See [Arcade roadmap](arcade-roadmap.md). Actual games will be developed separately later. No changes to the Phase 11 priorities.
+
+## Future commercial release gate
+Phase 12H: [commercial release hardening](release-hardening.md). Independent production pipeline before Steam commercial launch; current refinement and Arcade development continue unchanged.

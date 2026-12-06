@@ -12,3 +12,6 @@ Owner direction (December 2026): develop actual mini-games separately later. Kee
 - Core language support may inform a minimal read-only locale preference later; no access to player identity or progress.
 
 No Arcade repository or executable integration created. Design and integration contract to be reviewed when the separate project starts.
+
+## Future commercial build protection
+Arcade will follow the applicable [Phase 12H production hardening standards](release-hardening.md). Separate source/build and isolation boundaries remain; no implementation or changes to active Arcade branches in this roadmap update.

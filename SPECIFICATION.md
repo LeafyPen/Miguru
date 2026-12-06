@@ -311,3 +311,6 @@ All currently registered 229 keys have draft Japanese translations. Validate cov
 
 ### Phase 11E.2 — Learning screen localization coverage
 Register 109 more strings and keep the Japanese draft aligned (338 total registered keys). Preserve native-language answer content, grading, option values and handlers. Static labels and selected main-app dynamic labels only; separate UI modules and full linguistic review remain. No selectable translations yet. Arcade and Beta 6 untouched.
+
+### Future Phase 12H — Commercial release hardening (mandatory before Steam release)
+See [production release hardening roadmap](docs/release-hardening.md). Dedicated tested production pipeline covering private source, build minimization and selective obfuscation, allowlisted public artifacts, Electron security/ASAR integrity, signing, Steam ownership and optional DRM, mod boundaries, licensing and offline/Workshop compatibility. Apply equivalent standards to independently developed Arcade. Owner approval required before visibility changes or commercial release. No runtime or development workflow changes in this roadmap commit.
