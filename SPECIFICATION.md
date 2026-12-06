@@ -370,3 +370,6 @@ Owner requests optional automatic launch on computer sign-in, including Steam st
 
 ### Phase 11F.11 — Practice and audio localization polish
 Add 27 keys for audio notices, quiz invitations, commitment labels and optional practice instructions, feedback and completion. Preserve English defaults and all activity logic. Japanese remains preview-only; mode descriptions and other dynamic content still require audit.
+
+### Phase 11F.12 — Shop and treasure chest localization
+Localize presentation-only wallet/tally labels, collection controls, rarity metadata, purchase errors and the sealed/open/reveal flow. Canonical item and achievement names remain unchanged pending terminology review; no changes to reward calculations, IDs, saves or language availability. Isolated Japanese QA exercises the paid chest state transition.
