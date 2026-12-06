@@ -281,3 +281,6 @@ Manga now overrides displayed palette tokens with monochrome ink and paper while
 
 ### Phase 9N — Font options
 Theme Studio stores allowlisted jpFont and latinFont IDs in existing device-local theme preferences. Defaults preserve original styling. System font stacks only; no remote assets. Live preview, font-only reset and full appearance reset. Platform font availability varies; manual visual QA pending.
+
+### Profile card redesign
+Permanent Miguru heading; saved custom name shown on profile card. Explicit editing, immediate name generation, randomisation of available options and appearance, transactional save; age and birthday unchanged. Manual QA pending.

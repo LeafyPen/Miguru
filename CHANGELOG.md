@@ -1,4 +1,6 @@
 # Changelog
+## 0.9.37 — Profile card candidate
+- Read-only profile, explicit edit mode, direct name generation and draft-only randomisation including appearance.
 ## 0.9.36 — Font options (Phase 9N candidate)
 - Independent Japanese and Latin system font preferences, live preview and font-only reset. Offline, device-local; platform fallback may vary.
 ## 0.9.35 — Classic manga overhaul (Phase 9M.1 candidate)
