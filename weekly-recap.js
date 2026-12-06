@@ -1,4 +1,4 @@
-import {localDay} from './rewards.js?v=0931';
+import {localDay} from './rewards.js?v=0932';
 // Rolling civil-day windows, not elapsed 24-hour periods. Completed standard quizzes only.
 const recapCount=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 const recapAdd=(a,b)=>Math.min(Number.MAX_SAFE_INTEGER,a+b);

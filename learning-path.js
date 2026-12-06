@@ -1,7 +1,7 @@
 import {kana,MASTERY_MAX} from './learning.js?v=066';
 import {shortWords} from './words.js?v=091';
-import {kanjiSummary,STARTER_KANJI} from './kanji.js?v=0931';
-import {grammarSummary,GRAMMAR_LESSONS} from './grammar.js?v=0931';
+import {kanjiSummary,STARTER_KANJI} from './kanji.js?v=0932';
+import {grammarSummary,GRAMMAR_LESSONS} from './grammar.js?v=0932';
 // Broad goals paraphrased from official JLPT level summary; not an exam syllabus.
 export const PATH_LEVELS=Object.freeze([
  {id:'N5',title:'Beginner foundation',description:'Recognise basic written expressions and understand short, slowly spoken everyday exchanges.',coverage:'Starter activities available; substantial additional study is needed.'},

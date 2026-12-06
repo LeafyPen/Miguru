@@ -1,5 +1,5 @@
 import {statisticsSnapshot} from './statistics.js?v=097';
-import {ORIGINAL_ITEMS,ITEMS} from './rewards.js?v=0931';
+import {ORIGINAL_ITEMS,ITEMS} from './rewards.js?v=0932';
 import {friendshipLevel} from './friendship.js?v=0910';
 // Stable IDs for saved achievements. Unlocks are permanent, not recurring rewards.
 export const MILESTONES=[
