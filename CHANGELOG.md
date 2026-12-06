@@ -331,3 +331,6 @@
 
 ## Phase 11F.17A — Japanese educational explanation draft (development only)
 - Draft Japanese definitions and contextual paraphrases for daily words, core vocabulary, starter kanji, and listening choices. New QA checks complete field coverage in these domains, unique normalized choice labels, canonical answer values, and release isolation. No runtime or app version change. Independent linguistic and pedagogical review required.
+
+## Phase 11F.17B — Remaining Japanese educational draft (development only)
+- Draft grammar, conversation and companion dialogue explanations: 159 records / 221 fields. Combined batches A+B target every currently registered educational explanation field. Validate exact IDs and field parity, unchanged canonical content and grading, composed dialogue and creator-content fallback. No release activation or runtime/version change.
