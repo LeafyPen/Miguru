@@ -337,3 +337,6 @@
 
 ## Development candidate 0.9.66 — Phase 12A companion-first home
 - Remove Ask/ChatGPT navigation and dialog, remove duplicate Notebook shortcut and the separate study-at-your-own-pace label. Word of the Day remains visible for every study focus. Place existing practice, learning paths, focus timer and display-only Study Focus behind one collapsed archive. Fixed web Notebook/Settings dialog height with internal scrolling. Preserve all learning, rewards, profile, archive logic and existing saves. Independent draft; PR #54 remains frozen.
+
+## Development candidate 0.9.67 — Phase 12B settings navigation and profile
+- Eight Settings submenu pages, stable dialog dimensions, language reload returns to the Language page, move immediate companion form and accessories to Profile (hidden during draft edit). Existing settings, save and mod keys unchanged. Device/native settings remain web-only; no public registry change.

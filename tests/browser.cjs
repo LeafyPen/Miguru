@@ -2,6 +2,9 @@
 const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
+async function settingsPage(page,id){if(!await page.locator('#settingsPage-'+id).isVisible()){if(await page.locator('#settingsBack').isVisible())await page.locator('#settingsBack').click();await page.locator('#settingsMenu-'+id).click()}}
+async function settingsGroup(page,id,group){await settingsPage(page,id);const detail=page.locator('#'+group);if(!await detail.evaluate(e=>e.open))await detail.locator(':scope > summary').click()}
+
 async function openArchive(page){if(await page.locator('#archivedActivities').getAttribute('open')===null)await page.locator('#archivedActivities > summary').click()}
 
 (async()=>{
@@ -16,7 +19,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/?test=1');
    await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
-   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.66/);
+   assert.match(await page.locator('header small').first().textContent(),/v0\.9\.67/);
    assert.equal(await page.locator('#petArt').evaluate(img=>img.complete&&img.naturalWidth>0),true);
    const fit=async label=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' viewport overflow '+width);
    await fit('home');
@@ -27,7 +30,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.locator('dialog').count(),10);assert.equal(await page.locator('#askOpen,#askDialog,#studyNotebookOpen').count(),0);assert.equal(await page.locator('a[href*="chatgpt.com"]').count(),0);assert.equal(await page.locator('.home-nav button').count(),4);assert.equal(await page.locator('#archivedActivities').getAttribute('open'),null);assert.equal(await page.locator('#practiceOpen').isVisible(),false);assert.equal(await page.locator('#focusOpen').isVisible(),false);
    assert.ok(await page.locator('dialog').evaluateAll(es=>es.every(e=>{const id=e.getAttribute('aria-labelledby'),heading=document.getElementById(id);return heading&&e.contains(heading)&&heading.textContent.trim()})),'Every dialog has a visible heading as accessible name');
    await page.locator('#settings').click();assert.equal(await page.getByRole('dialog',{name:'Settings',exact:true}).count(),1);
-   const settingsBox=await page.locator('#settingsDialog').boundingBox();await page.locator('#languagePanel > summary').click();assert.deepEqual(await page.locator('#settingsDialog').boundingBox(),settingsBox,'Settings bounds stay fixed when expanding a category');await page.locator('#languagePanel > summary').click();await page.locator('#settingsClose').focus();await page.keyboard.press('Shift+Tab');assert.ok(await page.evaluate(()=>document.activeElement.closest('#settingsDialog')));
+   assert.equal(await page.locator('#settingsMenu button').count(),8);assert.equal(await page.locator('#prefs > section:visible').count(),0);assert.equal(await page.locator('#settingsDialog #appearanceChoices').count(),0);assert.equal(await page.locator('#profileDialog #appearanceChoices').count(),1);const settingsBox=await page.locator('#settingsDialog').boundingBox();await settingsGroup(page,'language','languagePanel');assert.deepEqual(await page.locator('#settingsDialog').boundingBox(),settingsBox,'Settings bounds stay fixed when expanding a category');await page.locator('#settingsBack').click();assert.equal(await page.locator('#settingsMenu').isVisible(),true);await page.locator('#settingsClose').focus();await page.keyboard.press('Shift+Tab');assert.ok(await page.evaluate(()=>document.activeElement.closest('#settingsDialog')));
    await page.locator('#settingsClose').click();
    assert.equal(await page.locator('#studyFocusSelect').inputValue(),'kana');assert.equal(await page.locator('#dailyWordOpen').isVisible(),true);assert.equal(await page.locator('#learningPathOpen').isVisible(),false);
    const core=()=>page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('miguru-v1'));return {learning:s.learning,wordLearning:s.wordLearning,rewards:s.rewards,activeKana:s.activeKana,poolMode:s.poolMode,quizTypes:s.quizTypes,shortWordsEnabled:s.shortWordsEnabled}});
@@ -106,15 +109,15 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    await page.locator('#closeNotebook').click();
 
    
-   await page.locator('#settings').click();await page.locator('#feedbackPanel summary').click();await page.locator('#feedbackDescription').fill('Test report');assert.match(await page.locator('#feedbackStatus').textContent(),/Not submitted/);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-feedback-draft-v1')).feedbackDescription),'Test report');await page.locator('#feedbackClear').click();assert.equal(await page.evaluate(()=>localStorage.getItem('miguru-feedback-draft-v1')),null);await page.locator('#settingsClose').click();
+   await page.locator('#settings').click();await settingsGroup(page,'help','feedbackPanel');await page.locator('#feedbackDescription').fill('Test report');assert.match(await page.locator('#feedbackStatus').textContent(),/Not submitted/);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-feedback-draft-v1')).feedbackDescription),'Test report');await page.locator('#feedbackClear').click();assert.equal(await page.evaluate(()=>localStorage.getItem('miguru-feedback-draft-v1')),null);await page.locator('#settingsClose').click();
    await page.locator('#settings').click();
    assert.equal(await page.locator('#modManager').evaluate(e=>e.open),false);
    assert.equal(await page.locator('#modStorePreview').isVisible(),false);
    assert.equal(await page.locator('#prefs > section > details').first().getAttribute('id'),'themeStudio');
    const ordering=await page.locator('#prefs > section > details').evaluateAll(es=>es.map(e=>e.querySelector('summary strong')?.textContent));
-   assert.deepEqual(ordering,['Theme Studio','Appearance','Owner','Voice','Speech bubbles and chatter','Japanese learning','Practice commitments (optional)','Language','Mobile and offline','Save data','Custom content & mods','Help & feedback']);
-   assert.equal(await page.locator('#prefs > section').count(),7);
-   await page.locator('#languagePanel > summary').click();assert.equal(await page.locator('#interfaceLanguage option').count(),1);assert.equal(await page.locator('#explanationLanguage').inputValue(),'match');const progressBeforeLanguage=await core();await page.locator('#explanationLanguage').selectOption('en');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-language-preferences-v1'))),{interface:'en',explanations:'en'});assert.deepEqual(await core(),progressBeforeLanguage);await page.locator('#explanationLanguage').selectOption('match');await page.locator('#languagePanel > summary').click();
+   assert.deepEqual(ordering,['Theme Studio','Language','Japanese learning','Practice commitments (optional)','Voice','Owner','Speech bubbles and chatter','Mobile and offline','Custom content & mods','Save data','Help & feedback']);
+   assert.equal(await page.locator('#prefs > section').count(),8);
+   await settingsGroup(page,'language','languagePanel');assert.equal(await page.locator('#interfaceLanguage option').count(),1);assert.equal(await page.locator('#explanationLanguage').inputValue(),'match');const progressBeforeLanguage=await core();await page.locator('#explanationLanguage').selectOption('en');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-language-preferences-v1'))),{interface:'en',explanations:'en'});assert.deepEqual(await core(),progressBeforeLanguage);await page.locator('#explanationLanguage').selectOption('match');await settingsGroup(page,'language','languagePanel');
    assert.equal(await page.locator('#feedbackCategory option').first().getAttribute('value'),'General');assert.equal(await page.locator('#ownerName').getAttribute('placeholder'),'Your name');assert.equal(await page.locator('#quizPreset option').first().getAttribute('value'),'classic');assert.ok(await page.locator('#prefs [data-i18n]').count()>=90);
    assert.equal(await page.locator('#prefs #feedbackPanel').count(),1);
    assert.equal(await page.locator('#prefs #exportSave').count(),1);
@@ -122,7 +125,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.locator('#prefs #mobileInstallPanel').count(),1);
    await fit('settings categories');
    const libraryBefore=await page.evaluate(()=>localStorage.getItem('miguru-mods-v1'));
-   await page.locator('#modManager > summary').click();
+   await settingsGroup(page,'content','modManager');
    assert.match(await page.locator('#modManager .edition-status').textContent(),/Development access/);
    await page.locator('#modStorePreview > summary').click();
    assert.match(await page.locator('#modStorePreview').textContent(),/Free community creations with purchased, active Full access/);
@@ -134,7 +137,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.evaluate(()=>localStorage.getItem('miguru-mods-v1')),libraryBefore);
    await fit('custom content');
    await page.locator('#modStorePreview > summary').click();
-   await page.locator('#modManager > summary').click();
+   await settingsGroup(page,'content','modManager');
    await page.locator('#settingsClose').click();
 
    await page.locator('#feed').click();
@@ -200,8 +203,8 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.locator('#profileAccessory .form-accessory').count(),1);
    await page.locator('#profileClose').click();await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
    assert.equal(await page.locator('#companionHeading').textContent(),'Miguru');await fit('profile saved');
-   await page.locator('#settings').click();await page.getByText('Theme Studio',{exact:true}).click();
-   const theme=async id=>{await page.locator('#themeChoices button[data-palette="'+id+'"]').click();await page.waitForFunction(id=>document.documentElement.dataset.theme===id,id)};
+   await page.locator('#settings').click();await settingsGroup(page,'appearance','themeStudio');
+   const theme=async id=>{await settingsGroup(page,'appearance','themeStudio');await page.locator('#themeChoices button[data-palette="'+id+'"]').click();await page.waitForFunction(id=>document.documentElement.dataset.theme===id,id)};
    for(const id of (width===390?['core:light','core:sakura','core:matcha','core:ocean','core:lavender','core:night-sky','core:peach','core:dark']:['core:dark'])){
     await theme(id);
     const ratio=await page.evaluate(()=>{const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);const lum=s=>rgb(s).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);const e=document.querySelector('#themeStudio .theme-example'),fg=lum(getComputedStyle(e).color),bg=lum(getComputedStyle(e).backgroundColor);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)});
@@ -226,7 +229,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    assert.equal(await page.locator('html').getAttribute('data-theme'),'core:sakura');
    assert.equal(await page.locator('html').getAttribute('data-jp-font'),'mincho');assert.equal(await page.locator('html').getAttribute('data-latin-font'),'serif');
    await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await fit('manga profile');await page.locator('#profileClose').click();
-   await page.locator('#settings').click();if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
+   await page.locator('#settings').click();await settingsGroup(page,'appearance','themeStudio');
    await page.locator('#fontReset').click();assert.equal(await page.locator('html').getAttribute('data-jp-font'),'default');await page.locator('#styleChoices button[data-style=retro]').click();assert.equal(await page.locator('html').getAttribute('data-ui-style'),'retro');
    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--ui-text').trim()),'#61374d');
    await page.emulateMedia({colorScheme:'dark'});await page.locator('#themeChoices button[data-palette=system]').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:dark');
@@ -237,36 +240,36 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#profileDialog').evaluate(el=>getComputedStyle(el).color),'rgb(241, 244, 251)');await page.locator('#profileClose').click();
    if(width===390){
     const pack=JSON.parse(require('node:fs').readFileSync('examples/moon-garden.json','utf8'));
-    await page.locator('#settings').click();await page.getByText('Custom content & mods',{exact:true}).click();
-    const upload=async obj=>{await page.locator('#modFile').setInputFiles({name:'theme.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await page.waitForFunction(()=>!document.querySelector('#modFile').disabled)};
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
+    const upload=async obj=>{await settingsGroup(page,'content','modManager');await page.locator('#modFile').setInputFiles({name:'theme.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await page.waitForFunction(()=>!document.querySelector('#modFile').disabled)};
     await upload({...pack,script:'bad'});assert.match(await page.locator('#modStatus').textContent(),/rejected/);
     await upload(pack);await page.locator('#modList .mod-entry').waitFor();
-    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
+    await settingsGroup(page,'appearance','themeStudio');
     await theme('miguru.example:moon-garden');
-    await page.locator('#modSafeMode').check();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
+    await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').check();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).themePreferences.palette),'miguru.example:moon-garden');
-    await page.locator('#modSafeMode').uncheck();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
+    await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').uncheck();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
     await page.locator('#settingsClose').click();await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modList .mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
     await page.locator('#modList .mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.example:moon-garden');
     page.once('dialog',d=>d.accept());await page.locator('#modList .mod-remove').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
-    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
+    await settingsGroup(page,'appearance','themeStudio');
     await theme('core:dark');
     const cosmetics=JSON.parse(require('node:fs').readFileSync('examples/star-sprout.json','utf8'));
     await upload(cosmetics);await page.locator('#modList [data-pack="miguru.sprout"]').waitFor();
-    const appearance=page.locator('details').filter({has:page.locator('#appearanceChoices')});if(!await appearance.evaluate(e=>e.open))await appearance.locator('summary').click();
+    await page.locator('#settingsClose').click();await page.locator('#profileOpen').click();await page.locator('#profileAppearancePanel > summary').click();
     await page.locator('#appearanceChoices [data-form="miguru.sprout:sprout"]').click();
     await page.locator('#cosmeticChoices select[data-slot=head]').selectOption('miguru.sprout:star-pin');
     await page.waitForFunction(()=>document.querySelector('#petArt').naturalWidth===44&&document.querySelector('#equippedItem .mod-accessory img')?.naturalWidth===17);
     const id=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile.id);
-    await page.locator('#modSafeMode').check();assert.equal(await page.locator('#petArt').getAttribute('src'),'assets/miguru.svg');
+    await page.locator('#profileClose').click();await page.locator('#settings').click();await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').check();assert.equal(await page.locator('#petArt').getAttribute('src'),'assets/miguru.svg');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).appearance),'miguru.sprout:sprout');
-    await page.locator('#modSafeMode').uncheck();await page.waitForFunction(()=>document.querySelector('#petArt').naturalWidth===44);
+    await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').uncheck();await page.waitForFunction(()=>document.querySelector('#petArt').naturalWidth===44);
     await page.locator('#settingsClose').click();await page.reload();await page.waitForFunction(()=>document.querySelector('#petArt').naturalWidth===44);
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#profileArt').getAttribute('src'),await page.locator('#petArt').getAttribute('src'));await page.locator('#profileClose').click();
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile.id),id);await fit('custom appearance');
-    await page.locator('#settings').click();await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     page.once('dialog',d=>d.accept());await page.locator('#modList [data-pack="miguru.sprout"] .mod-remove').click();await page.waitForFunction(()=>document.querySelector('#petArt').getAttribute('src')==='assets/miguru.svg');
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).cosmetics.head),'miguru.sprout:star-pin');
     await upload(cosmetics);await page.waitForFunction(()=>document.querySelector('#petArt').naturalWidth===44);
@@ -275,7 +278,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
    if(width===390){
     const pack=JSON.parse(require('node:fs').readFileSync('examples/starlight-friend.json','utf8'));
     const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile);
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modFile').setInputFiles('examples/starlight-friend.json');await page.locator('#modList [data-pack="miguru.starlight"]').waitFor();
     await page.locator('#settingsClose').click();
     const chooseBehavior=async(person,dialogue)=>{await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await page.locator('#profilePersonality').selectOption(person);await page.locator('#profileDialogue').selectOption(dialogue)};
@@ -287,11 +290,11 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     const reaction=await page.locator('#petReactions .pet-reaction').last().textContent();assert.ok(pack.dialogues[0].events.pet.some(l=>reaction.includes(l[0])),'Live petting reaction uses installed dialogue');
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#profilePersonality').inputValue(),'miguru.starlight:dreamer');assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileClose').click();
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modList [data-pack="miguru.starlight"] .mod-toggle').click();await page.locator('#settingsClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.match(await page.locator('#dialogueDescription').textContent(),/Unavailable pack/);
     assert.equal(await page.locator('#profileDialogue').inputValue(),'miguru.starlight:stargazer');await page.locator('#profileSave').click();
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modList [data-pack="miguru.starlight"] .mod-toggle').click();await page.locator('#settingsClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await page.locator('#profilePreviewEvent').selectOption('encourage');await page.locator('#personalityPreview').click();
     assert.equal(await page.locator('#personalitySample').textContent(),pack.dialogues[0].events.encourage[0].join(' · '));
@@ -301,7 +304,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     await page.locator('#profileSave').click();await fit('behavior mod profile');
    }
    if(width===390){
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modFile').setInputFiles('examples/soft-sparkle.json');await page.locator('#modList [data-pack="miguru.sparkle"]').waitFor();
     await page.locator('#settingsClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await page.locator('#soundPack').selectOption('miguru.sparkle:soft-chimes');await page.locator('#animationPack').selectOption('miguru.sparkle:soft-bounce');await page.locator('#profileSave').click();
@@ -310,7 +313,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     assert.equal(motion.opts.duration,460);assert.equal(motion.frames[1].scale,'1.12 0.92');
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#soundPack').inputValue(),'miguru.sparkle:soft-chimes');assert.equal(await page.locator('#animationPack').inputValue(),'miguru.sparkle:soft-bounce');await page.locator('#profileClose').click();
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modList [data-pack="miguru.sparkle"] .mod-toggle').click();await page.locator('#settingsClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#animationPack option:checked').textContent(),'Unavailable (preserved)');await page.locator('#profileClose').click();
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -318,7 +321,7 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     assert.equal(suppressed,0);await page.emulateMedia({reducedMotion:'no-preference'});
    }
    if(width===390){
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
     await page.locator('#modFile').setInputFiles('examples/garden-study.json');await page.locator('#modList [data-pack="miguru.garden"]').waitFor();await page.locator('#settingsClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();await page.locator('#roomPack').selectOption('miguru.garden:little-garden');await page.locator('#profileSave').click();
     await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
@@ -332,20 +335,20 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     for(let i=0;i<8;i++){if(i>0)await page.locator('#communityReveal').click();await page.locator('#communityNext').click()}
     assert.equal(await page.locator('#communityCount').textContent(),'Deck complete');assert.deepEqual(await snapshot(),before);await page.locator('#practiceClose').click();
     await page.reload();await page.locator('#appearanceChoices button').first().waitFor({state:'attached'});await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
-    await page.locator('#modSafeMode').check();await page.locator('#settingsClose').click();assert.equal(await page.locator('#roomDecor').isVisible(),false);
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
+    await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').check();await page.locator('#settingsClose').click();assert.equal(await page.locator('#roomDecor').isVisible(),false);
     await openArchive(page);await page.locator('#practiceOpen').click();assert.equal(await page.locator('#practiceModes [data-deck="miguru.garden:garden-words"]').count(),0);await page.locator('#practiceClose').click();
     await page.locator('#profileOpen').click();await page.locator('#profileEdit').click();assert.equal(await page.locator('#roomPack').inputValue(),'miguru.garden:little-garden');assert.match(await page.locator('#roomPack option:checked').textContent(),/Unavailable/);await page.locator('#profileClose').click();
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();await page.locator('#modSafeMode').uncheck();await page.locator('#settingsClose').click();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);await fit('community room');
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');await settingsGroup(page,'content','modManager');await page.locator('#modSafeMode').uncheck();await page.locator('#settingsClose').click();await page.waitForFunction(()=>document.getElementById('roomDecor').naturalWidth===64);await fit('community room');
    }
    if(width===390){
     const fs=require('node:fs'),pack=JSON.parse(fs.readFileSync('examples/workshop-garden.json','utf8')),dependency=JSON.parse(fs.readFileSync('examples/moon-garden.json','utf8'));
-    await page.locator('#settings').click();if(!await page.locator('#modManager').evaluate(e=>e.open))await page.getByText('Custom content & mods',{exact:true}).click();
-    const upload=async obj=>{await page.locator('#modFile').setInputFiles({name:'pack.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await page.waitForFunction(()=>!document.querySelector('#modFile').disabled)};
+    await page.locator('#settings').click();await settingsGroup(page,'content','modManager');
+    const upload=async obj=>{await settingsGroup(page,'content','modManager');await page.locator('#modFile').setInputFiles({name:'pack.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await page.waitForFunction(()=>!document.querySelector('#modFile').disabled)};
     const row=page.locator('#modList [data-pack="miguru.workshop-garden"]'),required=page.locator('#modList [data-pack="miguru.example"]');
     await upload(pack);await row.waitFor();assert.equal(await row.getAttribute('data-active'),'false');assert.match(await row.locator('.mod-availability').textContent(),/Missing or incompatible/);
     await upload(dependency);await required.waitFor();assert.equal(await row.getAttribute('data-active'),'true');
-    if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();
+    await settingsGroup(page,'appearance','themeStudio');
     await theme('miguru.workshop-garden:moon-garden');
     await required.locator('.mod-toggle').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='core:light');
     assert.equal(await row.getAttribute('data-active'),'false');assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).themePreferences.palette),'miguru.workshop-garden:moon-garden');
@@ -355,13 +358,13 @@ async function openArchive(page){if(await page.locator('#archivedActivities').ge
     await Promise.all([downgrade,upload({...dependency,manifest:{...dependency.manifest,version:'0.9.0'}})]);assert.equal(await row.getAttribute('data-active'),'false');
     const upgrade=page.waitForEvent('dialog').then(d=>d.accept());await Promise.all([upgrade,upload(dependency)]);assert.equal(await row.getAttribute('data-active'),'true');
     await page.locator('#settingsClose').click();await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.theme==='miguru.workshop-garden:moon-garden');
-    await page.locator('#settings').click();if(!await page.locator('#themeStudio').evaluate(e=>e.open))await page.getByText('Theme Studio',{exact:true}).click();await theme('core:dark');await page.locator('#settingsClose').click();await fit('portable mod manager');
+    await page.locator('#settings').click();await settingsGroup(page,'appearance','themeStudio');await theme('core:dark');await page.locator('#settingsClose').click();await fit('portable mod manager');
    }
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')));
    assert.equal(saved.profile.id,originalProfile.id);assert.equal(saved.profile.createdDay,originalProfile.createdDay);assert.equal(saved.profile.customGender,'Star spirit');assert.equal(saved.profile.personality,'core:custom');assert.equal(saved.profile.traits.stubbornness,91);
    assert.match(saved.profile.id,/^[a-f0-9]{32}$/);assert.equal(saved.profile.ageBasis,'recorded');
    const backup={format:'miguru',version:1,state:{...saved,themePreferences:{version:1,palette:'core:peach',style:'cozy'},profile:{...saved.profile,name:'ルナ',gender:'nonbinary',pronouns:'they/them'}}};
-   await page.locator('#settings').click();await page.getByText('Save data',{exact:true}).first().click();
+   await page.locator('#settings').click();await settingsPage(page,'device');await page.locator('#settingsPage-device details > summary').click();
    const confirmImport=page.waitForEvent('dialog').then(async d=>{assert.equal(d.type(),'confirm');await d.accept()});
    await Promise.all([confirmImport,page.locator('#importSave').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))})]);
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('miguru-v1')).profile.name==='ルナ');assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).personalWords),backup.state.personalWords);assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).kanjiProgress),backup.state.kanjiProgress);assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('miguru-v1')).grammarProgress),backup.state.grammarProgress);
