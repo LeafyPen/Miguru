@@ -5,7 +5,7 @@ export function ambientMood(s){
  if(s.fullness>=80&&s.happiness>=75)return 'content';
  return 'calm';
 }
-const moodLines={
+export const moodLines={
  hungry:[['おなかがすいてきたな。','Onaka ga suite kita na.','I’m getting a little hungry.'],['あとでいっしょにべんきょうしよう！','Ato de issho ni benkyō shiyō!','Let’s study together later!']],
  gentle:[['ゆっくりしようね。','Yukkuri shiyō ne.','Let’s take it easy.']],
  content:[['おなかいっぱい！','Onaka ippai!','I’m full!'],['のんびりしよう。','Nonbiri shiyō.','Let’s relax.']],

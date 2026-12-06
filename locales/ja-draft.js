@@ -954,5 +954,19 @@ export const JA_UI_DRAFT=Object.freeze({
  "path.level.N2.title": "中上級",
  "path.level.N2.description": "日常生活や一般的な話題の幅広い文章・音声を理解する。",
  "path.level.N1.title": "上級の理解力",
- "path.level.N1.description": "さまざまな場面の複雑な文章や話の内容を理解する。"
+ "path.level.N1.description": "さまざまな場面の複雑な文章や話の内容を理解する。",
+ "friend.shortLevel": "レベル {level}",
+ "friend.levelToast": "♡ 友情レベル {level} — {name}",
+ "friend.tierLabel": "レベル {level} · {name}",
+ "friend.dismissReaction": "反応を閉じる",
+ "friend.tier.0.name": "Miguruとの出会い",
+ "friend.tier.0.unlock": "親しみのある日常会話",
+ "friend.tier.1.name": "少しずつ仲良く",
+ "friend.tier.1.unlock": "なでたときの反応やおかえりのあいさつがより親しげに",
+ "friend.tier.2.name": "もっと仲良く",
+ "friend.tier.2.unlock": "名前を呼ぶ学習の励ましやおしゃべり",
+ "friend.tier.3.name": "仲良し",
+ "friend.tier.3.unlock": "新しいあいさつや愛情のこもった反応",
+ "friend.tier.4.name": "親友",
+ "friend.tier.4.unlock": "特別な友情のセリフ"
 });

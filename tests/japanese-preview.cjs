@@ -77,6 +77,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
      assert.match(await page.locator('#kanjiList .kanji-entry').first().textContent(),/音読み/);
      await page.locator('#grammarTab').click();assert.match(await page.locator('#grammarSummary').textContent(),/レッスン/);await fit('Grammar notebook','dialog[open]');
     }
+    if(id==='friendOpen'){
+     assert.equal(await page.locator('#friendTitle').textContent(),'Miguruとの出会い');
+     assert.equal(await page.locator('#friendMilestones .friend-milestone').count(),5);
+     assert.match(await page.locator('#friendMilestones').textContent(),/親友/);
+     await fit('Friendship','dialog[open]');
+    }
     if(id==='statisticsOpen'){
      assert.match(await page.locator('#weeklyNote').textContent(),/完了した通常のクイズ/);
      assert.match(await page.locator('#journeyHistoryNote').textContent(),/記録開始日/);
